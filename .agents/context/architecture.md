@@ -1,9 +1,9 @@
 # Kiến Trúc Tổng Quan - KhamPhaTPHCM
 
 ## Stack
-- **React 18** + **Vite 5** (dev server + build)
-- **React Router DOM v6** (client-side routing, flat routes)
-- **Google Generative AI** (Gemini API cho chatbot)
+- **React 18** + **Vite 6** (dev server + build)
+- **React Router DOM v7** (client-side routing, flat routes)
+- **Gemini API** cho chatbot, gọi từ server
 - **canvas-confetti** (hiệu ứng chúc mừng trong game)
 - **Vanilla CSS** (không dùng CSS modules hay Tailwind)
 
