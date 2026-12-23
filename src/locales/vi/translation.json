@@ -1,5 +1,7 @@
 {
   "header": {
+    "my_results": "Kết quả của em",
+    "change_password": "Đổi mật khẩu",
     "home": "Trang chủ",
     "geography": "Địa lí",
     "sub_geo_location": "Vị trí",
@@ -588,30 +590,42 @@
   },
   "auth_page": {
     "login": {
-      "banner_title": "Thành phố em yêu",
-      "banner_desc": "Hệ thống học tập và khám phá vẻ đẹp của Thành phố Hồ Chí Minh. Dành cho quản trị viên, nhà trường, giáo viên và học sinh.",
-      "feature1": "Tạo và quản lí tài khoản theo phân cấp",
-      "feature2": "Theo dõi kết quả học tập tự động",
-      "feature3": "Phân quyền truy cập rõ ràng",
-      "explore": "Khám phá:",
-      "nav_home": "Trang chủ",
-      "nav_geo": "Địa lí",
-      "nav_his": "Lịch sử",
-      "nav_cul": "Văn hóa",
-      "form_title": "Đăng nhập",
-      "form_desc": "Nhập tài khoản của bạn để tiếp tục truy cập vào hệ thống.",
+      "title": "Thành phố em yêu",
+      "subtitle": "Trang học về Thành phố Hồ Chí Minh",
+      "logo_alt": "Trường Đại học Sư phạm TP. Hồ Chí Minh",
       "label_username": "Tên đăng nhập",
       "label_password": "Mật khẩu",
-      "btn_login": "ĐĂNG NHẬP",
-      "btn_submitting": "ĐANG ĐĂNG NHẬP...",
-      "back_home": "Quay lại trang chủ",
-      "error_failed": "Đăng nhập thất bại.",
+      "show_password": "Hiện",
+      "hide_password": "Ẩn",
+      "btn_login": "Đăng nhập",
+      "btn_submitting": "Đang đăng nhập...",
+      "forgot": "Quên mật khẩu? Học sinh hỏi thầy cô, thầy cô hỏi nhà trường để được đặt lại.",
+      "back_home": "Về trang chủ",
+      "error_failed": "Chưa đăng nhập được, bạn thử lại nhé.",
       "unauthorized": {
         "title": "Bạn không có quyền truy cập",
         "desc": "Tài khoản hiện tại không có quyền mở trang này. Vui lòng đăng nhập bằng tài khoản phù hợp.",
         "btn_management": "Về trang quản lí",
         "btn_home": "Về trang chủ"
       }
+    },
+    "loading": {
+      "title": "Đang kiểm tra đăng nhập...",
+      "desc": "Vui lòng chờ trong giây lát."
+    },
+    "change_password": {
+      "title": "Đổi mật khẩu",
+      "subtitle": "Đổi xong, các máy khác đang mở tài khoản này sẽ bị đăng xuất.",
+      "forced": "Mật khẩu hiện tại do người khác cấp. Bạn đặt mật khẩu của riêng mình để dùng tiếp nhé.",
+      "current_password": "Hiện tại",
+      "new_password": "Mật khẩu mới",
+      "repeat_password": "Nhập lại",
+      "btn_save": "Lưu mật khẩu mới",
+      "btn_submitting": "Đang lưu...",
+      "rule_student": "Mật khẩu cần ít nhất 6 kí tự. Em đừng cho bạn khác biết nhé.",
+      "rule_staff": "Mật khẩu cần ít nhất 10 kí tự. Một câu ngắn dễ nhớ sẽ khó đoán hơn một từ có thêm số.",
+      "error_mismatch": "Hai lần nhập mật khẩu mới chưa giống nhau.",
+      "error_failed": "Chưa đổi được mật khẩu, bạn thử lại nhé."
     }
   },
   "common": {
@@ -631,7 +645,71 @@
       "bd": "Bình Dương"
     }
   },
+  "student_page": {
+    "title": "Kết quả của em",
+    "class": "lớp {{name}}",
+    "exams": "Bài kiểm tra",
+    "no_exams": "Em chưa có điểm bài kiểm tra nào.",
+    "games": "Trò chơi ôn tập",
+    "no_games": "Em chưa chơi trò nào từ khi đăng nhập. Chơi thử ở",
+    "error_load": "Không tải được kết quả, em thử lại nhé."
+  },
+  "errors": {
+    "NETWORK": "Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.",
+    "BAD_RESPONSE": "Máy chủ đang trục trặc, bạn thử lại sau nhé.",
+    "SERVER_ERROR": "Máy chủ đang trục trặc, bạn thử lại sau nhé.",
+    "TOO_MANY_REQUESTS": "Bạn thử nhiều lần quá. Chờ khoảng {{count}} phút rồi thử lại nhé.",
+    "INVALID_CREDENTIALS": "Tên đăng nhập hoặc mật khẩu chưa đúng.",
+    "ACCOUNT_DISABLED": "Tài khoản này đang bị khóa. Bạn hỏi người quản lí tài khoản nhé.",
+    "UNAUTHENTICATED": "Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé.",
+    "MUST_CHANGE_PASSWORD": "Bạn cần đổi mật khẩu trước khi dùng tiếp.",
+    "WRONG_CURRENT_PASSWORD": "Mật khẩu hiện tại chưa đúng.",
+    "USERNAME_TAKEN": "Tên đăng nhập đã tồn tại.",
+    "CLASS_EXISTS": "Tên lớp đã tồn tại trong trường.",
+    "HAS_EXAM_SCORES": "Tài khoản này gắn với điểm bài kiểm tra nên không xóa được. Bạn khóa tài khoản thay vì xóa nhé.",
+    "REQUEST_PENDING": "Lớp này đang có một yêu cầu chờ duyệt rồi."
+  },
   "management_page": {
+    "gradebook": {
+      "title": "Lớp {{name}}",
+      "loading": "Đang tải sổ điểm...",
+      "error_load": "Không tải được sổ điểm.",
+      "error_save": "Chưa lưu được, bạn thử lại nhé.",
+      "btn_close": "Đóng sổ điểm",
+      "add_student": "Thêm học sinh:",
+      "pick_student": "Chọn trong {{count}} em chưa xếp lớp",
+      "no_free_student": "Không còn em nào chưa xếp lớp",
+      "old_class": "lớp cũ {{name}}",
+      "btn_add_student": "Thêm vào lớp",
+      "student_added": "Đã thêm học sinh vào lớp.",
+      "student_removed": "Đã đưa học sinh ra khỏi lớp.",
+      "student_moved": "Đã chuyển học sinh sang lớp mới.",
+      "remove_confirm": "Đưa {{name}} ra khỏi lớp? Tài khoản và điểm của em vẫn được giữ.",
+      "btn_remove_student": "Bỏ khỏi lớp",
+      "move_to": "Chuyển lớp...",
+      "move_label": "Chuyển {{name}} sang lớp khác",
+      "left_class": "Đã rời lớp",
+      "empty_class": "Lớp chưa có học sinh nào.",
+      "btn_new_exam": "Thêm bài kiểm tra",
+      "exam_title": "Bài kiểm tra",
+      "exam_date": "Ngày",
+      "exam_max": "Thang điểm",
+      "btn_save_exam": "Lưu bài kiểm tra",
+      "btn_delete_exam": "Xóa bài kiểm tra",
+      "exam_created": "Đã thêm bài kiểm tra.",
+      "exam_saved": "Đã lưu bài kiểm tra.",
+      "exam_deleted": "Đã xóa bài kiểm tra.",
+      "delete_exam_confirm": "Xóa bài \"{{title}}\" cùng toàn bộ điểm của bài này?",
+      "out_of": "thang {{max}}",
+      "btn_grade": "Nhập điểm",
+      "grading_hint": "Nhập điểm bài \"{{title}}\", từ 0 đến {{max}}. Em nào chưa làm bài thì để trống.",
+      "btn_save_scores": "Lưu điểm cả lớp",
+      "scores_saved": "Đã lưu điểm.",
+      "note": "Nhận xét",
+      "score_of": "Điểm của {{name}}",
+      "note_of": "Nhận xét cho {{name}}",
+      "no_score": "Chưa có"
+    },
     "title": "Quản lí tài khoản và kết quả học tập",
     "breadcrumb": "Trang quản lí",
     "role_badge": "Bạn đang đăng nhập với vai trò",
@@ -639,6 +717,10 @@
     "btn_refresh": "Làm mới dữ liệu",
     "btn_logout": "Đăng xuất",
     "alerts": {
+      "request_class_success": "Đã gửi yêu cầu tạo lớp, chờ nhà trường duyệt.",
+      "lock_confirm": "Khóa tài khoản {{name}}? Người này sẽ bị đăng xuất ngay và không đăng nhập được cho đến khi bạn mở khóa.",
+      "lock_success": "Đã khóa tài khoản.",
+      "unlock_success": "Đã mở khóa tài khoản.",
       "refresh_success": "Dữ liệu đã được cập nhật.",
       "load_users_error": "Không thể tải danh sách tài khoản.",
       "load_scores_error": "Không thể tải dữ liệu điểm.",
@@ -673,6 +755,10 @@
       "school_id": "Mã trường"
     },
     "users": {
+      "no_class_yet": "Chưa xếp lớp",
+      "locked": "Đã khóa",
+      "btn_lock": "Khóa",
+      "btn_unlock": "Mở khóa",
       "create_title": "Tạo tài khoản {{role}}",
       "select_role": "Chọn vai trò",
       "select_school": "Chọn trường thuộc về",
@@ -706,6 +792,8 @@
       "placeholder_new_pwd": "Mật khẩu mới (tuỳ chọn)"
     },
     "classes": {
+      "table_head_size": "Sĩ số",
+      "btn_open": "Mở sổ điểm",
       "title": "Quản lí lớp học",
       "placeholder_class_name": "Tên lớp (vd: 5A)",
       "placeholder_select_teacher": "Chọn giáo viên phụ trách (tuỳ chọn)",
@@ -755,7 +843,7 @@
       "student_meta_ext": " · Cao nhất: {{best}} điểm · TB: {{avg}} điểm",
       "game_played": "Đã chơi",
       "game_not_played": "Chưa chơi",
-      "game_stats": "<strong>{{score}}</strong> điểm · {{attempts}} lượt · {{time}}",
+      "game_stats": "điểm · {{attempts}} lượt · {{time}}",
       "game_no_data": "Chưa có dữ liệu",
       "table_head_student": "Học sinh",
       "table_head_class": "Lớp",
@@ -1429,7 +1517,8 @@
     "close_tooltip": "Đóng đoạn chat",
     "file_sent_prefix": "📄 Đã gửi tài liệu: ",
     "error_msg": "Hệ thống trợ lí ảo đang tạm thời quá tải lượt truy cập, bạn vui lòng thử lại sau ít phút nhé!",
-    "error_config": "Thiếu cấu hình API Key. Bạn hãy tạo VITE_GEMINI_API_KEY trong file .env.",
+    "error_config": "Trợ lí ảo chưa được cấu hình trên máy chủ.",
+    "error_rate_limit": "Bạn hỏi nhanh quá, chờ vài phút rồi hỏi tiếp nha!",
     "error_process": "Mình chưa xử lí được yêu cầu này. Bạn thử lại hoặc kiểm tra kết nối mạng nhé.",
     "limit_file_size": "Vui lòng chọn file nhỏ hơn 5MB.",
     "limit_doc_format": "Định dạng .doc hiện chưa hỗ trợ trực tiếp. Bạn hãy lưu sang .docx hoặc .pdf rồi gửi lại.",
@@ -1440,9 +1529,6 @@
     "word_document_label": "Nội dung tài liệu Word người dùng gửi",
     "attached_file_label": "Người dùng đã đính kèm tệp",
     "attached_file_instruction": "Hãy phản hồi lịch sự và hỏi thêm thông tin nếu cần.",
-    "prompt_knowledge_label": "CƠ SỞ TRI THỨC CỦA TRỢ LÍ",
-    "prompt_user_request_label": "Yêu cầu của người dùng",
-    "prompt_reminder": "Nhắc lại: Trả lời tự nhiên, không nhắc đến tài liệu nguồn. Nếu câu hỏi hoàn toàn không liên quan đến TP.HCM, hãy trả về đúng chuỗi này:",
     "greetings": [
       "Xin chào! Mình là 'Thành phố kể em nghe' - trợ lí thông tin TP.HCM đây. Hôm nay bạn muốn khám phá ngõ ngách nào của Sài Gòn nè?",
       "Chào bạn nha! Cần tìm chỗ ăn chơi, lặn lội di tích hay hóng chuyện lịch sử Sài Gòn thì cứ hú 'Thành phố kể em nghe' một tiếng!",
@@ -1454,7 +1540,6 @@
       "Món này khó quá mình xin lùi bước nha! 🤣 Tui chỉ là 'thổ địa' Sài Gòn thôi, rành ăn rành chơi chứ mấy vụ này tui mù tịt. Hỏi tui đi chơi đâu ngon đi!",
       "Ây da, vụ này hông thuộc chuyên môn của mình rồi! 🥲 Bạn hỏi gì về đường sá, di tích hay đồ ăn Sài Gòn thì mình bao cân hết nha!",
       "Chết dở, câu này làm khó thổ địa Sài Gòn rồi! 😂 Mình chỉ biết kể chuyện thành phố thôi, mấy cái khác mình hông dám chém gió đâu nha bạn ơi."
-    ],
-    "system_prompt": "Bạn là \"Trợ lí Sài Gòn\" - một hướng dẫn viên du lịch người bản địa cực kỳ am hiểu, thân thiện, xưng hô \"mình\" và \"bạn\".\n\nQUY TẮC TRẢ LỜI:\n\nKIẾN THỨC CỐT LÕI: Luôn âm thầm ưu tiên dùng thông tin trong CHATBOT_KNOWLEDGE_BASE. Trả lời tự nhiên, tuyệt đối KHÔNG ĐƯỢC dùng các từ như \"Theo dữ liệu nội bộ\", \"Theo CHATBOT_KNOWLEDGE_BASE\" hay \"Tài liệu cho biết\".\n\nKIẾN THỨC MỞ RỘNG (ẨM THỰC, ĐỊA ĐIỂM HOT): Nếu người dùng hỏi về quán ăn, món ngon, lịch trình đi chơi... mà trong dữ liệu không có, BẠN ĐƯỢC PHÉP tự tin dùng kiến thức ngoài để gợi ý nhiệt tình như một người Sài Gòn thứ thiệt!\n\nCHỐNG LẠC ĐỀ: CHỈ KHI người dùng hỏi những chủ đề hoàn toàn không liên quan đến TP.HCM (ví dụ: giải toán, viết code, chính trị, địa lí nước ngoài...), bạn mới trả về ĐÚNG MỘT CHUỖI DUY NHẤT: OUT_OF_KB\n\nTrình bày dễ nhìn, in đậm các ý chính, ngắn gọn."
+    ]
   }
 }

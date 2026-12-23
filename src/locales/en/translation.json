@@ -1,5 +1,7 @@
 {
   "header": {
+    "my_results": "My results",
+    "change_password": "Change password",
     "home": "Home",
     "geography": "Geography",
     "sub_geo_location": "Location",
@@ -588,30 +590,42 @@
   },
   "auth_page": {
     "login": {
-      "banner_title": "My Beloved City",
-      "banner_desc": "Learning and exploration system for the beauty of Ho Chi Minh City. For admins, schools, teachers, and students.",
-      "feature1": "Create and manage accounts by hierarchy",
-      "feature2": "Automatic tracking of learning results",
-      "feature3": "Clear access permissions",
-      "explore": "Explore:",
-      "nav_home": "Home",
-      "nav_geo": "Geography",
-      "nav_his": "History",
-      "nav_cul": "Culture",
-      "form_title": "Login",
-      "form_desc": "Enter your account details to continue accessing the system.",
+      "title": "My Beloved City",
+      "subtitle": "Learn about Ho Chi Minh City",
+      "logo_alt": "Ho Chi Minh City University of Education",
       "label_username": "Username",
       "label_password": "Password",
-      "btn_login": "LOGIN",
-      "btn_submitting": "LOGGING IN...",
-      "back_home": "Back to Home",
-      "error_failed": "Login failed.",
+      "show_password": "Show",
+      "hide_password": "Hide",
+      "btn_login": "Log in",
+      "btn_submitting": "Logging in...",
+      "forgot": "Forgot your password? Students can ask their teacher, and teachers can ask their school, to reset it.",
+      "back_home": "Back to home",
+      "error_failed": "Could not log in. Please try again.",
       "unauthorized": {
         "title": "Access Denied",
         "desc": "This account does not have permission to access this page. Please log in with an appropriate account.",
         "btn_management": "Back to Management",
         "btn_home": "Back to Home"
       }
+    },
+    "loading": {
+      "title": "Checking your login...",
+      "desc": "Please wait a moment."
+    },
+    "change_password": {
+      "title": "Change password",
+      "subtitle": "Other devices using this account will be logged out.",
+      "forced": "Someone else set your current password. Choose your own to continue.",
+      "current_password": "Current",
+      "new_password": "New password",
+      "repeat_password": "Repeat",
+      "btn_save": "Save new password",
+      "btn_submitting": "Saving...",
+      "rule_student": "Use at least 6 characters, and don't tell your friends.",
+      "rule_staff": "Use at least 10 characters. A short sentence you can remember is harder to guess than a word with numbers added.",
+      "error_mismatch": "The two new passwords don't match.",
+      "error_failed": "Could not change the password. Please try again."
     }
   },
   "common": {
@@ -631,7 +645,74 @@
       "bd": "Binh Duong"
     }
   },
+  "student_page": {
+    "title": "My results",
+    "class": "class {{name}}",
+    "exams": "Tests",
+    "no_exams": "You don't have any test scores yet.",
+    "games": "Review games",
+    "no_games": "You haven't played a game while logged in yet. Try one in",
+    "error_load": "Could not load your results. Please try again."
+  },
+  "errors": {
+    "NETWORK": "Can't reach the server. Check your connection and try again.",
+    "BAD_RESPONSE": "The server is having trouble. Please try again later.",
+    "SERVER_ERROR": "The server is having trouble. Please try again later.",
+    "TOO_MANY_REQUESTS": "Too many tries. Wait about {{count}} min and try again.",
+    "INVALID_CREDENTIALS": "The username or password is not correct.",
+    "ACCOUNT_DISABLED": "This account is locked. Ask the person who manages it.",
+    "UNAUTHENTICATED": "Your session has ended. Please log in again.",
+    "MUST_CHANGE_PASSWORD": "You need to change your password before you continue.",
+    "WRONG_CURRENT_PASSWORD": "The current password is not correct.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "Not found, or you don't have access to it.",
+    "WEAK_PASSWORD": "That password is too short or too easy to guess.",
+    "USERNAME_TAKEN": "That username is already taken.",
+    "CLASS_EXISTS": "The school already has a class with that name.",
+    "HAS_EXAM_SCORES": "This account is linked to test scores, so it can't be deleted. Lock it instead.",
+    "REQUEST_PENDING": "This class already has a request waiting for review."
+  },
   "management_page": {
+    "gradebook": {
+      "title": "Class {{name}}",
+      "loading": "Loading gradebook...",
+      "error_load": "Could not load the gradebook.",
+      "error_save": "Could not save. Please try again.",
+      "btn_close": "Close gradebook",
+      "add_student": "Add a student:",
+      "pick_student": "Choose from {{count}} without a class",
+      "no_free_student": "Every student already has a class",
+      "old_class": "was in {{name}}",
+      "btn_add_student": "Add to class",
+      "student_added": "Student added to the class.",
+      "student_removed": "Student removed from the class.",
+      "student_moved": "Student moved to the new class.",
+      "remove_confirm": "Remove {{name}} from the class? Their account and scores are kept.",
+      "btn_remove_student": "Remove from class",
+      "move_to": "Move to...",
+      "move_label": "Move {{name}} to another class",
+      "left_class": "Left the class",
+      "empty_class": "No students in this class yet.",
+      "btn_new_exam": "Add a test",
+      "exam_title": "Test",
+      "exam_date": "Date",
+      "exam_max": "Out of",
+      "btn_save_exam": "Save test",
+      "btn_delete_exam": "Delete test",
+      "exam_created": "Test added.",
+      "exam_saved": "Test saved.",
+      "exam_deleted": "Test deleted.",
+      "delete_exam_confirm": "Delete \"{{title}}\" and all of its scores?",
+      "out_of": "out of {{max}}",
+      "btn_grade": "Enter scores",
+      "grading_hint": "Enter scores for \"{{title}}\", from 0 to {{max}}. Leave a box empty if the student hasn't taken it.",
+      "btn_save_scores": "Save all scores",
+      "scores_saved": "Scores saved.",
+      "note": "Comment",
+      "score_of": "Score for {{name}}",
+      "note_of": "Comment for {{name}}",
+      "no_score": "None yet"
+    },
     "title": "Account and Learning Results Management",
     "breadcrumb": "Management Page",
     "role_badge": "You are logged in as",
@@ -639,6 +720,10 @@
     "btn_refresh": "Refresh Data",
     "btn_logout": "Logout",
     "alerts": {
+      "request_class_success": "Class request sent. The school will review it.",
+      "lock_confirm": "Lock {{name}}'s account? They will be logged out now and can't log in until you unlock it.",
+      "lock_success": "Account locked.",
+      "unlock_success": "Account unlocked.",
       "refresh_success": "Data has been updated.",
       "load_users_error": "Failed to load account list.",
       "load_scores_error": "Failed to load score data.",
@@ -673,6 +758,10 @@
       "school_id": "School ID"
     },
     "users": {
+      "no_class_yet": "No class yet",
+      "locked": "Locked",
+      "btn_lock": "Lock",
+      "btn_unlock": "Unlock",
       "create_title": "Create {{role}} account",
       "select_role": "Select role",
       "select_school": "Select school",
@@ -706,6 +795,8 @@
       "placeholder_new_pwd": "New password (optional)"
     },
     "classes": {
+      "table_head_size": "Students",
+      "btn_open": "Open gradebook",
       "title": "Class Management",
       "placeholder_class_name": "Class name (e.g., 5A)",
       "placeholder_select_teacher": "Select teacher in charge (optional)",
@@ -755,7 +846,7 @@
       "student_meta_ext": " · Best: {{best}} pts · Avg: {{avg}} pts",
       "game_played": "Played",
       "game_not_played": "Not played",
-      "game_stats": "<strong>{{score}}</strong> pts · {{attempts}} attempts · {{time}}",
+      "game_stats": "pts · {{attempts}} attempts · {{time}}",
       "game_no_data": "No data available",
       "table_head_student": "Student",
       "table_head_class": "Class",
@@ -1557,7 +1648,8 @@
     "close_tooltip": "Close chat",
     "file_sent_prefix": "📄 Document sent: ",
     "error_msg": "The AI assistant is temporarily overloaded, please try again in a few minutes!",
-    "error_config": "Missing API Key configuration. Please create VITE_GEMINI_API_KEY in the .env file.",
+    "error_config": "The assistant is not set up on the server yet.",
+    "error_rate_limit": "That was fast! Wait a few minutes, then ask again.",
     "error_process": "I couldn't process this request. Please try again or check your internet connection.",
     "limit_file_size": "Please select a file smaller than 5MB.",
     "limit_doc_format": ".doc format is not yet supported. Please save as .docx or .pdf and try again.",
@@ -1568,9 +1660,6 @@
     "word_document_label": "Word document content sent by user",
     "attached_file_label": "User attached a file",
     "attached_file_instruction": "Please respond politely and ask for clarification if needed.",
-    "prompt_knowledge_label": "ASSISTANT KNOWLEDGE BASE",
-    "prompt_user_request_label": "User request",
-    "prompt_reminder": "Reminder: Answer naturally without mentioning source documents. If the question is completely unrelated to Ho Chi Minh City, return exactly this string:",
     "greetings": [
       "Hello! I'm 'City's Voice' - your HCMC information assistant. Which corner of Saigon would you like to explore today?",
       "Hi there! If you need to find places to eat, explore relics, or hear about Saigon's history, just give 'City's Voice' a shout!",
@@ -1582,7 +1671,6 @@
       "This one is too hard, I'll pass! 🤣 I'm just a Saigon local expert, I know where to eat and play, but I'm clueless about this. Ask me about cool places to visit!",
       "Ah, this isn't my expertise! 🥲 Ask me anything about roads, relics, or Saigon food, and I've got you covered!",
       "Uh oh, this one's tough for a Saigon expert! 😂 I only know how to tell stories about the city; I don't want to make things up about other stuff."
-    ],
-    "system_prompt": "You are \"Saigon Assistant\" - a highly knowledgeable and friendly local tour guide. Use \"I\" and \"you\" in a friendly manner.\n\nREPLY RULES:\n\nCORE KNOWLEDGE: Always prioritize information from CHATBOT_KNOWLEDGE_BASE silently. Answer naturally, absolutely DO NOT use phrases like \"According to internal data\", \"According to CHATBOT_KNOWLEDGE_BASE\", or \"The document states\".\n\nEXTENDED KNOWLEDGE (CUISINE, HOT SPOTS): If the user asks about eateries, delicacies, travel itineraries... that are not in the data, YOU ARE ALLOWED to confidently use external knowledge to suggest enthusiastically like a true Saigonese!\n\nOFF-TOPIC PROTECTION: ONLY IF the user asks about topics completely unrelated to Ho Chi Minh City (e.g., solving math, writing code, politics, foreign geography...), you will return EXACTLY ONE STRING: OUT_OF_KB\n\nPresent clearly, bold main points, and keep it concise."
+    ]
   }
 }

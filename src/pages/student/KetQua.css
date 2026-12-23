@@ -1,0 +1,109 @@
+.kq-page {
+  padding-bottom: 90px;
+  color: #1d2b3a;
+}
+
+/* Nội dung nằm giữa, còn dải màu thì chạy hết bề ngang */
+.kq-page > *,
+.kq-band > * {
+  max-width: 812px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.kq-page > .kq-band {
+  max-width: none;
+  padding: 180px 24px 28px;
+  background: #0e4a78;
+  color: #fff;
+}
+
+.kq-band h1 {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.kq-band p {
+  margin-top: 4px;
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.kq-page a {
+  color: #0e4a78;
+  font-weight: 600;
+}
+
+.kq-page .kq-band a {
+  display: block;
+  color: #fff;
+}
+
+.kq-page h2 {
+  margin-top: 34px;
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+}
+
+.kq-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.kq-page th,
+.kq-page td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #d5e2f1;
+  text-align: left;
+  vertical-align: top;
+}
+
+.kq-page th {
+  color: #55677a;
+  font-size: 0.85rem;
+}
+
+.kq-page th:last-child,
+.kq-page .kq-score {
+  text-align: right;
+}
+
+.kq-score {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kq-score small {
+  color: #55677a;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.kq-note {
+  display: block;
+  margin-top: 3px;
+  color: #55677a;
+  font-size: 0.9rem;
+}
+
+.kq-error {
+  margin-top: 20px;
+  color: #c62f35;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .kq-page > *:not(.kq-band) {
+    width: calc(100% - 40px);
+  }
+
+  .kq-page > .kq-band {
+    padding: 140px 20px 24px;
+  }
+
+  .kq-band h1 {
+    font-size: 1.6rem;
+  }
+}

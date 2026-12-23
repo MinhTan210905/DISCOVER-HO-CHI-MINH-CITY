@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiViTri.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -231,6 +232,7 @@ export default function TroChoiViTri() {
   const finishGame = () => {
     if (!finishedRef.current) {
       incrementAttempts();
+      reportGameResult("vi_tri", correctCount);
       finishedRef.current = true;
     }
     stopBGM(); // Dừng nhạc nền

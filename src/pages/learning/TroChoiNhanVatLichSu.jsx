@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiNhanVatLichSu.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -328,6 +329,7 @@ export default function TroChoiNhanVatLichSu() {
         setFeedback(null);
       } else {
         incrementAttempts();
+        reportGameResult("nhan_vat_lich_su", results.filter((r) => r === true).length);
         stopBGM();
         playAudio("finish");
         setJustFinished(true);

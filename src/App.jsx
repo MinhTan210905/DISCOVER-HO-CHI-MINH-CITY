@@ -32,7 +32,9 @@ import Chatbot from "./components/chatbot/Chatbot";
 import TaiLieuHocTap from "./pages/learning/TaiLieuHocTap";
 import Search from "./pages/search/Search";
 import Login from "./pages/auth/Login";
+import DoiMatKhau from "./pages/auth/DoiMatKhau";
 import Unauthorized from "./pages/auth/Unauthorized";
+import KetQua from "./pages/student/KetQua";
 import QuanLyHeThong from "./pages/management/QuanLyHeThong";
 
 import "./styles/variables.css";
@@ -43,6 +45,8 @@ function ChatbotGate() {
   const location = useLocation();
   const hideOn = new Set([
     "/dang-nhap",
+    "/doi-mat-khau",
+    "/ket-qua",
     "/quan-ly",
     "/khong-co-quyen",
     "/bai-tap",
@@ -78,6 +82,14 @@ function App() {
         <Routes>
           <Route path="/dang-nhap" element={<Login />} />
           <Route
+            path="/doi-mat-khau"
+            element={
+              <RequireAuth>
+                <DoiMatKhau />
+              </RequireAuth>
+            }
+          />
+          <Route
             path="/quan-ly"
             element={
               <RequireAuth roles={["admin", "school", "teacher"]}>
@@ -107,6 +119,14 @@ function App() {
             <Route path="/tim-kiem" element={<Search />} />
             <Route path="/search" element={<Search />} />
             <Route path="/khong-co-quyen" element={<Unauthorized />} />
+            <Route
+              path="/ket-qua"
+              element={
+                <RequireAuth roles={["student"]}>
+                  <KetQua />
+                </RequireAuth>
+              }
+            />
             <Route path="/tro-choi-am-thuc" element={<TroChoiAmThuc />} />
             <Route path="/tro-choi-di-tich-lich-su" element={<TroChoiDiTichLichSu />} />
             <Route path="/tro-choi-dia-li-tu-nhien" element={<TroChoiDiaLiTuNhien />} />

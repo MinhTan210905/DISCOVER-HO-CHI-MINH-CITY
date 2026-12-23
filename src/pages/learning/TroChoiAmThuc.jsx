@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiAmThuc.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -372,6 +373,7 @@ export default function TroChoiAmThuc() {
       } else {
         // All answered -> finish + count attempt
         incrementAttempts();
+        reportGameResult("am_thuc", results.filter((r) => r === true).length);
         stopBGM();
         playAudio("finish");
         setFinished(true);

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiDanCu.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -183,13 +184,14 @@ export default function TroChoiDanCu() {
   const handleViewSummary = useCallback(() => {
     if (!finishedRef.current) {
       incrementAttempts();
+      reportGameResult("dan_cu", results.filter((r) => r === true).length);
       finishedRef.current = true;
     }
     stopBGM(); // Dừng nhạc nền
     playAudio("finish"); // Added audio for finish
     setJustFinished(true);
     setScreen("finish");
-  }, [stopBGM]);
+  }, [results, stopBGM]);
 
   const goIntro2 = useCallback(() => setScreen("intro2"), []);
   const goMenu = useCallback(() => setScreen("menu"), []);
