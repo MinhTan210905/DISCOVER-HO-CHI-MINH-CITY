@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiDiTichLichSu.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -310,6 +311,7 @@ export default function TroChoiLichSu() {
     if (timerRef.current) clearInterval(timerRef.current);
     const correct = Object.values(map).filter(Boolean).length;
     incrementAttempts();
+    reportGameResult("di_tich", correct);
     syncProgress(correct);
     setPhase("results");
   }, [allPlaced, placements, timer]);

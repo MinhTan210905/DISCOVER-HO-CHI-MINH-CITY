@@ -1,16 +1,4 @@
-﻿const API_URL = import.meta.env.VITE_CHATBOT_API_URL || "/api/chat";
+import { apiRequest } from './api';
 
-export const sendMessage = async (message) => {
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message }),
-    });
-    if (!response.ok) throw new Error("Network response was not ok");
-    return await response.json();
-  } catch (error) {
-    console.error("Chatbot error:", error);
-    throw error;
-  }
-};
+/** Hỏi trợ lí ảo qua server của mình. Khóa Gemini nằm ở server, không có trong trình duyệt. */
+export const sendMessage = (message, lang) => apiRequest('/api/chat', { method: 'POST', body: { message, lang } });

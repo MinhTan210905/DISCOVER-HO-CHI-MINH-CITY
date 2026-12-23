@@ -1,0 +1,232 @@
+/* Sổ điểm của lớp, dùng chung màu với trang quản lí */
+.sd-panel {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1.5px solid #c4b5fd;
+  border-radius: 16px;
+}
+
+.sd-panel .ql-alert {
+  margin-bottom: 16px;
+}
+
+.sd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.sd-head h3 {
+  color: #1e1b4b;
+  font-size: 1.15rem;
+}
+
+.sd-tools,
+.sd-grading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.sd-grading p {
+  flex: 1 1 320px;
+  color: #374151;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.sd-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sd-inline label {
+  color: #374151;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sd-inline select,
+.sd-exam-form input,
+.sd-move {
+  border: 1.5px solid #d5dbe5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 0.9rem;
+  max-width: 100%;
+}
+
+.sd-move {
+  margin-right: 6px;
+  padding: 7px 8px;
+  font-size: 0.82rem;
+}
+
+.sd-exam-form {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 170px 120px;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.sd-exam-form label {
+  display: grid;
+  gap: 6px;
+  color: #374151;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sd-exam-form .sd-actions {
+  grid-column: 1 / -1;
+}
+
+.sd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sd-btn {
+  border: 1.5px solid #6d28d9;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #6d28d9;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sd-btn.ghost {
+  background: #fff;
+  color: #6d28d9;
+}
+
+.sd-btn.danger {
+  margin-left: auto;
+  border-color: #dc2626;
+  background: #fff;
+  color: #b91c1c;
+}
+
+.sd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ql-table-wrap .sd-table {
+  min-width: 560px;
+}
+
+.sd-table .sd-exam-head {
+  text-transform: none;
+  letter-spacing: 0;
+  vertical-align: top;
+}
+
+.sd-exam-name,
+.sd-exam-meta,
+.sd-username,
+.sd-left,
+.sd-note {
+  display: block;
+}
+
+.sd-exam-name {
+  color: #1e1b4b;
+  font-size: 0.88rem;
+}
+
+.sd-exam-meta {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.sd-exam-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.sd-exam-links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6d28d9;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sd-username,
+.sd-note {
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.sd-left {
+  margin-top: 2px;
+  color: #b45309;
+  font-size: 0.8rem;
+}
+
+.sd-score {
+  color: #1e1b4b;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-score .sd-note,
+.sd-empty {
+  font-weight: 500;
+}
+
+.sd-empty {
+  color: #6b7280;
+}
+
+.ql-table-wrap td input.sd-score-input {
+  width: 90px;
+}
+
+.sd-open-row {
+  background: #f5f3ff;
+}
+
+@media (max-width: 640px) {
+  .sd-panel {
+    padding: 14px;
+  }
+
+  .sd-exam-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sd-exam-form label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .sd-inline {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+}

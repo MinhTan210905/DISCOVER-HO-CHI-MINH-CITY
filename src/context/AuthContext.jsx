@@ -6,9 +6,13 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { apiRequest } from '../services/api';
+import { setScoreOwner } from '../services/scoreService';
 
-const AUTH_TOKEN_KEY = 'khampha_auth_token';
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/$/, '');
+// Chỉ là dấu "máy này từng đăng nhập", để khách vãng lai khỏi phải gọi server.
+// Sửa giá trị này không cho thêm quyền gì: quyền nằm ở cookie và database.
+const SESSION_HINT_KEY = 'khampha_has_session';
+const OLD_TOKEN_KEY = 'khampha_auth_token';
 
 function safeStorageGet(key) {
   try {
@@ -38,152 +42,95 @@ function safeStorageRemove(key) {
 
 const AuthContext = createContext(null);
 
-async function readJson(response) {
-  const text = await response.text();
-  if (!text) return {};
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    return { message: text };
-  }
-}
-
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => safeStorageGet(AUTH_TOKEN_KEY) || '');
   const [user, setUser] = useState(null);
-  const [isBootstrapping, setIsBootstrapping] = useState(true);
+  const [isBootstrapping, setIsBootstrapping] = useState(() => Boolean(safeStorageGet(SESSION_HINT_KEY)));
 
-  const logout = useCallback(() => {
-    safeStorageRemove(AUTH_TOKEN_KEY);
-    setToken('');
+  const clearSession = useCallback(() => {
+    safeStorageRemove(SESSION_HINT_KEY);
     setUser(null);
   }, []);
 
+  const logout = useCallback(async () => {
+    clearSession();
+    try {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Mất mạng thì cookie còn lại sẽ tự hết hạn.
+    }
+  }, [clearSession]);
+
   const login = useCallback(async ({ username, password }) => {
-    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    const payload = await apiRequest('/api/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: username?.trim(),
-        password,
-      }),
+      body: { username: username?.trim(), password },
     });
 
-    const payload = await readJson(response);
-    if (!response.ok) {
-      throw new Error(payload.message || 'Login failed.');
-    }
-
-    safeStorageSet(AUTH_TOKEN_KEY, payload.token);
-    setToken(payload.token);
-    setUser(payload.user || null);
+    safeStorageSet(SESSION_HINT_KEY, '1');
+    setUser(payload.user);
     return payload.user;
   }, []);
 
-  const refreshProfile = useCallback(
-    async (activeToken = token) => {
-      if (!activeToken) {
-        setUser(null);
-        return null;
+  const authRequest = useCallback(
+    async (path, options) => {
+      try {
+        return await apiRequest(path, options);
+      } catch (err) {
+        if (err.status === 401) clearSession();
+        // Tài khoản vừa bị buộc đổi mật khẩu trong lúc đang dùng
+        if (err.code === 'MUST_CHANGE_PASSWORD') setUser((prev) => prev && { ...prev, must_change_password: true });
+        throw err;
       }
-
-      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
-        headers: {
-          Authorization: `Bearer ${activeToken}`,
-        },
-      });
-
-      const payload = await readJson(response);
-      if (!response.ok) {
-        throw new Error(payload.message || 'Could not fetch user profile.');
-      }
-
-      setUser(payload.user || null);
-      return payload.user;
     },
-    [token]
+    [clearSession]
   );
 
-  const authRequest = useCallback(
-    async (path, options = {}) => {
-      const tokenFromStorage = safeStorageGet(AUTH_TOKEN_KEY);
-      const activeToken = token || tokenFromStorage;
-      if (!activeToken) {
-        throw new Error('Not authenticated.');
-      }
-
-      const isFormData = options.body instanceof FormData;
-      const headers = {
-        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-        ...(options.headers || {}),
-        Authorization: `Bearer ${activeToken}`,
-      };
-
-      const response = await fetch(`${API_BASE_URL}${path}`, {
-        ...options,
-        headers,
+  const changePassword = useCallback(
+    async (currentPassword, newPassword) => {
+      const payload = await authRequest('/api/auth/change-password', {
+        method: 'POST',
+        body: { current_password: currentPassword, new_password: newPassword },
       });
-
-      const payload = await readJson(response);
-
-      if (response.status === 401 || response.status === 403) {
-        logout();
-      }
-
-      if (!response.ok) {
-        throw new Error(payload.message || 'Request failed.');
-      }
-
-      return payload;
+      setUser(payload.user);
+      return payload.user;
     },
-    [logout, token]
+    [authRequest]
   );
 
   useEffect(() => {
+    safeStorageRemove(OLD_TOKEN_KEY); // dọn token của phiên bản cũ còn nằm trong máy
+    if (!safeStorageGet(SESSION_HINT_KEY)) return undefined;
+
     let cancelled = false;
-
-    const bootstrap = async () => {
-      if (!token) {
-        if (!cancelled) {
-          setIsBootstrapping(false);
-        }
-        return;
-      }
-
-      try {
-        await refreshProfile(token);
-      } catch {
-        if (!cancelled) {
-          logout();
-        }
-      } finally {
-        if (!cancelled) {
-          setIsBootstrapping(false);
-        }
-      }
-    };
-
-    bootstrap();
+    apiRequest('/api/auth/me')
+      .then((payload) => {
+        if (!cancelled) setUser(payload.user);
+      })
+      .catch((err) => {
+        if (!cancelled && err.status === 401) clearSession();
+      })
+      .finally(() => {
+        if (!cancelled) setIsBootstrapping(false);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [logout, refreshProfile, token]);
+  }, [clearSession]);
+
+  useEffect(() => setScoreOwner(user), [user]);
 
   const value = useMemo(
     () => ({
-      token,
       user,
       isBootstrapping,
-      isAuthenticated: Boolean(token && user),
+      isAuthenticated: Boolean(user),
       login,
       logout,
-      refreshProfile,
+      changePassword,
       authRequest,
-      apiBaseUrl: API_BASE_URL,
     }),
-    [authRequest, isBootstrapping, login, logout, refreshProfile, token, user]
+    [authRequest, changePassword, isBootstrapping, login, logout, user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
