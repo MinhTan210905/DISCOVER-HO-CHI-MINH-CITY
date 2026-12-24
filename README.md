@@ -110,14 +110,15 @@ Vercel chạy server trong thư mục `server/` qua file `api/index.js`. Trong t
 
 | Biến | Lấy ở đâu |
 | --- | --- |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | Trang tổng quan của dịch vụ MySQL trên Aiven |
-| `DB_SSL_CA` | Toàn bộ nội dung file `ca.pem` tải trên Aiven |
-| `JWT_SECRET` | Tạo bằng lệnh ở Bước 2, khác với chuỗi dùng trên máy |
+| `DATABASE_URL` | Nút Copy cạnh **Service URI** của dịch vụ MySQL trên Aiven |
+| `DB_SSL_CA` | Nội dung **CA certificate** (file `ca.pem`), cũng ở trang đó |
 | `GEMINI_API_KEY` | Google AI Studio (tùy chọn, để dùng trợ lí ảo) |
 
-Không cần đặt `NODE_ENV`, `CORS_ORIGIN` hay biến nào bắt đầu bằng `VITE_`.
+Không cần đặt `NODE_ENV`, `CORS_ORIGIN` hay biến nào bắt đầu bằng `VITE_`. Khóa kí phiên đăng nhập tự sinh từ mật khẩu database, muốn dùng khóa riêng thì thêm `JWT_SECRET`. Dữ liệu nằm ở database khác tên trong Service URI thì thêm `DB_NAME`.
 
 Mỗi lần nhánh `main` có code mới, Vercel tự nâng cấp database rồi mới đưa web lên. Nếu thiếu biến hoặc database không trả lời, lần đưa lên bị hủy và web cũ vẫn chạy. Lý do nằm trong Build Logs.
+
+Cũng trong bước đó, tài khoản nào còn dùng mật khẩu mẫu của bản cũ sẽ bị đổi mật khẩu. Mật khẩu tạm của tài khoản quản trị in trong Build Logs một lần, chỉ người vào được dự án Vercel mới xem được, và web bắt đổi ở lần đăng nhập đầu.
 
 Muốn web nhanh hơn thì vào **Settings > Functions** và chọn vùng gần nơi đặt database.
 
@@ -199,9 +200,9 @@ Access the application at: `http://localhost:5173`
 
 **Deploying (web and server both on Vercel, MySQL on Aiven)**
 
-Vercel runs the code in `server/` through `api/index.js`. In **Settings > Environment Variables**, add these for the **Production** environment only: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_SSL_CA` (the full text of Aiven's `ca.pem`), `JWT_SECRET`, and optionally `GEMINI_API_KEY`. Do not set `NODE_ENV`.
+Vercel runs the code in `server/` through `api/index.js`. In **Settings > Environment Variables**, add these for the **Production** environment only: `DATABASE_URL` (the Service URI from Aiven), `DB_SSL_CA` (the full text of Aiven's `ca.pem`), and optionally `GEMINI_API_KEY`. Do not set `NODE_ENV`. The session signing key is derived from the database password unless you add your own `JWT_SECRET`. Add `DB_NAME` if your data lives in a different database than the one in the Service URI.
 
-Each deployment of `main` upgrades the database first. If a variable is missing or the database does not answer, the deployment is cancelled and the previous version stays online. The reason is in the Build Logs.
+Each deployment of `main` upgrades the database first. If a variable is missing or the database does not answer, the deployment is cancelled and the previous version stays online. The reason is in the Build Logs. The same step changes the password of any account that still uses the old sample password, and prints a one-time password for the admin account in the Build Logs.
 
 ---
 *Designed & Developed for Educational Research Purposes.*

@@ -1,6 +1,4 @@
-import dotenv from 'dotenv';
-
-dotenv.config({ quiet: true });
+import { deriveJwtSecret } from './database-url.js';
 
 // Những chuỗi từng nằm trong file .env.example. Repo công khai nên ai cũng biết chúng.
 const PUBLIC_SECRETS = ['change_this_to_a_long_random_secret', 'doi_thanh_chuoi_ngau_nhien_dai'];
@@ -9,7 +7,8 @@ const MIN_SECRET_LENGTH = 32;
 const isProduction = process.env.NODE_ENV === 'production';
 
 function readJwtSecret() {
-  const secret = (process.env.JWT_SECRET || '').trim();
+  let secret = (process.env.JWT_SECRET || '').trim();
+  if (!secret && isProduction && process.env.DATABASE_URL) secret = deriveJwtSecret(process.env.DB_PASS);
 
   if (secret.length < MIN_SECRET_LENGTH || PUBLIC_SECRETS.includes(secret)) {
     throw new Error(
