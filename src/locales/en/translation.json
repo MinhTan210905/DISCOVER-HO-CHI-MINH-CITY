@@ -842,6 +842,7 @@
       "loading_scores": "Loading score data...",
       "empty_students": "No students found.",
       "empty_history": "No matching data found.",
+      "class_size": "{{count}} students",
       "student_meta": "{{count}} plays",
       "student_meta_ext": " · Best: {{best}} pts · Avg: {{avg}} pts",
       "game_played": "Played",

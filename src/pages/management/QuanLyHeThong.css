@@ -1,965 +1,609 @@
-/* ============================================================
-   Trang Quản Trị — Pastel Wow Dashboard
-   ============================================================ */
-
+/* Trang quản lí: cùng kiểu với trang đăng nhập.
+   Đầu trang là tấm nhãn vở trên bờ sông Sài Gòn, phía dưới là các tờ giấy có lề đỏ đặt trên nền ô li.
+   Các biến --nv- dùng chung nằm ở đầu file components/auth/NhanVo.css. */
 .ql-page {
+  --ql-rule: #b9cde0;
+  --ql-tint: #eef5fb;
+  --ql-gutter: clamp(14px, 3vw, 32px);
+
   min-height: 100vh;
-  padding: 32px;
-  background: linear-gradient(160deg, #f0f4ff 0%, #faf5ff 35%, #fef5f0 70%, #f0f9ff 100%);
-  font-family: inherit;
+  padding-bottom: 64px;
+  background-color: #f7fbfe;
+  background-image: linear-gradient(#dfeaf4 1px, transparent 1px), linear-gradient(90deg, #dfeaf4 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--nv-ink);
 }
 
-.ql-shell {
-  max-width: 1440px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.ql-page button {
+  cursor: pointer;
 }
 
-/* ── Header ── */
+.ql-page button:disabled {
+  cursor: not-allowed;
+}
+
+.ql-page button:focus-visible,
+.ql-page select:focus-visible {
+  outline: 3px solid var(--nv-red);
+  outline-offset: 2px;
+}
+
+/* ── Đầu trang ── */
 .ql-head {
+  --ql-strip: max(196px, 13.6vw); /* phần cảnh nhìn thấy phía trên nhãn vở */
+
+  position: relative;
+  padding: var(--ql-strip) var(--ql-gutter) 0;
+}
+
+/* Mặt nước cao 9vw, nằm sau nhãn vở, nên bờ sông luôn vừa ló lên trên mép nhãn */
+.ql-head .sg-canh {
+  --sg-height: 280px;
+
+  bottom: auto;
+  height: calc(var(--ql-strip) - 14px + 9vw);
+}
+
+.ql-label {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 6px;
+  border: 3px solid var(--nv-navy);
   background: #fff;
-  border-radius: 24px;
-  padding: 36px 40px;
+}
+
+.ql-label-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  box-shadow: 0 4px 24px rgba(99, 102, 241, 0.06);
-  border: 1px solid rgba(139, 92, 246, 0.08);
-  position: relative;
-  overflow: hidden;
+  gap: 32px;
+  padding: 22px 28px 24px;
+  border: 1px solid var(--nv-navy);
 }
 
-/* subtle decorative gradient bar at top */
-.ql-head::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #818cf8, #a78bfa, #c084fc, #f472b6, #fb923c, #818cf8);
-  background-size: 200% 100%;
-  animation: shimmer 6s ease-in-out infinite;
-  border-radius: 24px 24px 0 0;
+.ql-label-inner img {
+  flex: none;
+  width: 104px;
+  height: auto;
 }
 
-@keyframes shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.ql-head-content {
+.ql-label-inner > div {
+  flex: 1;
   min-width: 0;
 }
 
-.ql-head-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.ql-label h1 {
+  color: var(--nv-red);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
   font-weight: 800;
-  color: #7c3aed;
-  background: linear-gradient(135deg, #ede9fe, #f3e8ff);
-  margin-bottom: 14px;
-}
-
-.ql-head-content h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-  font-weight: 800;
-  color: #1e1b4b;
   line-height: 1.25;
-  letter-spacing: -0.01em;
 }
 
-.ql-head-content p {
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.95rem;
-  line-height: 1.5;
+/* Các dòng trên nhãn: tên mục rồi tới dòng kẻ chấm */
+.ql-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 10px 32px;
+  margin-top: 14px;
 }
 
-.ql-head-actions {
+.ql-lines div {
   display: flex;
+  align-items: baseline;
   gap: 10px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
 }
 
-.ql-head-actions button {
-  border: none;
-  border-radius: 12px;
-  padding: 11px 18px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(.4,0,.2,1);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.ql-head-actions button:active {
-  transform: scale(0.97);
-}
-
-.ql-btn-home {
-  background: #f5f3ff;
-  color: #6d28d9;
-  border: 1.5px solid #e9e5ff !important;
-}
-
-.ql-btn-home:hover {
-  background: #ede9fe;
-  border-color: #c4b5fd !important;
-  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.1);
-}
-
-.ql-btn-refresh {
-  background: #ecfdf5;
-  color: #059669;
-  border: 1.5px solid #d1fae5 !important;
-}
-
-.ql-btn-refresh:hover {
-  background: #d1fae5;
-  border-color: #a7f3d0 !important;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.1);
-}
-
-.ql-btn-logout {
-  background: #fff1f2;
-  color: #e11d48;
-  border: 1.5px solid #ffe4e6 !important;
-}
-
-.ql-btn-logout:hover {
-  background: #ffe4e6;
-  border-color: #fda4af !important;
-  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.1);
-}
-
-/* ── Alerts ── */
-.ql-alert {
-  border-radius: 16px;
-  padding: 16px 20px;
+.ql-lines dt {
+  flex: none;
+  font-size: 0.92rem;
   font-weight: 600;
-  font-size: 0.93rem;
+}
+
+.ql-lines dd {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px 3px;
+  border-bottom: 2px dotted #7f93a8;
+  color: var(--nv-navy);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ql-foot {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  animation: fadeSlide 0.35s ease-out;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 6px 8px 0;
 }
 
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Nút dạng chữ gạch chân, giống nút "Hiện" ở ô mật khẩu */
+.ql-foot button,
+.ql-link,
+.ql-actions-cell button {
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--nv-navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.ql-alert.success {
-  background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
-  border: 1px solid #a7f3d0;
-  color: #065f46;
+.ql-foot button:hover,
+.ql-link:hover,
+.ql-actions-cell button:hover {
+  background: var(--nv-highlight);
 }
 
-.ql-alert.error {
-  background: linear-gradient(135deg, #fff1f2, #fef2f2);
-  border: 1px solid #fecaca;
-  color: #9f1239;
+.ql-foot .ql-logout {
+  margin-left: auto;
+  color: var(--nv-red);
 }
 
-/* ── Grid ── */
+/* ── Các tờ giấy ── */
+.ql-shell {
+  display: grid;
+  gap: 26px;
+  max-width: calc(1240px + 2 * var(--ql-gutter));
+  margin: 0 auto;
+  padding: 26px var(--ql-gutter) 0;
+}
+
+.ql-shell,
+.ql-grid {
+  grid-template-columns: minmax(0, 1fr); /* bảng rộng tự cuộn trong khung, không đẩy cả trang */
+}
+
 .ql-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr); /* bảng rộng tự cuộn trong khung, không đẩy cả trang */
-  gap: 24px;
+  gap: 26px;
 }
 
-/* ── Cards ── */
 .ql-card {
-  border-radius: 22px;
-  background: #fff;
-  border: 1px solid rgba(139, 92, 246, 0.06);
-  box-shadow: 0 2px 16px rgba(99, 102, 241, 0.04);
-  padding: 32px;
-  transition: all 0.3s cubic-bezier(.4,0,.2,1);
-  animation: cardFadeIn 0.5s ease-out both;
-}
-
-@keyframes cardFadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.ql-card:hover {
-  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.08);
-  border-color: rgba(139, 92, 246, 0.12);
+  padding: 28px 30px 32px 62px;
+  border: 1px solid var(--ql-rule);
+  background: linear-gradient(90deg, transparent 38px, #e59da0 38px, #e59da0 40px, transparent 40px) #fff;
 }
 
 .ql-card h2 {
-  margin: 0 0 24px;
-  color: #1e1b4b;
-  font-size: 1.2rem;
+  margin-bottom: 20px;
+  color: var(--nv-navy);
+  font-size: 1.35rem;
   font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
-.ql-card h2::before {
-  content: '';
-  width: 4px;
-  height: 22px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #818cf8, #a78bfa);
-  flex-shrink: 0;
+.ql-card .ql-subhead {
+  margin-top: 34px;
+  font-size: 1.1rem;
 }
 
-.ql-card-wide {
-  grid-column: 1 / -1;
+.ql-alert {
+  padding: 13px 18px;
+  border: 1px solid;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-/* ── Profile Grid ── */
-.ql-profile-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 14px;
+.ql-alert.success {
+  border-color: #1f7a4a;
+  background: #f0faf4;
+  color: #17603a;
 }
 
-.ql-profile-grid div {
-  background: linear-gradient(145deg, #faf5ff, #f5f3ff);
-  border-radius: 16px;
-  padding: 18px;
-  border: 1px solid #ede9fe;
-  transition: all 0.2s ease;
+.ql-alert.error {
+  border-color: var(--nv-red);
+  background: #fff5f5;
+  color: #a5222a;
 }
 
-.ql-profile-grid div:hover {
-  border-color: #c4b5fd;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.08);
-}
-
-.ql-profile-grid dt {
-  color: #7c3aed;
-  font-size: 0.72rem;
-  font-weight: 800;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.ql-profile-grid dd {
-  margin: 0;
-  color: #1e1b4b;
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-
-/* ── Forms ── */
+/* ── Ô nhập nằm trên dòng kẻ chấm ── */
 .ql-create-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
-  margin-bottom: 24px;
-  background: linear-gradient(145deg, #faf5ff, #f8fafc);
-  padding: 20px;
-  border-radius: 18px;
-  border: 1px solid #ede9fe;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+  gap: 18px 28px;
+  margin-bottom: 30px;
 }
 
-.ql-create-form input,
-.ql-create-form select {
-  font-family: inherit;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 12px 14px;
-  color: #1e293b;
-  font-weight: 500;
-  font-size: 0.93rem;
-  background: #fff;
-  transition: all 0.2s ease;
+.ql-create-form button[type='submit'] {
+  justify-self: start;
 }
 
-.ql-create-form input:focus,
-.ql-create-form select:focus {
+.ql-field {
+  display: block;
+  min-width: 0;
+}
+
+.ql-field > span,
+.ql-field > label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ql-page input,
+.ql-page select {
+  max-width: 100%;
+  height: 42px;
+  padding: 8px 6px 4px;
+  border: 0;
+  border-bottom: 2px dotted #7f93a8;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nv-navy);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.ql-page input:focus,
+.ql-page select:focus {
+  border-bottom: 2px solid var(--nv-navy);
+  background: var(--nv-highlight);
+}
+
+.ql-page input:focus {
   outline: none;
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
 }
 
-.ql-create-form button {
-  font-family: inherit;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #818cf8, #a78bfa);
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 12px 18px;
-  font-size: 0.93rem;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(129, 140, 248, 0.25);
+.ql-page option {
+  background: #fff;
+  color: var(--nv-ink);
 }
 
-.ql-create-form button:hover {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(129, 140, 248, 0.35);
+.ql-field input,
+.ql-field select {
+  display: block;
+  width: 100%;
 }
 
-.ql-create-form button:active {
-  transform: translateY(0);
-}
-
-/* ── Password Toggle ── */
 .ql-pwd-field {
-  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .ql-pwd-field input {
   flex: 1;
-  padding-right: 44px !important;
+  min-width: 0;
 }
 
-.ql-pwd-toggle {
-  position: absolute;
-  right: 8px;
-  background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 6px 8px !important;
-  color: #9ca3af;
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: color 0.2s;
+.ql-create-form button[type='submit'],
+.ql-modal-actions button,
+.sd-btn {
+  padding: 11px 20px;
+  border: 1px solid var(--nv-navy);
+  border-radius: 3px;
+  background: var(--nv-navy);
+  color: #fff;
+  font-size: 0.93rem;
+  font-weight: 700;
 }
 
-.ql-pwd-toggle:hover {
-  color: #6d28d9;
-  background: none !important;
-  transform: none !important;
-  box-shadow: none !important;
+.ql-create-form button[type='submit']:hover,
+.ql-modal-actions button:hover,
+.sd-btn:hover {
+  background: #0a3a5f;
 }
 
-/* ── Class Filter ── */
+.ql-create-form button[type='submit']:disabled,
+.ql-modal-actions button:disabled,
+.sd-btn:disabled {
+  border-color: #6d879d;
+  background: #6d879d;
+}
+
+.ql-modal-actions button.ghost,
+.sd-btn.ghost {
+  background: #fff;
+  color: var(--nv-navy);
+}
+
+.ql-modal-actions button.ghost:hover,
+.sd-btn.ghost:hover {
+  background: var(--nv-highlight);
+}
+
+/* ── Bộ lọc ── */
 .ql-filter-bar {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .ql-filter-bar label {
-  font-weight: 700;
   font-size: 0.9rem;
-  color: #374151;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-weight: 600;
 }
 
 .ql-filter-bar select {
-  font-family: inherit;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: #1e293b;
-  font-weight: 600;
-  font-size: 0.9rem;
-  background: #fff;
-  min-width: 160px;
-  transition: all 0.2s ease;
-  cursor: pointer;
+  min-width: 170px;
+  margin-right: 18px;
 }
 
-.ql-filter-bar select:focus {
-  outline: none;
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
-}
-
-/* ── Tables ── */
+/* ── Bảng ── */
 .ql-table-wrap {
   overflow-x: auto;
-  border: 1px solid #f1f5f9;
-  border-radius: 16px;
 }
 
 .ql-table-wrap table {
   width: 100%;
-  border-collapse: collapse;
   min-width: 700px;
-  background: #fff;
+  border-collapse: collapse;
 }
 
 .ql-table-wrap th,
 .ql-table-wrap td {
-  border-bottom: 1px solid #f1f5f9;
+  padding: 12px 16px 12px 8px;
+  border-bottom: 1px solid var(--ql-rule);
+  font-size: 0.92rem;
+  line-height: 1.45;
   text-align: left;
-  padding: 14px 16px;
   vertical-align: middle;
-  font-size: 0.9rem;
 }
 
 .ql-table-wrap th {
-  color: #6b7280;
-  font-size: 0.73rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: linear-gradient(180deg, #faf5ff, #f5f3ff);
-}
-
-.ql-table-wrap tbody tr {
-  transition: background-color 0.15s ease;
-}
-
-.ql-table-wrap tbody tr:last-child th,
-.ql-table-wrap tbody tr:last-child td {
-  border-bottom: none;
+  border-bottom: 2px solid var(--nv-navy);
+  color: var(--nv-navy);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
 .ql-table-wrap tbody tr:hover {
-  background-color: #faf5ff;
+  background: var(--ql-tint);
 }
 
 .ql-table-wrap td input {
   width: 100%;
-  border-radius: 8px;
-  border: 1.5px solid #e2e8f0;
-  padding: 8px 10px;
-  font-size: 0.88rem;
-  font-family: inherit;
 }
 
-.ql-table-wrap td input:focus {
-  outline: none;
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.12);
-}
-
-/* ── Badges ── */
-.badge-role, .badge-status {
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  display: inline-block;
-}
-
-.badge-admin { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-.badge-school { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
-.badge-teacher { background: #eef2ff; color: #6366f1; border: 1px solid #c7d2fe; }
-.badge-student { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-
-.badge-status-approved { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-.badge-status-pending { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
-.badge-status-rejected { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-
-/* ── Table Actions ── */
-.ql-actions-cell {
+.ql-table-wrap .ql-actions-cell {
+  padding: 5px 0;
   white-space: nowrap;
 }
 
 .ql-actions-cell button {
-  font-family: inherit;
-  border: none;
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-weight: 600;
-  font-size: 0.82rem;
-  margin-right: 6px;
-  cursor: pointer;
-  color: #4b5563;
-  background: #f3f4f6;
-  transition: all 0.2s ease;
-}
-
-.ql-actions-cell button:hover {
-  background: #e5e7eb;
-  color: #111827;
+  margin-right: 4px;
 }
 
 .ql-actions-cell button.danger {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
+  color: var(--nv-red);
 }
 
-.ql-actions-cell button.danger:hover {
-  background: #fee2e2;
+.ql-table-wrap .ql-actions-cell input {
+  width: 210px;
+  margin-right: 8px;
 }
 
-.ql-actions-cell button.ghost {
-  background: transparent;
-  color: #6b7280;
-  border: 1.5px solid #d1d5db;
+.ql-status {
+  font-weight: 700;
 }
 
-.ql-actions-cell button.ghost:hover {
-  background: #f9fafb;
-  color: #374151;
+td > .ql-status:not(:only-child) {
+  margin-left: 8px;
 }
 
-/* ── Score View Tabs ── */
+.ql-status-approved { color: #1f7a4a; }
+.ql-status-pending { color: #8f5b00; }
+.ql-status-rejected { color: var(--nv-red); }
+
+/* ── Kết quả học tập ── */
+/* Hai tab giống mép giấy đánh dấu trên vở */
 .ql-score-tabs {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   margin-bottom: 20px;
-  background: #f3f4f6;
-  border-radius: 14px;
-  padding: 4px;
-  width: fit-content;
+  border-bottom: 2px solid var(--nv-navy);
 }
 
 .ql-score-tab {
-  border: none;
-  border-radius: 10px;
-  padding: 10px 22px;
-  font-weight: 700;
-  font-size: 0.88rem;
-  cursor: pointer;
-  background: transparent;
-  color: #6b7280;
-  transition: all 0.25s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: inherit;
+  padding: 10px 20px;
+  border: 1px solid var(--nv-navy);
+  border-bottom: 0;
+  background: #fff;
+  color: var(--nv-navy);
+  font-size: 0.93rem;
+  font-weight: 600;
 }
 
 .ql-score-tab:hover {
-  color: #374151;
+  background: var(--nv-highlight);
 }
 
-.ql-score-tab.active {
-  background: #fff;
-  color: #6d28d9;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-/* ── Class-based View ── */
-.ql-class-view {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.ql-class-section {
-  border: 1px solid #ede9fe;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #fff;
-}
-
-.ql-class-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 22px;
-  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
-  font-weight: 800;
-  font-size: 1.05rem;
-  color: #1e1b4b;
-  border-bottom: 1px solid #ede9fe;
-}
-
-.ql-class-header i {
-  color: #7c3aed;
-  font-size: 1rem;
-}
-
-.ql-class-count {
-  margin-left: auto;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #7c3aed;
-  background: #fff;
-  padding: 4px 12px;
-  border-radius: 20px;
-  border: 1px solid #ede9fe;
-}
-
-.ql-student-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.ql-student-card {
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.ql-student-card:last-child {
-  border-bottom: none;
-}
-
-.ql-student-card-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 22px;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.ql-student-card-head:hover {
-  background: #faf5ff;
-}
-
-.ql-student-card-head.expanded {
-  background: #f5f3ff;
-}
-
-.ql-student-card-head > i {
-  color: #9ca3af;
-  font-size: 0.7rem;
-  margin-left: auto;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.ql-student-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #818cf8, #a78bfa);
+.ql-score-tab[aria-pressed='true'] {
+  background: var(--nv-navy);
   color: #fff;
-  font-weight: 800;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
-.ql-student-info {
+.ql-class-section + .ql-class-section,
+.ql-student-block + .ql-student-block {
+  margin-top: 28px;
+}
+
+.ql-class-section h3,
+.ql-student-block h3 {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--nv-navy);
+  color: var(--nv-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ql-class-section h3 small {
+  display: inline-block;
+  margin-left: 10px;
+  color: var(--nv-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ql-student {
+  border-bottom: 1px solid var(--ql-rule);
+}
+
+.ql-student > button {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: baseline;
+  gap: 4px 16px;
+  width: 100%;
+  padding: 13px 8px;
+  border: 0;
+  background: none;
+  color: var(--nv-ink);
+  text-align: left;
+}
+
+.ql-student > button:hover {
+  background: var(--ql-tint);
 }
 
 .ql-student-name {
+  flex: 0 1 240px;
+  font-size: 0.97rem;
   font-weight: 700;
-  color: #1e1b4b;
-  font-size: 0.95rem;
 }
 
 .ql-student-meta {
-  font-size: 0.8rem;
-  color: #9ca3af;
+  flex: 1;
+  color: var(--nv-muted);
+  font-size: 0.88rem;
   font-weight: 500;
 }
 
-/* ── Expanded Detail ── */
-.ql-student-detail {
-  padding: 0 22px 18px;
-  animation: fadeSlide 0.25s ease-out;
+.ql-student > button i {
+  color: var(--nv-navy);
+  font-size: 0.75rem;
 }
 
-.ql-game-grid {
+.ql-game-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 2px 36px;
+  padding: 2px 8px 18px;
 }
 
-.ql-game-item {
-  border-radius: 14px;
-  padding: 14px 16px;
-  border: 1px solid #f3f4f6;
-  transition: all 0.15s ease;
-}
-
-.ql-game-item.played {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-}
-
-.ql-game-item.not-played {
-  background: #f9fafb;
-  border-color: #e5e7eb;
-}
-
-.ql-game-item-head {
+.ql-game-list div {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.ql-game-item-name {
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: #1e1b4b;
-}
-
-.ql-game-item-badge {
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.ql-game-item-badge.yes {
-  background: #dcfce7;
-  color: #059669;
-}
-
-.ql-game-item-badge.no {
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-
-.ql-game-item-stats {
-  display: flex;
   gap: 14px;
-  font-size: 0.8rem;
-  color: #4b5563;
-  font-weight: 500;
+  padding: 7px 0;
+  border-bottom: 2px dotted var(--ql-rule);
+  font-size: 0.88rem;
 }
 
-.ql-game-item-stats.muted {
-  color: #9ca3af;
-  font-style: italic;
+.ql-game-list dt {
+  font-weight: 600;
 }
 
-.ql-game-item-stats strong {
-  color: #059669;
-  font-weight: 800;
+.ql-game-list dd {
+  color: var(--nv-muted);
+  text-align: right;
 }
 
-/* ── Student History Blocks (kept) ── */
-.ql-student-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.ql-student-block {
-  border: 1px solid #ede9fe;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.04);
-  overflow: hidden;
-  transition: all 0.2s ease;
-}
-
-.ql-student-block:hover {
-  border-color: #c4b5fd;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.08);
-}
-
-.ql-student-block h3 {
-  margin: 0;
-  padding: 16px 20px;
-  background: linear-gradient(135deg, #faf5ff, #f5f3ff);
-  color: #1e1b4b;
+.ql-game-list strong {
+  color: var(--nv-navy);
   font-size: 1rem;
-  font-weight: 700;
-  border-bottom: 1px solid #ede9fe;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ql-student-block h3::before {
-  content: '👤';
-  font-size: 0.9rem;
 }
 
 .ql-student-block > p {
-  padding: 16px 20px;
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.93rem;
+  padding: 12px 8px;
+  color: var(--nv-muted);
 }
 
-.ql-student-block .ql-table-wrap {
-  border: none;
-  border-radius: 0;
-}
-
-/* ── Modals ── */
+/* ── Hộp chuyển lớp ── */
 .ql-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 27, 75, 0.3);
-  backdrop-filter: blur(6px);
+  z-index: 1600;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1600;
   padding: 16px;
-  animation: overlayFade 0.2s ease;
-}
-
-@keyframes overlayFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  background: rgba(8, 18, 49, 0.55);
 }
 
 .ql-modal-card {
-  width: min(440px, 100%);
-  border-radius: 22px;
+  width: min(460px, 100%);
+  padding: 30px 32px;
+  border: 3px solid var(--nv-navy);
   background: #fff;
-  border: 1px solid #ede9fe;
-  box-shadow: 0 20px 50px rgba(99, 102, 241, 0.12);
-  padding: 28px;
-  animation: modalSlide 0.3s ease-out;
-}
-
-@keyframes modalSlide {
-  from { opacity: 0; transform: translateY(16px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .ql-modal-card h3 {
-  margin: 0 0 12px;
-  color: #1e1b4b;
-  font-size: 1.15rem;
+  color: var(--nv-red);
+  font-size: 1.25rem;
   font-weight: 800;
 }
 
 .ql-modal-card p {
-  margin: 0 0 20px;
-  color: #6b7280;
+  margin: 8px 0 14px;
+  color: var(--nv-muted);
+  font-size: 0.95rem;
   line-height: 1.5;
-  font-size: 0.93rem;
 }
 
 .ql-modal-card select {
   width: 100%;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 0.93rem;
-  font-family: inherit;
-  color: #1e293b;
-  transition: all 0.2s ease;
-}
-
-.ql-modal-card select:focus {
-  outline: none;
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
 }
 
 .ql-modal-actions {
-  margin-top: 24px;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  margin-top: 24px;
 }
 
-.ql-modal-actions button {
-  border: none;
-  border-radius: 12px;
-  padding: 10px 18px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  background: #f3f4f6;
-  color: #374151;
-  transition: all 0.2s ease;
-}
-
-.ql-modal-actions button:hover {
-  background: #e5e7eb;
-}
-
-.ql-modal-actions button:first-child {
-  background: linear-gradient(135deg, #818cf8, #a78bfa);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.25);
-}
-
-.ql-modal-actions button:first-child:hover {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  box-shadow: 0 6px 16px rgba(129, 140, 248, 0.35);
-}
-
-/* ── Responsiveness ── */
-@media (max-width: 1024px) {
-  .ql-page {
-    padding: 20px;
-  }
-
+@media (max-width: 760px) {
   .ql-head {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 24px;
+    --ql-strip: 150px;
   }
 
-  .ql-head-actions {
-    width: 100%;
+  .ql-head .sg-canh {
+    --sg-height: 260px;
+
+    height: calc(var(--ql-strip) + 50px);
   }
 
-  .ql-head-actions button {
-    flex: 1;
-    justify-content: center;
+  .ql-label-inner {
+    display: block;
+    padding: 16px 16px 18px;
   }
 
-  .ql-create-form {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .ql-page {
-    padding: 14px;
+  .ql-label-inner img {
+    width: 74px;
+    margin-bottom: 8px;
   }
 
-  .ql-head, .ql-card {
-    padding: 20px;
-    border-radius: 18px;
+  .ql-foot {
+    gap: 0 4px;
   }
 
-  .ql-head-content h1 {
-    font-size: 1.35rem;
+  .ql-foot .ql-logout {
+    margin-left: 0;
   }
 
-  .ql-card h2 {
-    font-size: 1.1rem;
-    margin-bottom: 18px;
-  }
-
-  .ql-profile-grid {
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 10px;
-  }
-
-  .ql-table-wrap th,
-  .ql-table-wrap td {
-    padding: 10px 12px;
-    font-size: 0.82rem;
-  }
-
-  .badge-role, .badge-status {
-    padding: 4px 8px;
-    font-size: 0.68rem;
-  }
-
-  .ql-filter-bar {
-    flex-direction: column;
-    align-items: stretch;
+  .ql-card {
+    padding: 20px 16px 24px 28px;
+    background: linear-gradient(90deg, transparent 14px, #e59da0 14px, #e59da0 15px, transparent 15px) #fff;
   }
 
   .ql-filter-bar select {
-    min-width: 100%;
+    flex: 1 1 60%;
+    margin-right: 0;
+  }
+
+  .ql-student > button {
+    flex-wrap: wrap;
+  }
+
+  .ql-student-name {
+    flex: 1 1 80%;
+  }
+
+  .ql-student-meta {
+    flex: 1 1 100%;
+    order: 1;
   }
 }
