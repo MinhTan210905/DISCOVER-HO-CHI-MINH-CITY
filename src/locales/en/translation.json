@@ -194,6 +194,13 @@
       "hl3_desc": "Tan Son Nhat Airport, Cat Lai Port, national highway system — one of the important international trade hubs of the South.",
       "hl4_title": "International Gateway",
       "hl4_desc": "Connecting Southeast Asia and the world, it is one of the dynamic urban areas in the region with strongly developing modern infrastructure.",
+      "map_label": "Simplified map of HCMC and its neighbouring provinces",
+      "map_sea": "East Sea",
+      "map_river_sg": "Saigon River",
+      "map_river_dn": "Dong Nai River",
+      "map_airport": "Tan Son Nhat Airport",
+      "map_port": "Cat Lai Port",
+      "map_road": "NH",
       "canvas_intro_desc": "Synthesize information on geographical location, natural characteristics, and administrative units of HCMC."
     },
     "economy": {

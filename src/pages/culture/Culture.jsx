@@ -25,13 +25,13 @@ export default function Culture() {
     },
     {
       id: 2,
-      image: "/images/vanhoa_xahoi_4.svg",
+      image: "/images/vanhoa_xahoi_4.jpg",
       title: t("culture_page.overview.item2_title"),
       description: t("culture_page.overview.item2_desc")
     },
     {
       id: 3,
-      image: "/images/vanhoa_xahoi_3.svg",
+      image: "/images/vanhoa_xahoi_3.jpg",
       title: t("culture_page.overview.item3_title"),
       description: t("culture_page.overview.item3_desc")
     }

@@ -483,7 +483,7 @@ export default function Home() {
                   </Link>
 
                   <Link to="/tu-nhien" className="geo-card fade-up delay-700">
-                    <img src="/images/dia_ly_2.svg" alt="Đặc điểm tự nhiên" />
+                    <img src="/images/dia_ly_2.jpg" alt="Đặc điểm tự nhiên" />
                     <div className="geo-tag">
                       <i className="fas fa-tree"></i>
                       <span>{t("home.geo.tag_nature")}</span>
@@ -586,14 +586,14 @@ export default function Home() {
 
                   <div className="culture-item fade-up delay-1200">
                     <Link to="/le-hoi" className="culture-link">
-                      <img src="/images/vanhoa_xahoi_3.svg" alt="Lễ hội truyền thống" />
+                      <img src="/images/vanhoa_xahoi_3.jpg" alt="Lễ hội truyền thống" />
                       <div className="culture-tag">🎉 {t("home.culture.tag_festival")}</div>
                     </Link>
                   </div>
 
                   <div className="culture-item fade-up delay-1400">
                     <Link to="/lang-nghe" className="culture-link">
-                      <img src="/images/vanhoa_xahoi_4.svg" alt="Làng nghề truyền thống" />
+                      <img src="/images/vanhoa_xahoi_4.jpg" alt="Làng nghề truyền thống" />
                       <div className="culture-tag">🎨 {t("home.culture.tag_craft")}</div>
                     </Link>
                   </div>

@@ -33,7 +33,7 @@ export default function Geography() {
     },
     {
       id: 3,
-      image: "/images/dia_ly_2.svg",
+      image: "/images/dia_ly_2.jpg",
       title: t("geography_page.overview.item3_title"),
       description: t("geography_page.overview.item3_desc"),
       route: "/tu-nhien"

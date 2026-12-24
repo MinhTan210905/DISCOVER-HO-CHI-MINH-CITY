@@ -194,6 +194,13 @@
       "hl3_desc": "Sân bay Tân Sơn Nhất, cảng Cát Lái, hệ thống quốc lộ — một trong những đầu mối giao thương quốc tế quan trọng của phía Nam.",
       "hl4_title": "Cửa ngõ quốc tế",
       "hl4_desc": "Kết nối Đông Nam Á và thế giới, là một trong những đô thị năng động của khu vực với hạ tầng hiện đại đang phát triển mạnh.",
+      "map_label": "Bản đồ giản lược TP.HCM và các tỉnh giáp ranh",
+      "map_sea": "Biển Đông",
+      "map_river_sg": "Sông Sài Gòn",
+      "map_river_dn": "Sông Đồng Nai",
+      "map_airport": "Sân bay Tân Sơn Nhất",
+      "map_port": "Cảng Cát Lái",
+      "map_road": "QL",
       "canvas_intro_desc": "Tổng hợp thông tin vị trí địa lí, đặc điểm tự nhiên và đơn vị hành chính TP.HCM."
     },
     "economy": {

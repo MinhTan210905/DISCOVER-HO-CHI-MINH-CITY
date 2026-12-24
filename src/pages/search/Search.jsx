@@ -7,7 +7,7 @@ const SEARCH_ITEMS = [
   {
     id: "tu-nhien",
     to: "/tu-nhien",
-    image: "/images/dia_ly_2.svg",
+    image: "/images/dia_ly_2.jpg",
     group: "geography",
     groupLabelKey: "header.geography",
     titleKey: "header.sub_geo_nature",
@@ -84,7 +84,7 @@ const SEARCH_ITEMS = [
   {
     id: "lang-nghe",
     to: "/lang-nghe",
-    image: "/images/vanhoa_xahoi_4.svg",
+    image: "/images/vanhoa_xahoi_4.jpg",
     group: "culture",
     groupLabelKey: "header.culture",
     titleKey: "header.sub_cul_crafts",
@@ -95,7 +95,7 @@ const SEARCH_ITEMS = [
   {
     id: "le-hoi",
     to: "/le-hoi",
-    image: "/images/vanhoa_xahoi_3.svg",
+    image: "/images/vanhoa_xahoi_3.jpg",
     group: "culture",
     groupLabelKey: "header.culture",
     titleKey: "header.sub_cul_festivals",
