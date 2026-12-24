@@ -50,7 +50,8 @@
   cursor: pointer;
 }
 
-.oc-chu:hover {
+/* ô đang chọn hoặc đã tìm được thì giữ nguyên màu của nó */
+.oc-chu:not(.oc-dang, .oc-ra):hover {
   background: #1d4d92;
 }
 
