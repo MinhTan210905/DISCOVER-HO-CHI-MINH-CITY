@@ -599,7 +599,7 @@
       "hide_password": "Hide",
       "btn_login": "Log in",
       "btn_submitting": "Logging in...",
-      "forgot": "Forgot your password? Students can ask their teacher, and teachers can ask their school, to reset it.",
+      "forgot": "Forgot your password? Students can contact their teacher, and teachers can contact their school, to reset it.",
       "back_home": "Back to home",
       "error_failed": "Could not log in. Please try again.",
       "unauthorized": {
