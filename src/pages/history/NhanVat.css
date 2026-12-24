@@ -72,13 +72,92 @@
   to { transform: translateY(-50%) rotate(-360deg); }
 }
 
-/* Ba nhóm nhân vật */
-.nv-nhom {
-  padding-top: 120px;
+/* ═══════ BA NHÓM NHÂN VẬT ═══════ */
+.nv-mo {
+  padding: 120px 0 60px;
 }
 
-.nv-nhom .nd-dau-muc {
-  padding-bottom: 60px;
+.nv-nhom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  color: #fff;
+}
+
+.nv-nhom-1 { background: #7d1814; }
+.nv-nhom-1 .nv-tranh { background: #6d1512; }
+.nv-nhom-2 { background: #0f3f66; }
+.nv-nhom-3 { background: #7a4208; }
+
+/* Tranh đứng yên trong lúc đọc hết danh sách bên cạnh */
+.nv-tranh svg {
+  position: sticky;
+  top: 120px;
+  display: block;
+  width: 100%;
+  height: max(560px, calc(100vh - 120px));
+}
+
+.nv-nhom-2 .nv-tranh {
+  order: 2;
+}
+
+.nv-chuyen {
+  align-self: center;
+  padding: 84px clamp(28px, 5vw, 88px);
+}
+
+.nv-chuyen > h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.nv-chuyen > p {
+  max-width: 48ch;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+.nv-chuyen ul {
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-chuyen button {
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: clamp(1.9rem, 3.7vw, 3.7rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nv-chuyen button:hover {
+  color: #ffd98a;
+  transform: translateX(10px);
+}
+
+.nv-dang-mo button {
+  color: #ffd04d;
+}
+
+.nv-chuyen li p {
+  max-width: 46ch;
+  padding: 6px 0 20px;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  animation: nv-hien 0.4s ease both;
+}
+
+@keyframes nv-hien {
+  from { opacity: 0; transform: translateY(-8px); }
 }
 
 .nv-thuyen {
@@ -130,11 +209,28 @@
     padding-left: 1em;
   }
 
-  .nv-nhom {
-    padding-top: 80px;
+  .nv-mo {
+    padding: 80px 0 40px;
   }
 
-  .nv-nhom .nd-dau-muc {
-    padding-bottom: 36px;
+  .nv-nhom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nv-nhom-2 .nv-tranh {
+    order: 0;
+  }
+
+  .nv-tranh svg {
+    position: static;
+    height: min(92vw, 640px);
+  }
+
+  .nv-chuyen {
+    padding: 40px 16px 60px;
+  }
+
+  .nv-chuyen button {
+    font-size: clamp(1.8rem, 8vw, 3.4rem);
   }
 }

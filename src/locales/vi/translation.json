@@ -355,6 +355,16 @@
       "era4_tag": "Thời kì IV",
       "era4_title": "Kháng chiến chống Mỹ",
       "era4_desc": "Giai đoạn 1954 – 1975, Sài Gòn là trung tâm của cuộc đấu tranh giải phóng miền Nam, với nhiều di tích lịch sử như Dinh Độc Lập, Địa đạo Củ Chi ghi dấu chiến thắng vẻ vang.",
+      "sites_title": "Chín Di Tích Tiêu Biểu",
+      "sites_all": "Tất cả",
+      "era1_unit": "Thế kỉ",
+      "era1_years": "I – VII",
+      "era2_unit": "Thế kỉ",
+      "era2_years": "XVI – XIX",
+      "era3_unit": "Năm",
+      "era3_years": "1858 – 1954",
+      "era4_unit": "Năm",
+      "era4_years": "1954 – 1975",
       "canvas_intro_desc": "Hình ảnh và câu chuyện về các di tích lịch sử nổi bật tại TP.HCM."
     },
     "figures": {
@@ -382,6 +392,64 @@
       "card2_desc": "Những trí thức lớn đã góp phần khai sáng, phát triển văn hóa, giáo dục thành phố.",
       "card3_title": "Lãnh đạo cách mạng",
       "card3_desc": "Những nhà lãnh đạo tiên phong, dẫn dắt phong trào đấu tranh giành độc lập.",
+      "people": {
+        "vo_thi_sau": {
+          "name": "Võ Thị Sáu",
+          "desc": "Nữ anh hùng hiên ngang, bất khuất khi chưa tròn mười bảy tuổi."
+        },
+        "tran_cong_an": {
+          "name": "Trần Công An",
+          "desc": "Được gọi là “ông tổ” của bộ đội đặc công."
+        },
+        "doan_thi_lien": {
+          "name": "Đoàn Thị Liên",
+          "desc": "Người nói câu “Thà hi sinh chứ không để thương binh bị thương lần thứ hai”."
+        },
+        "le_thi_rieng": {
+          "name": "Lê Thị Riêng",
+          "desc": "Được truy tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân ngày 10/4/2001. Tên bà được đặt cho công viên, trường học tại TP.HCM."
+        },
+        "huynh_thi_chau": {
+          "name": "Huỳnh Thị Chấu",
+          "desc": "Những năm 1955 – 1956, tuy còn nhỏ, cô đã canh gác, dò la tình hình quân địch và rải truyền đơn cho cách mạng."
+        },
+        "tran_van_thuong": {
+          "name": "Trần Văn Thượng",
+          "desc": "Được Nhà nước truy tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân năm 2001."
+        },
+        "chau_van_biec": {
+          "name": "Châu Văn Biếc",
+          "desc": "Được Nhà nước truy tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân ngày 20/12/1994."
+        },
+        "trinh_hoai_duc": {
+          "name": "Trịnh Hoài Đức",
+          "desc": "Tác giả Gia Định thành thông chí, bộ sách sớm và giá trị nhất về lịch sử, địa lí, văn hóa Nam Bộ thời bấy giờ."
+        },
+        "nguyen_dinh_chieu": {
+          "name": "Nguyễn Đình Chiểu",
+          "desc": "Nhà thơ, nhà văn hóa lớn, được UNESCO vinh danh vào cuối tháng 11/2021."
+        },
+        "ho_chi_minh": {
+          "name": "Hồ Chí Minh",
+          "desc": "Ngày 5/6/1911, từ bến cảng Nhà Rồng, người thanh niên yêu nước lên tàu Amiral Latouche-Tréville ra đi tìm đường cứu nước."
+        },
+        "ton_duc_thang": {
+          "name": "Tôn Đức Thắng",
+          "desc": "Bí thư Xứ ủy Nam Bộ năm 1945, Chủ tịch nước giai đoạn 1969 – 1980."
+        },
+        "nguyen_van_cu": {
+          "name": "Nguyễn Văn Cừ",
+          "desc": "Tổng Bí thư của Đảng từ tháng 3/1938."
+        },
+        "van_cong_khai": {
+          "name": "Văn Công Khai",
+          "desc": "Bí thư Tỉnh ủy lâm thời Thủ Dầu Một, lãnh đạo nhân dân trong tỉnh giành chính quyền trong Cách mạng tháng Tám năm 1945."
+        },
+        "nguyen_van_tiet": {
+          "name": "Nguyễn Văn Tiết",
+          "desc": "Bị bắt sau khi phát biểu kêu gọi tinh thần yêu nước, chống Pháp. Ông chịu án 5 năm tù giam và 10 năm đày biệt xứ."
+        }
+      },
       "canvas_intro_desc": "Chân dung và câu chuyện về các nhân vật lịch sử nổi bật tại TP.HCM."
     }
   },

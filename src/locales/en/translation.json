@@ -355,6 +355,16 @@
       "era4_tag": "Period IV",
       "era4_title": "Resistance War against the US",
       "era4_desc": "In the 1954 - 1975 period, Saigon was the center of the struggle for the liberation of the South, with many historical relics such as Independence Palace, Cu Chi Tunnels marking glorious victories.",
+      "sites_title": "Nine Notable Sites",
+      "sites_all": "All",
+      "era1_unit": "Century",
+      "era1_years": "1 – 7",
+      "era2_unit": "Century",
+      "era2_years": "16 – 19",
+      "era3_unit": "Year",
+      "era3_years": "1858 – 1954",
+      "era4_unit": "Year",
+      "era4_years": "1954 – 1975",
       "canvas_intro_desc": "Images and stories about prominent historical relics in Ho Chi Minh City."
     },
     "figures": {
@@ -382,6 +392,64 @@
       "card2_desc": "Great intellectuals who contributed to enlightening and developing the city's culture and education.",
       "card3_title": "Revolutionary leaders",
       "card3_desc": "Pioneer leaders, guiding the movement for independence.",
+      "people": {
+        "vo_thi_sau": {
+          "name": "Vo Thi Sau",
+          "desc": "A heroine who stood proud and unbroken before she turned seventeen."
+        },
+        "tran_cong_an": {
+          "name": "Tran Cong An",
+          "desc": "Known as the “founder” of the commando force (đặc công)."
+        },
+        "doan_thi_lien": {
+          "name": "Doan Thi Lien",
+          "desc": "She said: “Rather sacrifice than let the wounded be wounded a second time.”"
+        },
+        "le_thi_rieng": {
+          "name": "Le Thi Rieng",
+          "desc": "Posthumously named Hero of the People's Armed Forces in 2001. Parks and schools in the city carry her name."
+        },
+        "huynh_thi_chau": {
+          "name": "Huynh Thi Chau",
+          "desc": "In 1955 – 1956, still very young, she kept watch, gathered intelligence and handed out leaflets for the revolution."
+        },
+        "tran_van_thuong": {
+          "name": "Tran Van Thuong",
+          "desc": "Posthumously named Hero of the People's Armed Forces in 2001."
+        },
+        "chau_van_biec": {
+          "name": "Chau Van Biec",
+          "desc": "Posthumously named Hero of the People's Armed Forces on December 20, 1994."
+        },
+        "trinh_hoai_duc": {
+          "name": "Trinh Hoai Duc",
+          "desc": "Author of Gia Dinh Thanh Thong Chi, the earliest and most valuable book of its time on the history, geography and culture of the South."
+        },
+        "nguyen_dinh_chieu": {
+          "name": "Nguyen Dinh Chieu",
+          "desc": "A great poet and cultural figure, honored by UNESCO in late November 2021."
+        },
+        "ho_chi_minh": {
+          "name": "Ho Chi Minh",
+          "desc": "On June 5, 1911, he left Nha Rong Port on the ship Amiral Latouche-Tréville to find a way to save the country."
+        },
+        "ton_duc_thang": {
+          "name": "Ton Duc Thang",
+          "desc": "Secretary of the Southern Party Committee in 1945 and President from 1969 to 1980."
+        },
+        "nguyen_van_cu": {
+          "name": "Nguyen Van Cu",
+          "desc": "General Secretary of the Party from March 1938."
+        },
+        "van_cong_khai": {
+          "name": "Van Cong Khai",
+          "desc": "Provisional Secretary of the Thu Dau Mot Party Committee, who led the province in the August Revolution of 1945."
+        },
+        "nguyen_van_tiet": {
+          "name": "Nguyen Van Tiet",
+          "desc": "Arrested after a speech calling for patriotism against the French, he was sentenced to 5 years in prison and 10 years of exile."
+        }
+      },
       "canvas_intro_desc": "Portraits and stories about prominent historical figures in Ho Chi Minh City."
     }
   },

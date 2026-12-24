@@ -4,7 +4,7 @@ import { NguoiTrongCanh as Nguoi } from '../../components/noidung/HinhNguoi';
 function AnhHung() {
   return (
     <>
-      <rect width="480" height="400" fill="#c9372e" />
+      <rect y="-80" width="480" height="480" fill="#c9372e" />
       <circle cx="250" cy="206" r="128" fill="#ffb648" />
       {/* cọc gỗ nhọn dưới sông */}
       {[34, 72, 410, 446].map((x, i) => <path key={x} d={`M${x} 400V${268 + (i % 2) * 22}l9-24 9 24v${132 - (i % 2) * 22}z`} fill="#5b2a18" transform={`rotate(${i < 2 ? 8 : -8} ${x} 400)`} />)}
@@ -33,8 +33,8 @@ function AnhHung() {
 function VanHoa() {
   return (
     <>
-      <rect width="480" height="400" fill="#1d6aa5" />
-      <path d="M240 236L60 0h360z" fill="#3b8cc9" opacity="0.55" />
+      <rect y="-80" width="480" height="480" fill="#1d6aa5" />
+      <path d="M240 236L0-80h480z" fill="#3b8cc9" opacity="0.55" />
       <g className="nv-chu" fill="#ffd04d" fontFamily="Montserrat, sans-serif" fontWeight="900">
         <text x="92" y="132" fontSize="74">A</text>
         <text x="206" y="92" fontSize="80">Ă</text>
@@ -56,8 +56,8 @@ function LanhDao() {
   const dam = [['nu', 1], ['nam', 2], ['hocSinh', 0], ['nonLa', 5], ['nam', 7], ['nu', 3], ['ongBa', 4], ['nam', 5]];
   return (
     <>
-      <rect width="480" height="400" fill="#f7b23e" />
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path key={i} d="M236 400L190-160h92z" fill="#ffc968" transform={`rotate(${-84 + i * 24} 236 400)`} />)}
+      <rect y="-80" width="480" height="480" fill="#f7b23e" />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path key={i} d="M236 400L180-300h112z" fill="#ffc968" transform={`rotate(${-84 + i * 24} 236 400)`} />)}
       <path d="M96 400V34" stroke="#5b2a18" strokeWidth="10" strokeLinecap="round" />
       <g className="nv-co">
         <path d="M102 44q70-32 140 0t140 0v168q-70 32-140 0t-140 0z" fill="#d8231f" />
@@ -78,7 +78,7 @@ const CANH = [AnhHung, VanHoa, LanhDao];
 export default function CanhNhanVat({ nhom }) {
   const Canh = CANH[nhom];
   return (
-    <svg viewBox="0 0 480 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg viewBox="0 -80 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <Canh />
     </svg>
   );
