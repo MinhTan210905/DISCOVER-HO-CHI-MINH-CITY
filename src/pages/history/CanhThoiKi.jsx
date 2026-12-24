@@ -124,8 +124,8 @@ function KhaiPha() {
       </g>
       {/* em bé cưỡi trâu */}
       <g transform="translate(790 640)">
-        <Nguoi dang="hocSinh" x={56} y={-80} k={1.2} da={1} />
-        <path d="M48-92q6 24-8 40M66-92q10 22 4 40" stroke="#2f4a8c" strokeWidth="13" strokeLinecap="round" fill="none" />
+        <Nguoi dang="mucDong" x={56} y={-80} k={1.2} da={1} />
+        <path d="M48-92q6 24-8 40M66-92q10 22 4 40" stroke="#5d3b22" strokeWidth="13" strokeLinecap="round" fill="none" />
         <path d="M-12-44Q-18-92 40-92h68q30 0 40 20l30-4q26 4 30 30l-12 16-34-2-18 22-6 58h-20l-4-44H34l-6 44H8l-6-52q-10-16-14-40z" fill="#4b4550" />
         <path d="M150-74q-10-36 14-46 0 26 20 40zM190-78q22-18 18-44-22 12-34 38z" fill="#2f2b34" />
         <circle cx="188" cy="-54" r="4" fill="#fff" />

@@ -38,6 +38,14 @@ export const DANG_NGUOI = {
       <path d="M8 20Q7 7 20 7t12 13q-4-7-12-7T8 20z" fill={TOC} />
     </g>
   ),
+  mucDong: ({ da }) => (
+    <g transform="translate(3 13) scale(.85)">
+      <path d="M4 74V48q0-13 16-13t16 13v26z" fill="#8a5a34" />
+      <path d="M20 35v39" stroke="#6b4325" strokeWidth="2" />
+      <circle cx="20" cy="20" r="11" fill={da} />
+      <path d="M13 11q0-9 7-10 7 1 7 10-7-4-14 0z" fill={TOC} />
+    </g>
+  ),
   ongBa: ({ da, ao }) => (
     <>
       <path d="M4 74V50q0-14 16-14t16 14v24z" fill={ao} />

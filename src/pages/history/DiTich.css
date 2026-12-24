@@ -20,6 +20,8 @@
   top: 120px;
   height: var(--cao);
   overflow: hidden;
+  /* nền đặc để chữ cuộn phía sau không lộ ra lúc hai cảnh đang chuyển */
+  background: var(--nd-dem);
 }
 
 .dt-canh {

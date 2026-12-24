@@ -345,6 +345,7 @@ body.page-noi-dung-active header .search-box input::placeholder {
 }
 
 .nd-trang .gr-text span {
+  margin-bottom: 10px;
   color: var(--nd-muc);
   font-size: 1rem;
   letter-spacing: 0;
@@ -355,7 +356,7 @@ body.page-noi-dung-active header .search-box input::placeholder {
   color: var(--nd-muc);
   font-size: clamp(1.4rem, 3vw, 2.5rem);
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.03em;
 }
 
