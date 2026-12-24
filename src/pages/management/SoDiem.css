@@ -1,9 +1,9 @@
-/* Sổ điểm của lớp, dùng chung màu với trang quản lí */
+/* Sổ điểm của lớp. Nút, ô nhập và bảng dùng chung kiểu với trang quản lí. */
 .sd-panel {
-  margin-top: 18px;
-  padding: 22px;
-  border: 1.5px solid #c4b5fd;
-  border-radius: 16px;
+  margin-top: 26px;
+  padding: 22px 24px 26px;
+  border: 3px solid var(--nv-navy);
+  background: #fff;
 }
 
 .sd-panel .ql-alert {
@@ -15,12 +15,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .sd-head h3 {
-  color: #1e1b4b;
-  font-size: 1.15rem;
+  color: var(--nv-red);
+  font-size: 1.35rem;
+  font-weight: 800;
 }
 
 .sd-tools,
@@ -30,64 +31,41 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .sd-grading p {
   flex: 1 1 320px;
-  color: #374151;
-  font-size: 0.93rem;
+  font-size: 0.95rem;
   line-height: 1.5;
 }
 
 .sd-inline {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
 }
 
 .sd-inline label {
-  color: #374151;
   font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.sd-inline select,
-.sd-exam-form input,
-.sd-move {
-  border: 1.5px solid #d5dbe5;
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: #fff;
-  color: #1e293b;
-  font-size: 0.9rem;
-  max-width: 100%;
-}
-
-.sd-move {
-  margin-right: 6px;
-  padding: 7px 8px;
-  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .sd-exam-form {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) 170px 120px;
   align-items: end;
-  gap: 14px;
-  margin-bottom: 16px;
-  padding: 16px;
-  border-radius: 12px;
-  background: #f8fafc;
+  gap: 16px 24px;
+  margin-bottom: 22px;
+  padding: 18px 20px 20px;
+  background: var(--ql-tint);
 }
 
 .sd-exam-form label {
   display: grid;
-  gap: 6px;
-  color: #374151;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .sd-exam-form .sd-actions {
@@ -100,42 +78,36 @@
   gap: 10px;
 }
 
-.sd-btn {
-  border: 1.5px solid #6d28d9;
-  border-radius: 10px;
-  padding: 10px 16px;
-  background: #6d28d9;
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.sd-btn.ghost {
-  background: #fff;
-  color: #6d28d9;
-}
-
 .sd-btn.danger {
   margin-left: auto;
-  border-color: #dc2626;
+  border-color: var(--nv-red);
   background: #fff;
-  color: #b91c1c;
+  color: var(--nv-red);
 }
 
-.sd-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.sd-btn.danger:hover {
+  background: #fff5f5;
 }
 
+/* Kẻ cả cột lẫn hàng như sổ điểm giấy */
 .ql-table-wrap .sd-table {
   min-width: 560px;
+  border: 1px solid var(--ql-rule);
 }
 
-.sd-table .sd-exam-head {
-  text-transform: none;
-  letter-spacing: 0;
+.ql-table-wrap .sd-table th,
+.ql-table-wrap .sd-table td {
+  padding: 10px 14px;
+  border-right: 1px solid var(--ql-rule);
+}
+
+.ql-table-wrap .sd-table th {
+  background: var(--ql-tint);
   vertical-align: top;
+}
+
+.ql-table-wrap .sd-table .ql-actions-cell {
+  padding: 5px 6px;
 }
 
 .sd-exam-name,
@@ -146,14 +118,10 @@
   display: block;
 }
 
-.sd-exam-name {
-  color: #1e1b4b;
-  font-size: 0.88rem;
-}
-
 .sd-exam-meta {
   margin-top: 2px;
-  font-size: 0.78rem;
+  color: var(--nv-muted);
+  font-size: 0.8rem;
   font-weight: 500;
 }
 
@@ -167,29 +135,33 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #6d28d9;
-  font-size: 0.82rem;
-  font-weight: 700;
+  color: var(--nv-navy);
+  font-size: 0.84rem;
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: underline;
-  cursor: pointer;
+  text-underline-offset: 3px;
+}
+
+.sd-exam-links button:hover {
+  background: var(--nv-highlight);
 }
 
 .sd-username,
 .sd-note {
   margin-top: 2px;
-  color: #6b7280;
-  font-size: 0.8rem;
+  color: var(--nv-muted);
+  font-size: 0.82rem;
 }
 
 .sd-left {
   margin-top: 2px;
-  color: #b45309;
-  font-size: 0.8rem;
+  color: #8f5b00;
+  font-size: 0.82rem;
 }
 
 .sd-score {
-  color: #1e1b4b;
+  color: var(--nv-navy);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -200,15 +172,21 @@
 }
 
 .sd-empty {
-  color: #6b7280;
+  color: var(--nv-muted);
+}
+
+.ql-page .sd-move {
+  height: 34px;
+  padding: 4px;
+  font-size: 0.88rem;
 }
 
 .ql-table-wrap td input.sd-score-input {
   width: 90px;
 }
 
-.sd-open-row {
-  background: #f5f3ff;
+.ql-table-wrap .sd-open-row {
+  background: var(--nv-highlight);
 }
 
 @media (max-width: 640px) {
@@ -218,6 +196,7 @@
 
   .sd-exam-form {
     grid-template-columns: 1fr 1fr;
+    padding: 14px;
   }
 
   .sd-exam-form label:first-child {

@@ -1,11 +1,15 @@
-/* Nhãn vở: trang đăng nhập và đổi mật khẩu. Màu lấy từ logo trường. */
-.nv-page {
+/* Màu lấy từ logo trường, dùng chung cho trang đăng nhập và trang quản lí */
+.nv-page,
+.ql-page {
   --nv-navy: #0e4a78;
   --nv-red: #c62f35;
   --nv-ink: #1d2b3a;
   --nv-muted: #55677a;
   --nv-highlight: #fff3b8;
+}
 
+/* Nhãn vở: trang đăng nhập và đổi mật khẩu */
+.nv-page {
   position: relative;
   display: flex;
   align-items: center;

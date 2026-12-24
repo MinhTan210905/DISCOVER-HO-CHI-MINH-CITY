@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { errorText } from '../../services/api';
+import CanhSaiGon from '../../components/auth/CanhSaiGon';
 import SoDiem from './SoDiem';
+import '../../components/auth/NhanVo.css';
 import './QuanLyHeThong.css';
 
 const NEXT_ROLE = {
@@ -58,6 +60,16 @@ function createInitialForm() {
   };
 }
 
+/** Một ô nhập có nhãn, nằm trên dòng kẻ chấm giống trang đăng nhập */
+function Field({ label, children }) {
+  return (
+    <label className="ql-field">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
 export default function QuanLyHeThong() {
   const { user, authRequest, logout } = useAuth();
   const navigate = useNavigate();
@@ -76,6 +88,7 @@ export default function QuanLyHeThong() {
   const [studentRows, setStudentRows] = useState([]);
 
   const [createForm, setCreateForm] = useState(createInitialForm);
+  const newUserRole = role === 'admin' ? createForm.target_role : childRole;
   const [classForm, setClassForm] = useState({ class_name: '', teacher_id: '' });
   const [openClassId, setOpenClassId] = useState(null); // lớp đang mở sổ điểm
   const [transferDraft, setTransferDraft] = useState({ classId: null, targetTeacherId: '' });
@@ -159,6 +172,14 @@ export default function QuanLyHeThong() {
     const teacherId = role === 'admin' ? Number(createForm.target_parent_id) : user?.id;
     return classRows.filter((row) => row.approval_status === 'approved' && row.teacher_id === teacherId);
   }, [classRows, createForm.target_parent_id, role, user?.id]);
+
+  // Các dòng trên nhãn vở ở đầu trang. Dòng nào không có thông tin thì bỏ.
+  const labelLines = [
+    [t("management_page.profile.full_name"), user?.full_name],
+    [t("management_page.profile.username"), user?.username],
+    [t("management_page.profile.role"), role && t(`common.roles.${role}`)],
+    [t("management_page.profile.class"), user?.class_name],
+  ].filter(([, value]) => value);
 
   const clearAlerts = () => {
     setMessage('');
@@ -539,128 +560,109 @@ export default function QuanLyHeThong() {
 
   return (
     <section className="ql-page">
-      <div className="ql-shell">
-        <div className="ql-head">
-          <div className="ql-head-content">
-            <span className="ql-head-tag">{t("management_page.breadcrumb")}</span>
-            <h1>{t("management_page.title")}</h1>
-            <p>
-              {t("management_page.role_badge")} <strong><span className={`badge-role badge-${role}`}>{t(`common.roles.${role}`)}</span></strong>.
-            </p>
+      <div className="ql-head">
+        <CanhSaiGon />
+        <div className="ql-label">
+          <div className="ql-label-inner">
+            <img src="/images/logo_truong.png" alt={t("auth_page.login.logo_alt")} />
+            <div>
+              <h1>{t("management_page.title")}</h1>
+              <dl className="ql-lines">
+                {labelLines.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
-          <div className="ql-head-actions">
-            <button type="button" className="ql-btn-home" onClick={() => navigate('/')}>
-              <i className="fa-solid fa-house"></i> {t("management_page.btn_home")}
-            </button>
-            <button type="button" className="ql-btn-refresh" onClick={() => { clearAlerts(); loadScores(); loadUsers(); loadClasses(); }}>
-              <i className="fa-solid fa-rotate-right"></i> {t("management_page.btn_refresh")}
-            </button>
-            <button type="button" className="ql-btn-home" onClick={() => navigate('/doi-mat-khau')}>
-              <i className="fa-solid fa-key"></i> {t("header.change_password")}
-            </button>
-            <button type="button" className="ql-btn-logout" onClick={handleLogout}>
-              <i className="fa-solid fa-arrow-right-from-bracket"></i> {t("management_page.btn_logout")}
-            </button>
+          <div className="ql-foot">
+            <button type="button" onClick={() => navigate('/')}>{t("management_page.btn_home")}</button>
+            <button type="button" onClick={() => { clearAlerts(); loadScores(); loadUsers(); loadClasses(); }}>{t("management_page.btn_refresh")}</button>
+            <button type="button" onClick={() => navigate('/doi-mat-khau')}>{t("header.change_password")}</button>
+            <button type="button" className="ql-logout" onClick={handleLogout}>{t("management_page.btn_logout")}</button>
           </div>
         </div>
+      </div>
 
-        {message ? <div className="ql-alert success"><i className="fa-solid fa-circle-check"></i> {message}</div> : null}
-        {error ? <div className="ql-alert error"><i className="fa-solid fa-circle-exclamation"></i> {error}</div> : null}
+      <div className="ql-shell">
+        {message ? <div className="ql-alert success" role="status">{message}</div> : null}
+        {error ? <div className="ql-alert error" role="alert">{error}</div> : null}
 
         <div className="ql-grid">
-          <article className="ql-card">
-            <h2>{t("management_page.profile.title")}</h2>
-            <dl className="ql-profile-grid">
-              <div>
-                <dt>{t("management_page.profile.full_name")}</dt>
-                <dd>{user?.full_name || '-'}</dd>
-              </div>
-              <div>
-                <dt>{t("management_page.profile.username")}</dt>
-                <dd>{user?.username || '-'}</dd>
-              </div>
-              <div>
-                <dt>{t("management_page.profile.role")}</dt>
-                <dd><span className={`badge-role badge-${user?.role}`}>{t(`common.roles.${user?.role}`)}</span></dd>
-              </div>
-              <div>
-                <dt>{t("management_page.profile.class")}</dt>
-                <dd>{user?.class_name || '-'}</dd>
-              </div>
-              <div>
-                <dt>{t("management_page.profile.school_id")}</dt>
-                <dd>{user?.school_id || '-'}</dd>
-              </div>
-            </dl>
-          </article>
-
           {canManageUsers || role === 'admin' ? (
-            <article className="ql-card ql-card-wide">
-              <h2>{t("management_page.users.create_title", { role: role === 'admin' ? '' : t(`common.roles.${childRole}`) })}</h2>
+            <article className="ql-card">
+              <h2>{t("management_page.users.create_title", { role: role === 'admin' ? '' : t(`common.roles.${childRole}`).toLowerCase() }).trim()}</h2>
               <form className="ql-create-form" onSubmit={handleCreateUser}>
                 {role === 'admin' && (
-                  <select name="target_role" value={createForm.target_role} onChange={handleCreateInput} required>
-                    <option value="school">{t("common.roles.school")}</option>
-                    <option value="teacher">{t("common.roles.teacher")}</option>
-                    <option value="student">{t("common.roles.student")}</option>
-                  </select>
+                  <Field label={t("management_page.users.table_head_role")}>
+                    <select name="target_role" value={createForm.target_role} onChange={handleCreateInput} required>
+                      <option value="school">{t("common.roles.school")}</option>
+                      <option value="teacher">{t("common.roles.teacher")}</option>
+                      <option value="student">{t("common.roles.student")}</option>
+                    </select>
+                  </Field>
                 )}
                 {role === 'admin' && (createForm.target_role === 'teacher' || createForm.target_role === 'student') && (
-                  <select name="target_school_id" value={createForm.target_school_id} onChange={handleCreateInput} required>
-                    <option value="">{t("management_page.users.select_school")}</option>
-                    {users.filter(u => u.role === 'school').map(s => (
-                      <option key={s.id} value={s.id}>{s.full_name}</option>
-                    ))}
-                  </select>
+                  <Field label={t("management_page.users.table_head_school")}>
+                    <select name="target_school_id" value={createForm.target_school_id} onChange={handleCreateInput} required>
+                      <option value="">{t("management_page.users.select_school")}</option>
+                      {users.filter(u => u.role === 'school').map(s => (
+                        <option key={s.id} value={s.id}>{s.full_name}</option>
+                      ))}
+                    </select>
+                  </Field>
                 )}
                 {role === 'admin' && createForm.target_role === 'student' && (
-                  <select name="target_parent_id" value={createForm.target_parent_id} onChange={handleCreateInput} required>
-                    <option value="">{t("management_page.users.select_teacher")}</option>
-                    {users.filter(u => u.role === 'teacher' && u.school_id === Number(createForm.target_school_id)).map(t => (
-                      <option key={t.id} value={t.id}>{t.full_name}</option>
-                    ))}
-                  </select>
+                  <Field label={t("management_page.classes.table_head_teacher")}>
+                    <select name="target_parent_id" value={createForm.target_parent_id} onChange={handleCreateInput} required>
+                      <option value="">{t("management_page.users.select_teacher")}</option>
+                      {users.filter(u => u.role === 'teacher' && u.school_id === Number(createForm.target_school_id)).map(t => (
+                        <option key={t.id} value={t.id}>{t.full_name}</option>
+                      ))}
+                    </select>
+                  </Field>
                 )}
-                <input
-                  name="full_name"
-                  value={createForm.full_name}
-                  onChange={handleCreateInput}
-                  placeholder={role === 'admin' && createForm.target_role === 'school' ? t("management_page.users.placeholder_school_name") : t("management_page.users.placeholder_full_name")}
-                  required
-                />
-                <input
-                  name="username"
-                  value={createForm.username}
-                  onChange={handleCreateInput}
-                  placeholder={t("management_page.users.placeholder_username")}
-                  required
-                />
-                <div className="ql-pwd-field">
-                  <input
-                    name="password"
-                    value={createForm.password}
-                    onChange={handleCreateInput}
-                    type={showCreatePwd ? 'text' : 'password'}
-                    placeholder={t("management_page.users.placeholder_password")}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="ql-pwd-toggle"
-                    onClick={() => setShowCreatePwd(v => !v)}
-                    title={showCreatePwd ? t("management_page.users.toggle_hide_pwd") : t("management_page.users.toggle_show_pwd")}
-                  >
-                    <i className={`fa-solid ${showCreatePwd ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-                  </button>
+                <Field label={newUserRole === 'school' ? t("management_page.users.placeholder_school_name") : t("management_page.users.placeholder_full_name")}>
+                  <input name="full_name" value={createForm.full_name} onChange={handleCreateInput} autoComplete="off" required />
+                </Field>
+                <Field label={t("management_page.users.placeholder_username")}>
+                  <input name="username" value={createForm.username} onChange={handleCreateInput} autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+                </Field>
+                <div className="ql-field">
+                  <label htmlFor="ql-new-password">{t("management_page.users.placeholder_password")}</label>
+                  <div className="ql-pwd-field">
+                    <input
+                      id="ql-new-password"
+                      name="password"
+                      value={createForm.password}
+                      onChange={handleCreateInput}
+                      type={showCreatePwd ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="ql-link"
+                      onClick={() => setShowCreatePwd(v => !v)}
+                      aria-controls="ql-new-password"
+                      aria-pressed={showCreatePwd}
+                    >
+                      {showCreatePwd ? t("auth_page.login.hide_password") : t("auth_page.login.show_password")}
+                    </button>
+                  </div>
                 </div>
-                {childRole === 'student' || (role === 'admin' && createForm.target_role === 'student') ? (
-                  <select name="class_id" value={createForm.class_id} onChange={handleCreateInput} aria-label={t("management_page.users.table_head_class")}>
-                    <option value="">{t("management_page.users.no_class_yet")}</option>
-                    {classChoices.map((row) => (
-                      <option key={row.id} value={row.id}>{t("management_page.gradebook.title", { name: row.class_name })}</option>
-                    ))}
-                  </select>
+                {newUserRole === 'student' ? (
+                  <Field label={t("management_page.users.table_head_class")}>
+                    <select name="class_id" value={createForm.class_id} onChange={handleCreateInput}>
+                      <option value="">{t("management_page.users.no_class_yet")}</option>
+                      {classChoices.map((row) => (
+                        <option key={row.id} value={row.id}>{t("management_page.gradebook.title", { name: row.class_name })}</option>
+                      ))}
+                    </select>
+                  </Field>
                 ) : null}
 
                 <button type="submit" disabled={submitting}>
@@ -670,16 +672,16 @@ export default function QuanLyHeThong() {
 
               {role === 'admin' && (
                 <div className="ql-filter-bar">
-                  <label><i className="fa-solid fa-filter"></i> {t("management_page.users.filter_role")}</label>
-                  <select value={adminRoleFilter} onChange={e => setAdminRoleFilter(e.target.value)}>
+                  <label htmlFor="ql-filter-role">{t("management_page.users.filter_role")}</label>
+                  <select id="ql-filter-role" value={adminRoleFilter} onChange={e => setAdminRoleFilter(e.target.value)}>
                     <option value="">{t("management_page.users.filter_role_all")}</option>
                     <option value="school">{t("common.roles.school")}</option>
                     <option value="teacher">{t("common.roles.teacher")}</option>
                     <option value="student">{t("common.roles.student")}</option>
                   </select>
-                  
-                  <label><i className="fa-solid fa-building"></i> {t("management_page.users.filter_school")}</label>
-                  <select value={adminSchoolFilter} onChange={e => setAdminSchoolFilter(e.target.value)}>
+
+                  <label htmlFor="ql-filter-school">{t("management_page.users.filter_school")}</label>
+                  <select id="ql-filter-school" value={adminSchoolFilter} onChange={e => setAdminSchoolFilter(e.target.value)}>
                     <option value="">{t("management_page.users.filter_school_all")}</option>
                     {users.filter(u => u.role === 'school').map(s => (
                       <option key={s.id} value={s.id}>{s.full_name}</option>
@@ -703,13 +705,13 @@ export default function QuanLyHeThong() {
                   <tbody>
                     {loadingUsers && users.length === 0 ? (
                       <tr>
-                        <td colSpan="6">{t("management_page.users.loading_users")}</td>
+                        <td colSpan="7">{t("management_page.users.loading_users")}</td>
                       </tr>
                     ) : null}
 
                     {!loadingUsers && users.length === 0 ? (
                       <tr>
-                        <td colSpan="6">{t("management_page.users.empty_users")}</td>
+                        <td colSpan="7">{t("management_page.users.empty_users")}</td>
                       </tr>
                     ) : null}
 
@@ -727,6 +729,7 @@ export default function QuanLyHeThong() {
                                   name="full_name"
                                   value={editForm.full_name}
                                   onChange={handleEditInput}
+                                  aria-label={t("management_page.users.table_head_name")}
                                 />
                               ) : (
                                 managedUser.full_name || '-'
@@ -734,9 +737,9 @@ export default function QuanLyHeThong() {
                             </td>
                             <td>
                               {managedUser.username}
-                              {!managedUser.is_active ? <span className="badge-status badge-status-rejected">{t("management_page.users.locked")}</span> : null}
+                              {!managedUser.is_active ? <span className="ql-status ql-status-rejected">{t("management_page.users.locked")}</span> : null}
                             </td>
-                            <td><span className={`badge-role badge-${managedUser.role}`}>{t(`common.roles.${managedUser.role}`)}</span></td>
+                            <td>{t(`common.roles.${managedUser.role}`)}</td>
                             {role === 'admin' && <td>{managedUser.role === 'school' ? '-' : (users.find(u => u.id === managedUser.school_id)?.full_name || '-')}</td>}
                             <td>
                               {managedUser.class_name || (managedUser.old_class_name
@@ -753,6 +756,8 @@ export default function QuanLyHeThong() {
                                     value={editForm.password}
                                     onChange={handleEditInput}
                                     placeholder={t("management_page.users.placeholder_new_pwd")}
+                                    aria-label={t("management_page.users.placeholder_new_pwd")}
+                                    autoComplete="new-password"
                                   />
                                   <button type="button" onClick={() => handleSaveEdit(managedUser.id)}>
                                     {t("management_page.users.btn_save")}
@@ -790,29 +795,23 @@ export default function QuanLyHeThong() {
           ) : null}
 
           {role ? (
-            <article className="ql-card ql-card-wide">
+            <article className="ql-card">
               <h2>{t("management_page.classes.title")}</h2>
 
               {role !== 'admin' ? <form className="ql-create-form" onSubmit={handleCreateClass}>
-                <input
-                  name="class_name"
-                  value={classForm.class_name}
-                  onChange={handleClassInput}
-                  placeholder={t("management_page.classes.placeholder_class_name")}
-                  required
-                />
+                <Field label={t("management_page.classes.placeholder_class_name")}>
+                  <input name="class_name" value={classForm.class_name} onChange={handleClassInput} required />
+                </Field>
 
                 {role === 'school' ? (
-                  <select
-                    name="teacher_id"
-                    value={classForm.teacher_id}
-                    onChange={handleClassInput}
-                  >
-                    <option value="">{t("management_page.classes.placeholder_select_teacher")}</option>
-                    {teachersInSchool.map((teacher) => (
-                      <option key={teacher.id} value={teacher.id}>{teacher.full_name} ({teacher.username})</option>
-                    ))}
-                  </select>
+                  <Field label={t("management_page.classes.table_head_teacher")}>
+                    <select name="teacher_id" value={classForm.teacher_id} onChange={handleClassInput}>
+                      <option value="">{t("management_page.classes.placeholder_select_teacher")}</option>
+                      {teachersInSchool.map((teacher) => (
+                        <option key={teacher.id} value={teacher.id}>{teacher.full_name} ({teacher.username})</option>
+                      ))}
+                    </select>
+                  </Field>
                 ) : null}
 
                 <button type="submit" disabled={submitting}>
@@ -852,7 +851,7 @@ export default function QuanLyHeThong() {
                         {role === 'admin' ? <td>{users.find((u) => u.id === classRow.school_id)?.full_name || '-'}</td> : null}
                         <td>{classRow.teacher_name || '-'}</td>
                         <td>{classRow.student_count}</td>
-                        <td><span className={`badge-status badge-status-${classRow.approval_status}`}>{classRow.approval_status === 'pending' ? t("management_page.classes.status_pending") : classRow.approval_status === 'approved' ? t("management_page.classes.status_approved") : classRow.approval_status === 'rejected' ? t("management_page.classes.status_rejected") : classRow.approval_status}</span></td>
+                        <td><span className={`ql-status ql-status-${classRow.approval_status}`}>{classRow.approval_status === 'pending' ? t("management_page.classes.status_pending") : classRow.approval_status === 'approved' ? t("management_page.classes.status_approved") : classRow.approval_status === 'rejected' ? t("management_page.classes.status_rejected") : classRow.approval_status}</span></td>
                         <td>{classRow.created_by_name || '-'}</td>
                         <td className="ql-actions-cell">
                           {classRow.approval_status === 'approved' && (role !== 'teacher' || classRow.teacher_id === user?.id) ? (
@@ -888,7 +887,7 @@ export default function QuanLyHeThong() {
               ) : null}
 
               {role !== 'admin' ? <>
-              <h2 style={{ marginTop: '24px' }}>{t("management_page.requests.title")}</h2>
+              <h2 className="ql-subhead">{t("management_page.requests.title")}</h2>
               <div className="ql-table-wrap">
                 <table>
                   <thead>
@@ -920,7 +919,7 @@ export default function QuanLyHeThong() {
                         <td>{request.action === 'transfer' ? t("management_page.requests.action_transfer") : t("management_page.requests.action_unassign")}</td>
                         <td>{request.requester_name || '-'}</td>
                         <td>{request.target_teacher_name || '-'}</td>
-                        <td><span className={`badge-status badge-status-${request.status}`}>{request.status === 'pending' ? t("management_page.classes.status_pending") : request.status === 'approved' ? t("management_page.classes.status_approved") : request.status === 'rejected' ? t("management_page.classes.status_rejected") : request.status}</span></td>
+                        <td><span className={`ql-status ql-status-${request.status}`}>{request.status === 'pending' ? t("management_page.classes.status_pending") : request.status === 'approved' ? t("management_page.classes.status_approved") : request.status === 'rejected' ? t("management_page.classes.status_rejected") : request.status}</span></td>
                         <td className="ql-actions-cell">
                           {role === 'school' && request.status === 'pending' ? (
                             <>
@@ -941,25 +940,27 @@ export default function QuanLyHeThong() {
             </article>
           ) : null}
 
-          <article className="ql-card ql-card-wide">
+          <article className="ql-card">
             <h2>{t("management_page.scores.title")}</h2>
 
             {/* Tab switcher */}
-            {role !== 'student' ? (
+            {role === 'teacher' ? (
               <div className="ql-score-tabs">
                 <button
                   type="button"
-                  className={`ql-score-tab ${scoreViewMode === 'class' ? 'active' : ''}`}
+                  className="ql-score-tab"
+                  aria-pressed={scoreViewMode === 'class'}
                   onClick={() => setScoreViewMode('class')}
                 >
-                  <i className="fa-solid fa-users"></i> {t("management_page.scores.tab_class")}
+                  {t("management_page.scores.tab_class")}
                 </button>
                 <button
                   type="button"
-                  className={`ql-score-tab ${scoreViewMode === 'history' ? 'active' : ''}`}
+                  className="ql-score-tab"
+                  aria-pressed={scoreViewMode === 'history'}
                   onClick={() => setScoreViewMode('history')}
                 >
-                  <i className="fa-solid fa-clock-rotate-left"></i> {t("management_page.scores.tab_history")}
+                  {t("management_page.scores.tab_history")}
                 </button>
               </div>
             ) : null}
@@ -969,8 +970,8 @@ export default function QuanLyHeThong() {
               <div className="ql-filter-bar">
                 {availableClasses.length > 0 ? (
                   <>
-                    <label><i className="fa-solid fa-filter"></i> {t("management_page.scores.filter_class")}</label>
-                    <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+                    <label htmlFor="ql-filter-class">{t("management_page.scores.filter_class")}</label>
+                    <select id="ql-filter-class" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
                       <option value="">{t("management_page.scores.filter_class_all")}</option>
                       {availableClasses.map(cn => (
                         <option key={cn} value={cn}>{cn}</option>
@@ -978,10 +979,10 @@ export default function QuanLyHeThong() {
                     </select>
                   </>
                 ) : null}
-                {scoreViewMode === 'history' && role !== 'student' ? (
+                {role !== 'teacher' || scoreViewMode === 'history' ? (
                   <>
-                    <label><i className="fa-solid fa-gamepad"></i> {t("management_page.scores.filter_game")}</label>
-                    <select value={gameFilter} onChange={(e) => setGameFilter(e.target.value)}>
+                    <label htmlFor="ql-filter-game">{t("management_page.scores.filter_game")}</label>
+                    <select id="ql-filter-game" value={gameFilter} onChange={(e) => setGameFilter(e.target.value)}>
                       <option value="">{t("management_page.scores.filter_game_all")}</option>
                       {ALL_GAME_IDS.map(gid => (
                         <option key={gid} value={gid}>{toGameLabel(gid, t)}</option>
@@ -1000,61 +1001,47 @@ export default function QuanLyHeThong() {
                 {classBased.length === 0 ? <p>{t("management_page.scores.empty_students")}</p> : null}
                 {classBased.map(([className, students]) => (
                   <div className="ql-class-section" key={className}>
-                    <div className="ql-class-header">
-                      <i className="fa-solid fa-chalkboard"></i>
-                      <span>{t("management_page.profile.class")} {className}</span>
-                      <span className="ql-class-count">{t("management_page.scores.student_meta", { count: students.length })}</span>
-                    </div>
+                    <h3>
+                      {t("management_page.profile.class")} {className}
+                      <small>{t("management_page.scores.class_size", { count: students.length })}</small>
+                    </h3>
                     <div className="ql-student-list">
                       {students.map((student) => (
-                        <div className="ql-student-card" key={student.id}>
-                          <div
-                            className={`ql-student-card-head ${expandedStudentId === student.id ? 'expanded' : ''}`}
+                        <div className="ql-student" key={student.id}>
+                          <button
+                            type="button"
+                            aria-expanded={expandedStudentId === student.id}
                             onClick={() => setExpandedStudentId(prev => prev === student.id ? null : student.id)}
                           >
-                            <div className="ql-student-avatar">
-                              {getLastName(student.full_name)?.charAt(0)?.toUpperCase()}
-                            </div>
-                            <div className="ql-student-info">
-                              <span className="ql-student-name">{student.full_name}</span>
-                              <span className="ql-student-meta">
-                                {t("management_page.scores.student_meta", { count: student.scores.length })}
-                                {student.scores.length > 0 ? t("management_page.scores.student_meta_ext", { 
-                                  best: Math.max(...student.scores.map(s => s.score)), 
-                                  avg: (student.scores.reduce((sum, s) => sum + s.score, 0) / student.scores.length).toFixed(1) 
-                                }) : ''}
-                              </span>
-                            </div>
-                            <i className={`fa-solid fa-chevron-${expandedStudentId === student.id ? 'up' : 'down'}`}></i>
-                          </div>
+                            <span className="ql-student-name">{student.full_name}</span>
+                            <span className="ql-student-meta">
+                              {t("management_page.scores.student_meta", { count: student.scores.length })}
+                              {student.scores.length > 0 ? t("management_page.scores.student_meta_ext", {
+                                best: Math.max(...student.scores.map(s => s.score)),
+                                avg: (student.scores.reduce((sum, s) => sum + s.score, 0) / student.scores.length).toFixed(1)
+                              }) : ''}
+                            </span>
+                            <i className={`fa-solid fa-chevron-${expandedStudentId === student.id ? 'up' : 'down'}`} aria-hidden="true"></i>
+                          </button>
 
                           {expandedStudentId === student.id ? (
-                            <div className="ql-student-detail">
-                              <div className="ql-game-grid">
-                                {buildGameStatus(student).map(g => (
-                                  <div className={`ql-game-item ${g.played ? 'played' : 'not-played'}`} key={g.game_id}>
-                                    <div className="ql-game-item-head">
-                                      <span className="ql-game-item-name">{toGameLabel(g.game_id, t)}</span>
-                                      <span className={`ql-game-item-badge ${g.played ? 'yes' : 'no'}`}>
-                                        {g.played ? t("management_page.scores.game_played") : t("management_page.scores.game_not_played")}
-                                      </span>
-                                    </div>
+                            <dl className="ql-game-list">
+                              {buildGameStatus(student).map(g => (
+                                <div key={g.game_id}>
+                                  <dt>{toGameLabel(g.game_id, t)}</dt>
+                                  <dd>
                                     {g.played ? (
-                                      <div className="ql-game-item-stats">
-                                        <span>
-                                          <strong>{g.bestScore}</strong> {t("management_page.scores.game_stats", {
-                                            attempts: g.totalAttempts,
-                                            time: formatDate(g.lastPlayed, i18n),
-                                          })}
-                                        </span>
-                                      </div>
-                                    ) : (
-                                      <div className="ql-game-item-stats muted">{t("management_page.scores.game_no_data")}</div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
+                                      <>
+                                        <strong>{g.bestScore}</strong> {t("management_page.scores.game_stats", {
+                                          attempts: g.totalAttempts,
+                                          time: formatDate(g.lastPlayed, i18n),
+                                        })}
+                                      </>
+                                    ) : t("management_page.scores.game_not_played")}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
                           ) : null}
                         </div>
                       ))}
