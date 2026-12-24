@@ -1,8 +1,17 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
+import NutLienKet from "./NutLienKet";
 
 export default function Footer() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  const timBai = (event) => {
+    event.preventDefault();
+    const chu = new FormData(event.currentTarget).get("q").trim();
+    event.currentTarget.reset();
+    navigate(chu ? `/tim-kiem?q=${encodeURIComponent(chu)}` : "/tim-kiem");
+  };
 
   return (
     <footer className="footer-area">
@@ -11,12 +20,7 @@ export default function Footer() {
           <div className="footer-col left">
             <img src="/images/logo_truong.png" alt="Logo Footer" className="footer-logo" />
 
-            <div className="footer-socials">
-              <a href="#"><i className="fab fa-facebook-f"></i></a>
-              <a href="#"><i className="fab fa-instagram"></i></a>
-              <a href="#"><i className="fab fa-tiktok"></i></a>
-              <a href="#"><i className="fab fa-youtube"></i></a>
-            </div>
+            <NutLienKet className="footer-socials" />
 
             <div className="footer-info">
               <h4>{t("footer.university")}</h4>
@@ -25,7 +29,7 @@ export default function Footer() {
               <br />
 
               <h4>{t("footer.faculty")}</h4>
-              <a href="#" className="footer-link">{t("footer.project")}</a>
+              <p className="footer-link">{t("footer.project")}</p>
               <p>{t("footer.contact")}</p>
             </div>
           </div>
@@ -41,13 +45,13 @@ export default function Footer() {
           </div>
 
           <div className="footer-col right">
-            <h3>{t("footer.subscribe_title")}</h3>
-            <p>{t("footer.subscribe_desc")}</p>
+            <h3>{t("footer.search_title")}</h3>
+            <p>{t("footer.search_desc")}</p>
 
-            <form className="subscribe-form">
-              <input type="email" placeholder={t("footer.email_placeholder")} />
+            <form className="subscribe-form" role="search" onSubmit={timBai}>
+              <input type="text" name="q" placeholder={t("footer.search_placeholder")} aria-label={t("footer.search_title")} />
               <button type="submit">
-                {t("footer.btn_subscribe")} <i className="fas fa-arrow-right"></i>
+                {t("footer.btn_search")} <i className="fas fa-arrow-right"></i>
               </button>
             </form>
           </div>

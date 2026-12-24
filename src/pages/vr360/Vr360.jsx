@@ -1,6 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import './Vr360.css';
 
+const CDN = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum";
+
+let dangTai;
+
+/** Thư viện xem ảnh 360 độ chỉ trang này dùng, nên vào trang mới tải. `integrity` chặn file bị sửa trên CDN. */
+function taiPannellum() {
+  dangTai ??= new Promise((xong, loi) => {
+    const css = Object.assign(document.createElement("link"), {
+      rel: "stylesheet",
+      href: `${CDN}.css`,
+      integrity: "sha384-02yn80EH0cF+s23taAmuhEZ04p3CTbQvV0QZMr2reUxajpfvcLNKlzsPkZwx14mf",
+      crossOrigin: "anonymous",
+    });
+    const js = Object.assign(document.createElement("script"), {
+      src: `${CDN}.js`,
+      integrity: "sha384-S5+w/JlcNAOymqXGNrvzn2F++XsaHTJdex6KE5VbKryfFgqJiRUJOgOkUqaiOZTf",
+      crossOrigin: "anonymous",
+      onload: () => xong(window.pannellum),
+      onerror: () => {
+        dangTai = undefined;
+        loi(new Error("pannellum"));
+      },
+    });
+    document.head.append(css, js);
+  });
+  return dangTai;
+}
+
 const scenes = {
   myScene: {
     type: "equirectangular",
@@ -23,20 +51,28 @@ export default function Vr360() {
   }, []);
 
   useEffect(() => {
-    if (!window.pannellum || !panoramaRef.current) return;
+    let daRoi = false;
 
-    viewerRef.current = window.pannellum.viewer(panoramaRef.current, {
-      default: {
-        firstScene: "myScene",
-        autoLoad: true,
-        autoRotate: -1.5,
-        compass: false,
-        showControls: false,
-      },
-      scenes,
-    });
+    taiPannellum()
+      .then((pannellum) => {
+        if (daRoi || !panoramaRef.current) return;
+        viewerRef.current = pannellum.viewer(panoramaRef.current, {
+          default: {
+            firstScene: "myScene",
+            autoLoad: true,
+            autoRotate: -1.5,
+            compass: false,
+            showControls: false,
+          },
+          scenes,
+        });
+      })
+      .catch(() => {
+        // Mất mạng thì trang vẫn hiện, chỉ thiếu ảnh xoay
+      });
 
     return () => {
+      daRoi = true;
       try {
         viewerRef.current?.destroy?.();
       } catch {

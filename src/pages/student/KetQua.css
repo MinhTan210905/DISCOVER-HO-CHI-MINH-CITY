@@ -1,109 +1,269 @@
-.kq-page {
-  padding-bottom: 90px;
-  color: #1d2b3a;
+/* ── KẾT QUẢ CỦA EM ── */
+
+.kq-dau {
+  margin-top: 120px;
+  padding-top: 44px;
+  overflow: hidden;
+  background: #cdeefb;
 }
 
-/* Nội dung nằm giữa, còn dải màu thì chạy hết bề ngang */
-.kq-page > *,
-.kq-band > * {
-  max-width: 812px;
-  margin-left: auto;
-  margin-right: auto;
+.kq-dau h1 {
+  font-size: clamp(2.7rem, 8.2vw, 7.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
 }
 
-.kq-page > .kq-band {
-  max-width: none;
-  padding: 180px 24px 28px;
-  background: #0e4a78;
-  color: #fff;
+.kq-dau-duoi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 56px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 18px;
 }
 
-.kq-band h1 {
-  font-size: 2rem;
+.kq-ten {
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
   font-weight: 800;
 }
 
-.kq-band p {
-  margin-top: 4px;
-  margin-bottom: 10px;
-  font-size: 1.05rem;
+.kq-dau-duoi a {
+  display: inline-block;
+  margin-top: 6px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.kq-dau dl {
+  display: flex;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.kq-dau dt {
   font-weight: 600;
 }
 
-.kq-page a {
-  color: #0e4a78;
-  font-weight: 600;
-}
-
-.kq-page .kq-band a {
-  display: block;
-  color: #fff;
-}
-
-.kq-page h2 {
-  margin-top: 34px;
-  margin-bottom: 12px;
-  font-size: 1.25rem;
-}
-
-.kq-page table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.kq-page th,
-.kq-page td {
-  padding: 12px 10px;
-  border-bottom: 1px solid #d5e2f1;
-  text-align: left;
-  vertical-align: top;
-}
-
-.kq-page th {
-  color: #55677a;
-  font-size: 0.85rem;
-}
-
-.kq-page th:last-child,
-.kq-page .kq-score {
-  text-align: right;
-}
-
-.kq-score {
-  font-size: 1.15rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.kq-score small {
-  color: #55677a;
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.kq-note {
-  display: block;
-  margin-top: 3px;
-  color: #55677a;
-  font-size: 0.9rem;
+.kq-dau dd {
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
 
 .kq-error {
   margin-top: 20px;
-  color: #c62f35;
+  color: #a3161a;
+  font-weight: 700;
+}
+
+/* ═══════ BÀI KIỂM TRA ═══════ */
+.kq-bai {
+  padding: 96px 0;
+}
+
+.kq-bai ul {
+  margin-top: 40px;
+  list-style: none;
+}
+
+.kq-bai li {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.32fr) minmax(0, 1fr);
+  gap: 0 32px;
+  align-items: center;
+  padding: 26px 0 30px;
+}
+
+.kq-diem b {
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kq-diem small {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.kq-bai h3 {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.kq-ngay {
+  margin-top: 4px;
   font-weight: 600;
 }
 
-@media (max-width: 860px) {
-  .kq-page > *:not(.kq-band) {
-    width: calc(100% - 40px);
+/* Lời nhận xét của thầy cô */
+.kq-loi-co {
+  max-width: 56ch;
+  margin-top: 12px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.kq-vach {
+  grid-column: 1 / -1;
+  height: 12px;
+  margin-top: 22px;
+  background: #e3eef6;
+}
+
+.kq-vach i {
+  display: block;
+  height: 100%;
+  background: #1f6fb0;
+}
+
+.kq-trong {
+  margin-top: 22px;
+  font-size: 1.1rem;
+}
+
+/* ═══════ CHÍN TRÒ CHƠI ═══════ */
+.kq-tro ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 40px;
+  list-style: none;
+}
+
+.kq-tro li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  min-height: 250px;
+  background: #eef4f8;
+  color: #04122a;
+}
+
+/* Trò đã chơi thì ô có màu, chưa chơi thì ô còn nhạt */
+.kq-tro .kq-da-choi {
+  background: var(--bt-mau);
+  color: var(--bt-chu, #fff);
+}
+
+.kq-chu {
+  align-self: center;
+  padding: 22px clamp(16px, 1.6vw, 28px);
+}
+
+/* Bìa trò chơi thu nhỏ cho vừa ô */
+.kq-tro .bt-hinh {
+  height: 100%;
+  min-height: 100%;
+  background: var(--bt-mau);
+}
+
+.kq-tro .bt-o-am-thuc .bt-hinh {
+  background: #fff;
+}
+
+.kq-tro li:hover .bt-anh {
+  transform: scale(1.05);
+}
+
+.kq-tro .bt-o-chu b {
+  font-size: 1rem;
+  color: #fff;
+}
+
+.kq-tro .bt-o-chu .bt-trung {
+  color: #04122a;
+}
+
+.kq-tro .bt-xao {
+  bottom: 16px;
+  gap: 3px;
+}
+
+.kq-tro .bt-xao b {
+  width: 25px;
+  height: 29px;
+  font-size: 0.95rem;
+}
+
+.kq-tro h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.kq-tro h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* bấm chỗ nào của ô cũng vào trò chơi */
+.kq-tro h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.kq-tro li:hover h3 a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.kq-tro .kq-diem {
+  margin: 10px 0 4px;
+}
+
+.kq-tro .kq-diem b {
+  font-size: clamp(2.6rem, 4vw, 3.6rem);
+}
+
+.kq-tro h3 + p:not(.kq-diem) {
+  margin-top: 8px;
+}
+
+@media (max-width: 1024px) {
+  .kq-dau {
+    margin-top: 115px;
+    padding-top: 32px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .kq-tro ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .kq-bai {
+    padding: 64px 0;
   }
 
-  .kq-page > .kq-band {
-    padding: 140px 20px 24px;
+  .kq-bai li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
-  .kq-band h1 {
-    font-size: 1.6rem;
+  .kq-vach {
+    margin-top: 12px;
+  }
+
+  .kq-tro ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kq-tro li {
+    min-height: 210px;
+  }
+
+  .kq-tro .bt-xao b {
+    width: 21px;
+    height: 26px;
+    font-size: 0.85rem;
   }
 }

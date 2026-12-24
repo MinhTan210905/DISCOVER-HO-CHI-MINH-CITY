@@ -29,6 +29,7 @@ import TroChoiNhanVatLichSu from "./pages/learning/TroChoiNhanVatLichSu";
 import TroChoiKinhTe from "./pages/learning/TroChoiKinhTe";
 import TroChoiViTri from "./pages/learning/TroChoiViTri";
 import Chatbot from "./components/chatbot/Chatbot";
+import TieuDeTrang from "./components/layout/TieuDeTrang";
 import TaiLieuHocTap from "./pages/learning/TaiLieuHocTap";
 import Search from "./pages/search/Search";
 import KhongTimThay from "./pages/search/KhongTimThay";
@@ -80,6 +81,7 @@ function App() {
     <AuthProvider>
       <HashRouter>
         <ScrollToTop />
+        <TieuDeTrang />
         <Routes>
           <Route path="/dang-nhap" element={<Login />} />
           <Route

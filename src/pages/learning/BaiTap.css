@@ -175,8 +175,9 @@ body.page-bai-tap-active .chatbot-window {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
 
+/* 34% để màn hình rộng tới đâu cũng chỉ hai ô một hàng, bốn trò không bị lẻ */
 .bt-nhom-dia-li .bt-luoi {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(600px, 34%)), 1fr));
 }
 
 .bt-o {
@@ -287,9 +288,10 @@ body.page-bai-tap-active .chatbot-window {
 
 .bt-tui {
   position: absolute;
-  left: 50%;
-  width: 72%;
-  margin-left: -36%;
+  right: 0;
+  left: 0;
+  width: min(72%, 262px);
+  margin: 0 auto;
   transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 

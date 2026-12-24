@@ -121,36 +121,46 @@ const escapeXml = (text) =>
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS = 'http://schemas.openxmlformats.org';
 
+/** Số thứ tự cột (từ 0) thành chữ trong Excel: 0 là A, 26 là AA */
+export function columnLetter(index) {
+  const last = String.fromCharCode(65 + (index % 26));
+  return index < 26 ? last : columnLetter(Math.floor(index / 26) - 1) + last;
+}
+
 /**
  * Tạo file .xlsx một trang tính. `title` là dòng chữ trên cùng, `head` là hàng tiêu đề cột.
- * Mọi ô đều ghi dạng chữ, nên tên bắt đầu bằng dấu = không bị Excel hiểu là công thức.
+ * Chữ luôn ghi dạng chữ, nên tên bắt đầu bằng dấu = không bị Excel hiểu là công thức.
+ * Ô kiểu number ghi dạng số để tính tiếp được. Công thức chỉ có khi mình tự đưa vào: { formula, value }.
  */
-export function writeXlsx({ title, head, rows, widths }) {
-  const letter = (i) => String.fromCharCode(65 + i);
+export function writeXlsx({ title, head, rows, widths, sheetName = 'Danh sach' }) {
+  const cell = (value, ref, style) => {
+    if (typeof value === 'number') return `<c r="${ref}" s="${style === 3 ? 4 : style}"><v>${value}</v></c>`;
+    if (value?.formula) return `<c r="${ref}" s="5"><f>${escapeXml(value.formula)}</f><v>${value.value}</v></c>`;
+    return `<c r="${ref}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
+  };
   const line = (cells, number, style) =>
-    `<row r="${number}">${cells
-      .map((text, i) => `<c r="${letter(i)}${number}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${escapeXml(text)}</t></is></c>`)
-      .join('')}</row>`;
+    `<row r="${number}">${cells.map((value, i) => cell(value, `${columnLetter(i)}${number}`, style)).join('')}</row>`;
 
   const sheet =
     `${XML}<worksheet xmlns="${NS}/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
     '<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
     `<cols>${widths.map((width, i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`).join('')}</cols>` +
     `<sheetData>${line([title], 1, 1)}${line(head, 2, 2)}${rows.map((row, i) => line(row, i + 3, 3)).join('')}</sheetData>` +
-    `<mergeCells count="1"><mergeCell ref="A1:${letter(head.length - 1)}1"/></mergeCells>` +
+    `<mergeCells count="1"><mergeCell ref="A1:${columnLetter(head.length - 1)}1"/></mergeCells>` +
     '<pageSetup paperSize="9" fitToWidth="1" fitToHeight="0"/></worksheet>'; // in vừa khổ A4
 
   const border = (side) => `<${side} style="thin"><color rgb="FFB9C7D3"/></${side}>`;
   const styles =
-    `${XML}<styleSheet xmlns="${NS}/spreadsheetml/2006/main">` +
+    `${XML}<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0#"/></numFmts>` +
     '<fonts count="3"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font>' +
     '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts>' +
     '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FF0B4470"/></patternFill></fill></fills>' +
     `<borders count="2"><border/><border>${['left', 'right', 'top', 'bottom'].map(border).join('')}</border></borders>` +
-    '<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+    '<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/><xf fontId="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
     '<xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>' +
-    '<xf numFmtId="49" borderId="1" applyNumberFormat="1" applyBorder="1"/></cellXfs>' +
+    '<xf numFmtId="49" borderId="1" applyNumberFormat="1" applyBorder="1"/>' +
+    '<xf borderId="1" applyBorder="1"/><xf numFmtId="164" fontId="1" borderId="1" applyNumberFormat="1" applyFont="1" applyBorder="1"/></cellXfs>' +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
   const zipped = zipSync({
@@ -165,7 +175,7 @@ export function writeXlsx({ title, head, rows, widths }) {
       `${XML}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`
     ),
     'xl/workbook.xml': strToU8(
-      `${XML}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Danh sach" sheetId="1" r:id="rId1"/></sheets></workbook>`
+      `${XML}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="${escapeXml(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`
     ),
     'xl/_rels/workbook.xml.rels': strToU8(
       `${XML}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +

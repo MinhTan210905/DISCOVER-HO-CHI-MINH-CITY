@@ -440,7 +440,7 @@ export default function Home() {
                   </p>
 
                   <div className="btn-wrapper fade-up delay-600">
-                    <a href="#" className="btn-primary">{t("home.about.btn_more")} <i className="fas fa-arrow-right"></i></a>
+                    <Link to="/hoc-tap" className="btn-primary">{t("home.about.btn_more")} <i className="fas fa-arrow-right"></i></Link>
                   </div>
                 </div>
               </div>

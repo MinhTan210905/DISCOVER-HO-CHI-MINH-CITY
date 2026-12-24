@@ -85,10 +85,16 @@
     "faculty": "FACULTY OF PRIMARY EDUCATION",
     "project": "Website owned by Primary Education Scientific Research Group",
     "contact": "Contact: (0379) 033 327",
-    "subscribe_title": "SUBSCRIBE FOR NEW MATERIALS",
-    "subscribe_desc": "Receive the latest materials on History, Culture & Society, Geography of Ho Chi Minh City directly in your inbox!",
-    "email_placeholder": "Enter your email...",
-    "btn_subscribe": "Subscribe",
+    "search_title": "FIND A LESSON",
+    "search_desc": "Type the name of a relic, a person, a dish or a festival to go straight to its lesson.",
+    "search_placeholder": "For example: Võ Thị Sáu",
+    "btn_search": "Search",
+    "links": {
+      "website": "HCMC University of Education website",
+      "facebook": "The university on Facebook",
+      "youtube": "The university on YouTube",
+      "phone": "Call (0379) 033 327"
+    },
     "designed_by": "Designed by Primary Education student researchers.",
     "copyright": "© 2026 HCMUE. All rights reserved."
   },
@@ -754,8 +760,22 @@
     "exams": "Tests",
     "no_exams": "You don't have any test scores yet.",
     "games": "Review games",
-    "no_games": "You haven't played a game while logged in yet. Try one in",
+    "no_games": "You haven't played a game while logged in yet. Pick one to start.",
+    "stat_games": "Games played",
+    "stat_exams": "Tests",
+    "best": "best score {{score}}",
+    "plays_one": "{{count}} play",
+    "plays_other": "{{count}} plays",
+    "not_played": "Not played yet",
     "error_load": "Could not load your results. Please try again."
+  },
+  "page_title": {
+    "home": "My Beloved City - Ho Chi Minh City University of Education",
+    "site": "My Beloved City",
+    "search": "Search",
+    "forbidden": "No access",
+    "vr360": "Saigon panorama",
+    "not_found": "Page not found"
   },
   "errors": {
     "NETWORK": "Can't reach the server. Check your connection and try again.",
@@ -860,7 +880,12 @@
       "note": "Comment",
       "score_of": "Score for {{name}}",
       "note_of": "Comment for {{name}}",
-      "no_score": "None yet"
+      "no_score": "None yet",
+      "btn_export": "Download gradebook (Excel)",
+      "class_average": "Class average",
+      "export_title": "Gradebook of class {{name}}, {{date}}",
+      "export_file": "Gradebook {{name}}",
+      "export_sheet": "Gradebook"
     },
     "title": "Account and Learning Results Management",
     "breadcrumb": "Management Page",

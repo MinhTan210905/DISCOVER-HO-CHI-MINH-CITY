@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { errorText } from '../../services/api';
+import { downloadFile } from '../../utils/excel';
+import { trungBinh, xuatSoDiem } from './xuatSoDiem';
 import './SoDiem.css';
 
 const EMPTY_EXAM = { id: null, title: '', exam_date: '', max_score: '10' };
@@ -144,6 +146,29 @@ export default function SoDiem({ classId, otherClasses, onClose, onChanged }) {
     }
   };
 
+  const layDiem = (examId, studentId) => scores.get(scoreKey(examId, studentId));
+
+  const handleExport = () => {
+    const say = (key, values) => t(`management_page.gradebook.${key}`, values);
+    const name = book.class.class_name;
+    const file = xuatSoDiem({
+      book,
+      layDiem,
+      chu: {
+        tieuDe: say('export_title', { name, date: formatExamDate(today(), i18n.language) }),
+        stt: t('management_page.import.col_no'),
+        hoTen: t('management_page.import.col_name_student'),
+        tenDangNhap: t('management_page.import.col_username'),
+        tenBai: (exam) => `${exam.title} (${say('out_of', { max: formatScore(exam.max_score, i18n.language) })})`,
+        daRoi: say('left_class'),
+        nhanXet: say('note'),
+        trungBinh: say('class_average'),
+        trang: say('export_sheet'),
+      },
+    });
+    downloadFile(file, `${say('export_file', { name })}.xlsx`);
+  };
+
   if (!book) {
     return (
       <div className="sd-panel">
@@ -161,7 +186,12 @@ export default function SoDiem({ classId, otherClasses, onClose, onChanged }) {
     <div className="sd-panel">
       <div className="sd-head">
         <h3>{t('management_page.gradebook.title', { name: book.class.class_name })}</h3>
-        <button type="button" className="sd-btn ghost" onClick={onClose}>{t('management_page.gradebook.btn_close')}</button>
+        <div className="sd-actions">
+          {book.students.length > 0 && !grading ? (
+            <button type="button" className="sd-btn ghost" onClick={handleExport}>{t('management_page.gradebook.btn_export')}</button>
+          ) : null}
+          <button type="button" className="sd-btn ghost" onClick={onClose}>{t('management_page.gradebook.btn_close')}</button>
+        </div>
       </div>
 
       {notice.text ? (
@@ -305,7 +335,7 @@ export default function SoDiem({ classId, otherClasses, onClose, onChanged }) {
                   </>
                 ) : (
                   book.exams.map((exam) => {
-                    const row = scores.get(scoreKey(exam.id, student.id));
+                    const row = layDiem(exam.id, student.id);
                     return (
                       <td key={exam.id} className="sd-score">
                         {row ? formatScore(row.score, i18n.language) : <span className="sd-empty">{t('management_page.gradebook.no_score')}</span>}
@@ -340,6 +370,18 @@ export default function SoDiem({ classId, otherClasses, onClose, onChanged }) {
               </tr>
             ))}
           </tbody>
+          {!grading && scores.size > 0 ? (
+            <tfoot>
+              <tr>
+                <th scope="row">{t('management_page.gradebook.class_average')}</th>
+                {book.exams.map((exam) => {
+                  const value = trungBinh(exam, book.students, layDiem);
+                  return <td key={exam.id} className="sd-score">{value === null ? null : formatScore(value, i18n.language)}</td>;
+                })}
+                {canArrange ? <td></td> : null}
+              </tr>
+            </tfoot>
+          ) : null}
         </table>
       </div>
     </div>

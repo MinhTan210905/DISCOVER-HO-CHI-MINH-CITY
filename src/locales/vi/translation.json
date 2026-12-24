@@ -84,10 +84,16 @@
     "faculty": "KHOA GIÁO DỤC TIỂU HỌC",
     "project": "Website thuộc nhóm NCKH khoa Giáo dục Tiểu học",
     "contact": "Liên hệ công tác: (0379) 033 327",
-    "subscribe_title": "ĐĂNG KÝ NHẬN TÀI LIỆU MỚI",
-    "subscribe_desc": "Nhận những tài liệu mới nhất về Lịch sử, Văn hóa - Xã hội, Địa lí Thành phố Hồ Chí Minh gửi trực tiếp vào hộp thư của bạn!",
-    "email_placeholder": "Nhập email của bạn...",
-    "btn_subscribe": "Đăng ký",
+    "search_title": "TÌM NHANH BÀI HỌC",
+    "search_desc": "Gõ tên một di tích, nhân vật, món ăn hay lễ hội để tới thẳng bài học về nơi đó.",
+    "search_placeholder": "Ví dụ: Võ Thị Sáu",
+    "btn_search": "Tìm",
+    "links": {
+      "website": "Website Trường Đại học Sư phạm TP.HCM",
+      "facebook": "Facebook của trường",
+      "youtube": "YouTube của trường",
+      "phone": "Gọi (0379) 033 327"
+    },
     "designed_by": "Designed by Primary Education student researchers.",
     "copyright": "© 2026 HCMUE. All rights reserved."
   },
@@ -753,8 +759,21 @@
     "exams": "Bài kiểm tra",
     "no_exams": "Em chưa có điểm bài kiểm tra nào.",
     "games": "Trò chơi ôn tập",
-    "no_games": "Em chưa chơi trò nào từ khi đăng nhập. Chơi thử ở",
+    "no_games": "Em chưa chơi trò nào từ khi đăng nhập. Chọn một ô để bắt đầu nhé.",
+    "stat_games": "Trò đã chơi",
+    "stat_exams": "Bài kiểm tra",
+    "best": "điểm cao nhất {{score}}",
+    "plays_other": "{{count}} lượt chơi",
+    "not_played": "Chưa chơi",
     "error_load": "Không tải được kết quả, em thử lại nhé."
+  },
+  "page_title": {
+    "home": "Thành phố em yêu - Trường Đại học Sư Phạm TP.HCM",
+    "site": "Thành phố em yêu",
+    "search": "Tìm kiếm",
+    "forbidden": "Không có quyền truy cập",
+    "vr360": "Sài Gòn toàn cảnh",
+    "not_found": "Không tìm thấy trang"
   },
   "errors": {
     "NETWORK": "Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.",
@@ -856,7 +875,12 @@
       "note": "Nhận xét",
       "score_of": "Điểm của {{name}}",
       "note_of": "Nhận xét cho {{name}}",
-      "no_score": "Chưa có"
+      "no_score": "Chưa có",
+      "btn_export": "Tải sổ điểm (Excel)",
+      "class_average": "Trung bình lớp",
+      "export_title": "Sổ điểm lớp {{name}}, ngày {{date}}",
+      "export_file": "Sổ điểm lớp {{name}}",
+      "export_sheet": "So diem"
     },
     "title": "Quản lí tài khoản và kết quả học tập",
     "breadcrumb": "Trang quản lí",

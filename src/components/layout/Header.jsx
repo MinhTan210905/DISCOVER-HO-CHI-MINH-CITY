@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useTranslation } from 'react-i18next';
+import NutLienKet from "./NutLienKet";
 
 // Dữ liệu submenu cho từng mục (Sử dụng key cho đa ngôn ngữ)
 /** Role labels are now handled via i18n in components */
@@ -244,9 +245,9 @@ export default function Header({ currentPage }) {
         </div>
 
         <div className="logo-wrapper">
-          <a href="#">
+          <Link to="/" onClick={goTop}>
             <img src="/images/logo_truong.png" alt="Logo" className="logo-img" />
-          </a>
+          </Link>
         </div>
 
         {/* Desktop Nav with hover dropdowns */}
@@ -341,21 +342,11 @@ export default function Header({ currentPage }) {
             <li><Link to="/dang-nhap" onClick={closeMobileMenu}>{t("header.login")}</Link></li>
           )}
         </ul>
-        <div className="mobile-socials">
-          <a href="#"><i className="fab fa-facebook-f"></i></a>
-          <a href="#"><i className="fab fa-instagram"></i></a>
-          <a href="#"><i className="fab fa-youtube"></i></a>
-          <a href="#"><i className="fab fa-tiktok"></i></a>
-        </div>
+        <NutLienKet className="mobile-socials" />
       </div>
 
       <div className="top-bar">
-        <div className="social-icons">
-          <a href="#"><i className="fab fa-facebook-f"></i></a>
-          <a href="#"><i className="fab fa-instagram"></i></a>
-          <a href="#"><i className="fab fa-youtube"></i></a>
-          <a href="#"><i className="fab fa-tiktok"></i></a>
-        </div>
+        <NutLienKet className="social-icons" />
 
         <div className="top-bar-right">
           <div className="auth-quick-links">

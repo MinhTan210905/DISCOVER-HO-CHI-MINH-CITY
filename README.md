@@ -12,6 +12,25 @@
   <img src="https://img.shields.io/badge/AI_Gemini-8E75B2?style=for-the-badge&logo=google-gemini&logoColor=white" alt="Gemini" />
 </p>
 
+<p align="center">
+  <b>🔗 <a href="https://thanh-pho-em-yeu.vercel.app/">thanh-pho-em-yeu.vercel.app</a></b>
+</p>
+
+<table>
+  <tr>
+    <td><img src="docs/anh/vi-tri.jpg" alt="Trang Vị trí / Location page" /></td>
+    <td><img src="docs/anh/tim-kiem.jpg" alt="Trang tìm kiếm / Search page" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/anh/tro-choi.jpg" alt="Trò chơi ôn tập / Review games" /></td>
+    <td><img src="docs/anh/phan-loai-di-tich.jpg" alt="Trò Phân loại di tích / Relic sorting game" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/anh/dang-nhap.jpg" alt="Trang đăng nhập / Login page" /></td>
+    <td><img src="docs/anh/ket-qua.jpg" alt="Kết quả của em, dữ liệu mẫu / A student's results, sample data" /></td>
+  </tr>
+</table>
+
 ---
 
 ## 🌍 Table of Contents / Mục lục
@@ -44,8 +63,9 @@ Dự án được thiết kế theo mô hình **Client-Server** chặt chẽ, đ
 
 ### 3. Tính năng cốt lõi
 - 📚 **Tri thức số hóa đa chiều**: Phân loại kiến thức khoa học thành các Hub bài bản: **Địa lí** (Vị trí, Kinh tế, Tự nhiên, Dân cư), **Lịch sử** (Di tích, Nhân vật), **Văn hóa** (Ẩm thực, Làng nghề, Lễ hội).
-- 🤖 **Trợ lý ảo AI (Gemini Agent)**: Chatbot tích hợp API của Google Gemini, được tinh chỉnh (prompt engineering) với Cơ sở tri thức (Knowledge Base) chuyên sâu về TP.HCM, hoạt động như một chuyên gia bản địa giải đáp thắc mắc 24/7.
-- 👨‍🏫 **Hệ thống Quản lý Học tập (LMS)**: Quản lý, thống kê và theo dõi tiến độ học tập (Learning Analytics) với hệ thống phân quyền 4 cấp độ (Quản trị viên, Nhà trường, Giáo viên, Học sinh).
+- 🤖 **Trợ lý ảo AI (Gemini Agent)**: Chatbot tích hợp API của Google Gemini, được tinh chỉnh (prompt engineering) với Cơ sở tri thức (Knowledge Base) chuyên sâu về TP.HCM, hoạt động như một chuyên gia bản địa giải đáp thắc mắc 24/7. Khi chưa đặt khóa Gemini, trợ lí trả lời bằng nội dung có sẵn trong web.
+- 👨‍🏫 **Hệ thống Quản lý Học tập (LMS)**: Quản lý, thống kê và theo dõi tiến độ học tập (Learning Analytics) với hệ thống phân quyền 4 cấp độ (Quản trị viên, Nhà trường, Giáo viên, Học sinh). Giáo viên thêm cả lớp từ file Excel, nhập điểm, tải sổ điểm ra Excel. Học sinh có trang riêng để xem điểm kiểm tra và chín trò chơi đã chơi tới đâu.
+- 🔎 **Tìm kiếm trong bài học**: Gõ tên nhân vật, di tích, món ăn, lễ hội (có dấu hay không dấu) để tới đúng mục trong bài.
 - 🌦️ **Nền theo giờ và thời tiết thật**: Trang đăng nhập và trang quản lí vẽ sông Sài Gòn theo giờ trên máy và thời tiết ở TP.HCM lúc đó. Thời tiết lấy từ bản tin quan trắc METAR của sân bay Tân Sơn Nhất, do [Aviation Weather Center (NOAA)](https://aviationweather.gov/) phát.
 
 ### 4. Hệ sinh thái Trò chơi (Gamification)
@@ -64,8 +84,8 @@ Tích hợp **9 Mini-games** giáo dục được lập trình mô phỏng các 
 
 **Bước 1: Clone dự án & Cài đặt thư viện**
 ```bash
-git clone https://github.com/your-username/KhamPhaTPHCM.git
-cd KhamPhaTPHCM
+git clone https://github.com/MinhTan210905/DISCOVER-HO-CHI-MINH-CITY.git
+cd DISCOVER-HO-CHI-MINH-CITY
 
 # Cài đặt Frontend
 npm install
@@ -102,7 +122,7 @@ cd server
 npm run dev
 
 # Terminal 2: Khởi động Frontend (Port 5173)
-cd KhamPhaTPHCM
+cd DISCOVER-HO-CHI-MINH-CITY
 npm run dev
 ```
 Truy cập ứng dụng tại: `http://localhost:5173`
@@ -141,8 +161,9 @@ The project follows a strict **Client-Server** model, ensuring high security, pe
 
 ### 3. Core Features
 - 📚 **Multidimensional Digital Knowledge Hub**: Scientifically categorizes knowledge into structured Hubs: **Geography** (Location, Economy, Nature, Population), **History** (Relics, Historical Figures), and **Culture** (Cuisine, Traditional Crafts, Festivals).
-- 🤖 **AI Assistant (Gemini Agent)**: A Chatbot integrated with Google's Gemini API, customized via prompt engineering with a specialized Knowledge Base about HCMC. It acts as a local expert answering questions 24/7.
-- 👨‍🏫 **Learning Management System (LMS)**: Tracks and manages learning progress (Learning Analytics) with a robust 4-tier Role-Based Access Control system (Admin, School, Teacher, Student).
+- 🤖 **AI Assistant (Gemini Agent)**: A Chatbot integrated with Google's Gemini API, customized via prompt engineering with a specialized Knowledge Base about HCMC. It acts as a local expert answering questions 24/7. Without a Gemini key, it answers from the lessons already on the site.
+- 👨‍🏫 **Learning Management System (LMS)**: Tracks and manages learning progress (Learning Analytics) with a robust 4-tier Role-Based Access Control system (Admin, School, Teacher, Student). Teachers add a whole class from an Excel file, enter scores and download the gradebook as Excel. Students have their own page with test scores and their progress through the nine games.
+- 🔎 **Search inside the lessons**: Type a person, relic, dish or festival, with or without Vietnamese accents, to jump to the right part of a lesson.
 - 🌦️ **Backdrop that follows real time and weather**: The login and management pages draw the Saigon riverside for the time on the visitor's device and the current weather in Ho Chi Minh City. The weather comes from the METAR observations of Tan Son Nhat airport, distributed by the [Aviation Weather Center (NOAA)](https://aviationweather.gov/).
 
 ### 4. Gamification Ecosystem
@@ -161,8 +182,8 @@ Features **9 educational Mini-games** programmed to simulate various logical and
 
 **Step 1: Clone the repository & Install dependencies**
 ```bash
-git clone https://github.com/your-username/KhamPhaTPHCM.git
-cd KhamPhaTPHCM
+git clone https://github.com/MinhTan210905/DISCOVER-HO-CHI-MINH-CITY.git
+cd DISCOVER-HO-CHI-MINH-CITY
 
 # Install Frontend
 npm install
@@ -199,7 +220,7 @@ cd server
 npm run dev
 
 # Terminal 2: Start Frontend (Port 5173)
-cd KhamPhaTPHCM
+cd DISCOVER-HO-CHI-MINH-CITY
 npm run dev
 ```
 Access the application at: `http://localhost:5173`
