@@ -104,23 +104,21 @@ npm run dev
 ```
 Truy cập ứng dụng tại: `http://localhost:5173`
 
-**Đưa lên mạng (web và server cùng nằm trên Vercel, MySQL ở Aiven)**
+**Đưa lên mạng (web và server cùng nằm trên Vercel, database ở TiDB Cloud)**
 
-Vercel chạy server trong thư mục `server/` qua file `api/index.js`. Trong trang quản trị Vercel, vào **Settings > Environment Variables**, thêm các biến sau và chỉ chọn môi trường **Production**:
+Vercel chạy server trong thư mục `server/` qua file `api/index.js`. Database dùng gói Starter miễn phí của TiDB Cloud, vì TiDB nói cùng ngôn ngữ với MySQL nên code không phải đổi.
 
-| Biến | Lấy ở đâu |
-| --- | --- |
-| `DATABASE_URL` | Nút Copy cạnh **Service URI** của dịch vụ MySQL trên Aiven |
-| `DB_SSL_CA` | Nội dung **CA certificate** (file `ca.pem`), cũng ở trang đó |
-| `GEMINI_API_KEY` | Google AI Studio (tùy chọn, để dùng trợ lí ảo) |
+1. Trên TiDB Cloud, tạo một instance gói **Starter** ở vùng **Singapore**, cùng nơi với server (`regions` trong `vercel.json`).
+2. Trên Vercel, mở **Marketplace**, chọn **TiDB Cloud** và nối instance đó với dự án. Vercel tự điền các biến `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER`, `TIDB_PASSWORD`, `TIDB_DATABASE`.
+3. Muốn dùng trợ lí ảo thì thêm `GEMINI_API_KEY` ở **Settings > Environment Variables**, môi trường **Production**.
 
-Không cần đặt `NODE_ENV`, `CORS_ORIGIN` hay biến nào bắt đầu bằng `VITE_`. Khóa kí phiên đăng nhập tự sinh từ mật khẩu database, muốn dùng khóa riêng thì thêm `JWT_SECRET`. Dữ liệu nằm ở database khác tên trong Service URI thì thêm `DB_NAME`.
+Dùng nơi khác có MySQL 8 thì thay bước 1 và 2 bằng biến `DATABASE_URL` dạng `mysql://tên:mật-khẩu@máy-chủ:cổng/database`. Nơi đó dùng CA riêng thì thêm `DB_SSL_CA`, là nội dung file `ca.pem`.
+
+Không cần đặt `NODE_ENV`, `CORS_ORIGIN` hay biến nào bắt đầu bằng `VITE_`. Khóa kí phiên đăng nhập tự sinh từ mật khẩu database, muốn dùng khóa riêng thì thêm `JWT_SECRET`. Dữ liệu nằm ở database tên khác thì thêm `DB_NAME`.
 
 Mỗi lần nhánh `main` có code mới, Vercel tự nâng cấp database rồi mới đưa web lên. Nếu thiếu biến hoặc database không trả lời, lần đưa lên bị hủy và web cũ vẫn chạy. Lý do nằm trong Build Logs.
 
 Cũng trong bước đó, tài khoản nào còn dùng mật khẩu mẫu của bản cũ sẽ bị đổi mật khẩu. Mật khẩu tạm của tài khoản quản trị in trong Build Logs một lần, chỉ người vào được dự án Vercel mới xem được, và web bắt đổi ở lần đăng nhập đầu.
-
-Muốn web nhanh hơn thì vào **Settings > Functions** và chọn vùng gần nơi đặt database.
 
 ---
 
@@ -198,9 +196,9 @@ npm run dev
 ```
 Access the application at: `http://localhost:5173`
 
-**Deploying (web and server both on Vercel, MySQL on Aiven)**
+**Deploying (web and server both on Vercel, database on TiDB Cloud)**
 
-Vercel runs the code in `server/` through `api/index.js`. In **Settings > Environment Variables**, add these for the **Production** environment only: `DATABASE_URL` (the Service URI from Aiven), `DB_SSL_CA` (the full text of Aiven's `ca.pem`), and optionally `GEMINI_API_KEY`. Do not set `NODE_ENV`. The session signing key is derived from the database password unless you add your own `JWT_SECRET`. Add `DB_NAME` if your data lives in a different database than the one in the Service URI.
+Vercel runs the code in `server/` through `api/index.js`. Create a free Starter instance on TiDB Cloud in Singapore, the same region as the server (`regions` in `vercel.json`), then connect it to the project from the **TiDB Cloud** page of the Vercel Marketplace, which fills in the `TIDB_*` variables. For any other MySQL 8 host, set `DATABASE_URL` instead, plus `DB_SSL_CA` if the host uses its own CA. `GEMINI_API_KEY` is optional. Do not set `NODE_ENV`. The session signing key is derived from the database password unless you add your own `JWT_SECRET`. Add `DB_NAME` if your data lives in a differently named database.
 
 Each deployment of `main` upgrades the database first. If a variable is missing or the database does not answer, the deployment is cancelled and the previous version stays online. The reason is in the Build Logs. The same step changes the password of any account that still uses the old sample password, and prints a one-time password for the admin account in the Build Logs.
 

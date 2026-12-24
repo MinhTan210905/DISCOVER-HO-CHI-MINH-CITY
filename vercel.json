@@ -1,6 +1,7 @@
 {
   "installCommand": "npm ci && npm ci --prefix server",
   "buildCommand": "npm run build && npm run db:deploy --prefix server",
+  "regions": ["sin1"],
   "functions": {
     "api/index.js": {
       "maxDuration": 60

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import mysql from 'mysql2/promise';
 import { isLocalHost, normalizePem } from './database-url.js';
 
-// Mã hóa đường truyền tới database khi database nằm ở máy khác (vd: Aiven)
+// Mã hóa đường truyền tới database khi database nằm ở máy khác (vd: TiDB Cloud, Aiven)
 function readSslOptions() {
   if (process.env.DB_SSL !== 'true') return undefined;
 
@@ -11,6 +11,10 @@ function readSslOptions() {
     ssl.ca = fs.readFileSync(process.env.DB_SSL_CA_FILE, 'utf8');
   } else if (process.env.DB_SSL_CA) {
     ssl.ca = normalizePem(process.env.DB_SSL_CA);
+  } else {
+    // Không có CA riêng thì tin các CA công cộng, như trình duyệt. Ai cũng xin được chứng chỉ công cộng cho tên miền
+    // của họ, nên phải kiểm tra thêm chứng chỉ này đúng là của máy chủ mình gọi. mysql2 mặc định bỏ qua bước này.
+    ssl.verifyIdentity = true;
   }
   return ssl;
 }
@@ -38,7 +42,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_POOL_SIZE || 10),
   maxIdle: 1,
-  connectTimeout: 5000,
+  connectTimeout: 10000, // database miễn phí có thể đang ngủ, lần gọi đầu cần thêm vài giây
   idleTimeout: 5000, // trả lại kết nối không dùng, vì gói MySQL miễn phí giới hạn số kết nối
   queueLimit: 0,
 });
