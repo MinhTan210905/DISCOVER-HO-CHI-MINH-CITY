@@ -94,7 +94,9 @@
       "suoitien_title": "Suoi Tien Cultural Theme Park",
       "suoitien_desc": "An entertainment paradise",
       "anhsao_title": "Starlight Bridge",
-      "anhsao_desc": "Shimmering colors at night"
+      "anhsao_desc": "Shimmering colors at night",
+      "prev": "Previous photo",
+      "next": "Next photo"
     },
     "about": {
       "exp_badge": "Years of formation<br />and development",

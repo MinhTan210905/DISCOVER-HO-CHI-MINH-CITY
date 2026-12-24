@@ -31,3 +31,515 @@
 .audio-toggle-btn-bottomleft:active {
   transform: scale(0.95);
 }
+
+/* ═══════ TRANG CHỦ KIỂU MỚI ═══════ */
+.tcm {
+  --tcm-xanh: #051429;
+  --tcm-do: #e31d1a;
+  --tcm-vang: #ffcc00;
+
+  background: #fff;
+  color: var(--tcm-xanh);
+}
+
+/* Video vừa khung 16:9, không còn khoảng trắng bên dưới */
+div.video-wrapper {
+  height: min(110vh, 56.25vw) !important;
+}
+
+.tcm-khung {
+  width: min(100% - 48px, 1360px);
+  margin: 0 auto;
+}
+
+.tcm h2 {
+  font-size: clamp(2.2rem, 5.2vw, 4.8rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* Tên thành phố không bị ngắt giữa dòng */
+.tcm h2 span {
+  white-space: nowrap;
+}
+
+.tcm p {
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.tcm a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tcm a:focus-visible,
+.tcm button:focus-visible {
+  outline: 3px solid var(--tcm-vang);
+  outline-offset: -3px;
+}
+
+.tcm img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tcm .fa-arrow-right {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tcm a:hover .fa-arrow-right {
+  transform: translateX(8px);
+}
+
+.tcm-nut {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 17px 28px;
+  background: var(--tcm-do);
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition: background-color 0.25s ease;
+}
+
+.tcm .tcm-nut {
+  color: #fff;
+}
+
+.tcm-nut:hover {
+  background: #b81512;
+}
+
+.tcm-nut i {
+  margin-left: 10px;
+}
+
+/* ── Xin chào ── */
+.tcm-chao {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+}
+
+.tcm-truot {
+  position: relative;
+  height: min(860px, 92vh);
+  overflow: hidden;
+}
+
+.tcm-truot-ray {
+  display: flex;
+  height: 100%;
+}
+
+.tcm .slide-item {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.tcm .slide-item::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgba(5, 20, 41, 0.92), rgba(5, 20, 41, 0));
+}
+
+.tcm figcaption {
+  position: absolute;
+  z-index: 1;
+  right: 180px;
+  bottom: 34px;
+  left: 36px;
+  color: #fff;
+}
+
+.tcm figcaption strong {
+  display: block;
+  font-size: clamp(1.4rem, 2.3vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tcm figcaption span {
+  display: block;
+  margin-top: 6px;
+}
+
+.tcm-truot-nut {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+}
+
+.tcm-truot-nut button {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  background: #fff;
+  color: var(--tcm-xanh);
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.tcm-truot-nut button:hover {
+  background: var(--tcm-do);
+  color: #fff;
+}
+
+.tcm-chao-chu {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  max-width: 660px;
+  padding: 64px 48px 64px 64px;
+}
+
+.tcm-chao h2 {
+  margin-bottom: 8px;
+  font-size: clamp(2.2rem, 4.5vw, 4.2rem);
+}
+
+.tcm-chao h2 span {
+  color: var(--tcm-do);
+}
+
+.tcm-nam {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.tcm-nam strong {
+  font-size: clamp(3.4rem, 6.4vw, 5.8rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.tcm-nam > span {
+  line-height: 1.4;
+}
+
+/* ── Đầu mục: tiêu đề trái, lời dẫn phải ── */
+.tcm-dau {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px 64px;
+  align-items: end;
+  padding: 110px 0 56px;
+}
+
+/* ── Địa lí ── */
+.tcm-tam {
+  display: flex;
+  height: min(680px, 82vh);
+}
+
+.tcm-tam a {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  transition: flex-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tcm-tam a:hover,
+.tcm-tam a:focus-visible {
+  flex-grow: 2.1;
+}
+
+.tcm-tam a::after,
+.tcm-doi a::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(to top, rgba(5, 20, 41, 0.9), rgba(5, 20, 41, 0));
+}
+
+.tcm-tam span {
+  position: absolute;
+  z-index: 1;
+  bottom: 30px;
+  left: 30px;
+  font-size: clamp(1.5rem, 2.7vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.tcm-tam span i {
+  margin-left: 8px;
+  font-size: 0.6em;
+  vertical-align: 0.14em;
+}
+
+/* ── Lịch sử ── */
+.tcm-lich-su {
+  background: var(--tcm-xanh);
+  color: #fff;
+}
+
+.tcm-doi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tcm-doi a {
+  position: relative;
+  height: min(720px, 86vh);
+  overflow: hidden;
+}
+
+.tcm-doi img {
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tcm-doi a:hover img {
+  transform: scale(1.06);
+}
+
+.tcm-doi a > div {
+  position: absolute;
+  z-index: 1;
+  right: 36px;
+  bottom: 34px;
+  left: 36px;
+}
+
+.tcm-doi h3 {
+  font-size: clamp(1.8rem, 3.6vw, 3.3rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.tcm-doi p {
+  margin-top: 10px;
+}
+
+/* ── Văn hóa ── */
+.tcm-van-hoa {
+  padding: 120px 0;
+  background: #f9f7f2;
+}
+
+.tcm-van-hoa-luoi {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 72px 32px;
+}
+
+.tcm-van-hoa-chu {
+  grid-column: 1 / span 5;
+  align-self: center;
+}
+
+.tcm-van-hoa-chu p {
+  margin-top: 24px;
+}
+
+.tcm-anh > div {
+  overflow: hidden;
+}
+
+.tcm-anh img {
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tcm-anh:hover img {
+  transform: scale(1.05);
+}
+
+.tcm-anh > span {
+  display: block;
+  margin-top: 16px;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.tcm-anh > span i {
+  margin-left: 6px;
+  color: var(--tcm-do);
+  font-size: 0.7em;
+}
+
+.tcm-anh-food { grid-column: 7 / span 6; }
+.tcm-anh-food > div { height: 520px; }
+.tcm-anh-festival { grid-column: 1 / span 7; }
+.tcm-anh-festival > div { height: 460px; }
+.tcm-anh-craft { grid-column: 9 / span 4; }
+.tcm-anh-craft > div { height: 460px; }
+
+/* ── Học tập ── */
+.tcm-dai {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 400px;
+  overflow: hidden;
+}
+
+.tcm-dai > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: min(100%, 680px);
+  margin-left: auto;
+  padding: 56px 48px 56px 24px;
+}
+
+.tcm-dai p {
+  max-width: 44ch;
+  margin-top: 16px;
+}
+
+.tcm-dai span {
+  margin-top: 24px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.tcm-dai span i {
+  margin-left: 8px;
+}
+
+.tcm-dai img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tcm-dai:hover img {
+  transform: scale(1.05);
+}
+
+.tcm-dai-doc { background: var(--tcm-vang); }
+.tcm .tcm-dai-game { background: var(--tcm-do); color: #fff; }
+
+/* ── Hiện dần khi cuộn ── */
+.tcm .section-wrapper .fade-up,
+.tcm .section-wrapper.fade-up {
+  transform: translateY(40px);
+  transition-duration: 0.9s;
+}
+
+.tcm .section-wrapper.active .fade-up {
+  transform: none;
+}
+
+/* ── Màn hình nhỏ ── */
+@media (max-width: 960px) {
+  .tcm-khung {
+    width: min(100% - 32px, 1360px);
+  }
+
+  .tcm-chao,
+  .tcm-dau,
+  .tcm-doi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tcm-truot {
+    height: 108vw;
+    max-height: 640px;
+  }
+
+  .tcm figcaption {
+    right: 132px;
+    bottom: 22px;
+    left: 16px;
+  }
+
+  .tcm-truot-nut button {
+    width: 56px;
+    height: 56px;
+  }
+
+  .tcm-chao-chu {
+    max-width: none;
+    padding: 48px 16px 24px;
+  }
+
+  .tcm-dau {
+    padding: 72px 0 36px;
+  }
+
+  .tcm-tam {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .tcm-tam a {
+    flex: none;
+    height: 230px;
+  }
+
+  .tcm-tam span {
+    bottom: 18px;
+    left: 16px;
+    font-size: 1.8rem;
+  }
+
+  .tcm-doi a {
+    height: 400px;
+  }
+
+  .tcm-doi a > div {
+    right: 16px;
+    bottom: 20px;
+    left: 16px;
+  }
+
+  .tcm-van-hoa {
+    padding: 72px 0;
+  }
+
+  .tcm-van-hoa-luoi {
+    gap: 44px 0;
+  }
+
+  .tcm-van-hoa-luoi > * {
+    grid-column: 1 / -1;
+  }
+
+  .tcm-anh > div {
+    height: 260px;
+  }
+
+  .tcm-dai {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tcm-dai > div {
+    order: 2;
+    margin: 0;
+    padding: 32px 16px 44px;
+  }
+
+  .tcm-dai img {
+    position: static;
+    width: 100%;
+    height: 230px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcm * {
+    transition: none !important;
+  }
+}

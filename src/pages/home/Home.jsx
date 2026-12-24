@@ -3,6 +3,48 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+const ANH_TRUOT = [
+  ['bitexco', 'trang_chu_1.png'],
+  ['benthanh', 'trang_chu_2.jpg'],
+  ['hungking', 'trang_chu_3.png'],
+  ['notredame', 'trang_chu_4.jpg'],
+  ['museum', 'trang_chu_5.jpg'],
+  ['independence', 'trang_chu_6.jpg'],
+  ['starlight', 'trang_chu_7.png'],
+  ['postoffice', 'trang_chu_8.jpg'],
+  ['tandinh', 'trang_chu_9.jpg'],
+  ['suoitien', 'trang_chu_10.jpg'],
+  ['anhsao', 'trang_chu_11.jpg'],
+];
+
+const DIA_LI = [
+  ['location', '/vi-tri', 'dia_ly_1.jfif'],
+  ['nature', '/tu-nhien', 'dia_ly_2.jpg'],
+  ['economy', '/kinh-te', 'dia_ly_3.jpg'],
+  ['population', '/dan-cu', 'dia_ly_4.jpg'],
+];
+
+const LICH_SU = [
+  ['relic', '/di-tich', 'lich_su_2.jpg'],
+  ['figure', '/nhan-vat', 'lich_su_3.jpg'],
+];
+
+const VAN_HOA = [
+  ['food', '/am-thuc', 'vanhoa_xahoi_1.jpg'],
+  ['festival', '/le-hoi', 'vanhoa_xahoi_3.jpg'],
+  ['craft', '/lang-nghe', 'vanhoa_xahoi_4.jpg'],
+];
+
+const HOC_TAP = [
+  ['doc', '/tai-lieu', 'tailieu_hoctap_1.jpg', 'btn_view'],
+  ['game', '/bai-tap', 'tailieu_hoctap_2.jpg', 'btn_play'],
+];
+
+// Tiêu đề trong bản dịch có <br />, ở đây viết trên một dòng
+const boXuongDong = (chuoi) => chuoi.replace(/<br\s*\/?>\s*(.)/g, (_, chu) => ` ${chu.toLowerCase()}`);
+
+const MuiTen = () => <i className="fas fa-arrow-right" aria-hidden="true"></i>;
+
 export default function Home() {
   const { t, i18n } = useTranslation();
   const sliderTrackRef = useRef(null);
@@ -84,8 +126,10 @@ export default function Home() {
     track.addEventListener('transitionend', handleTransitionEnd);
 
     // Auto-slide
+    const itChuyenDong = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const startAutoSlide = () => {
       clearInterval(autoSlideInterval);
+      if (itChuyenDong) return;
       autoSlideInterval = setInterval(next, 5000);
     };
 
@@ -167,12 +211,9 @@ export default function Home() {
 
   useEffect(() => {
     // === REVEAL ANIMATIONS (Delayed to ensure initial hidden state) ===
-    console.log('Setting up reveal animations...');
-
     // Delay to let elements render in hidden state
     const setupTimer = setTimeout(() => {
       const sectionWrappers = document.querySelectorAll('.section-wrapper');
-      console.log('Found section wrappers:', sectionWrappers.length);
 
       if (sectionWrappers.length === 0) {
         console.warn('No section wrappers found!');
@@ -183,7 +224,6 @@ export default function Home() {
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              console.log('Adding active class to section:', entry.target.className.substring(0, 50));
               entry.target.classList.add('active');
               observer.unobserve(entry.target);
             }
@@ -313,333 +353,108 @@ export default function Home() {
         </div>
       </div>
 
-      <main className="content-section">
-        <section className="about-area">
-          <div className="section-wrapper reveal fade-up">
-            <div className="container">
-              <div className="about-grid">
-                <div className="about-image fade-right">
-                  <div className="image-wrapper">
-                    <div className="slider-window">
-                      <div className="slider-track" id="sliderTrack" ref={sliderTrackRef}>
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_1.png" alt={t("home.slider.bitexco_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.bitexco_title")}</h3>
-                            <p>{t("home.slider.bitexco_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_2.jpg" alt={t("home.slider.benthanh_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.benthanh_title")}</h3>
-                            <p>{t("home.slider.benthanh_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_3.png" alt={t("home.slider.hungking_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.hungking_title")}</h3>
-                            <p>{t("home.slider.hungking_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_4.jpg" alt={t("home.slider.notredame_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.notredame_title")}</h3>
-                            <p>{t("home.slider.notredame_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_5.jpg" alt={t("home.slider.museum_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.museum_title")}</h3>
-                            <p>{t("home.slider.museum_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_6.jpg" alt={t("home.slider.independence_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.independence_title")}</h3>
-                            <p>{t("home.slider.independence_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_7.png" alt={t("home.slider.starlight_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.starlight_title")}</h3>
-                            <p>{t("home.slider.starlight_desc")}</p>
-                          </div>
-                        </div>
-
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_8.jpg" alt={t("home.slider.postoffice_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.postoffice_title")}</h3>
-                            <p>{t("home.slider.postoffice_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_9.jpg" alt={t("home.slider.tandinh_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.tandinh_title")}</h3>
-                            <p>{t("home.slider.tandinh_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_10.jpg" alt={t("home.slider.suoitien_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.suoitien_title")}</h3>
-                            <p>{t("home.slider.suoitien_desc")}</p>
-                          </div>
-                        </div>
-
-                        <div className="slide-item">
-                          <img src="/images/trang_chu_11.jpg" alt={t("home.slider.anhsao_title")} />
-                          <div className="slide-caption">
-                            <h3>{t("home.slider.anhsao_title")}</h3>
-                            <p>{t("home.slider.anhsao_desc")}</p>
-                          </div>
-                        </div>
-                      </div>
-                      <button id="prevBtn" className="slider-btn left-btn"></button>
-                      <button id="nextBtn" className="slider-btn right-btn"></button>
-                    </div>
-
-                    <div className="exp-badge">
-                      <div className="badge-group">
-                        <span className="badge-num count" data-start="0" data-target="300" ref={counterRef}>0</span>
-                        <span className="badge-plus">+</span>
-                      </div>
-                      <span className="badge-text" dangerouslySetInnerHTML={{ __html: t("home.about.exp_badge") }}></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="about-content">
-                  <h4 className="sub-title fade-up delay-100">{t("home.about.greeting")}</h4>
-
-                  <h2 className="main-title">
-                    <span className="split-text fade-up delay-200">{t("home.about.title_1")}</span> <br />
-                    <span className="split-text fade-up delay-300">{t("home.about.title_2")}</span>
-                  </h2>
-
-                  <p className="desc-text fade-up delay-400" dangerouslySetInnerHTML={{ __html: t("home.about.desc_1") }}></p>
-
-                  <p className="desc-text fade-up delay-500">
-                    {t("home.about.desc_2")}
-                  </p>
-
-                  <div className="btn-wrapper fade-up delay-600">
-                    <a href="#" className="btn-primary">{t("home.about.btn_more")} <i className="fas fa-arrow-right"></i></a>
-                  </div>
-                </div>
-              </div>
+      <main className="tcm">
+        {/* ── XIN CHÀO: ảnh chạy sát mép trái, chữ bên phải ── */}
+        <section className="tcm-chao">
+          <div className="tcm-truot">
+            <div className="tcm-truot-ray" ref={sliderTrackRef}>
+              {ANH_TRUOT.map(([khoa, anh]) => (
+                <figure className="slide-item" key={khoa}>
+                  <img src={`/images/${anh}`} alt="" />
+                  <figcaption>
+                    <strong>{t(`home.slider.${khoa}_title`)}</strong>
+                    <span>{t(`home.slider.${khoa}_desc`)}</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
+            <div className="tcm-truot-nut">
+              <button type="button" id="prevBtn" aria-label={t("home.slider.prev")}><i className="fas fa-arrow-left" aria-hidden="true"></i></button>
+              <button type="button" id="nextBtn" aria-label={t("home.slider.next")}><MuiTen /></button>
+            </div>
+          </div>
+
+          <div className="tcm-chao-chu section-wrapper">
+            <h2 className="fade-up">{t("home.about.title_1")} <span>{t("home.about.title_2")}</span></h2>
+            <p className="fade-up delay-100" dangerouslySetInnerHTML={{ __html: t("home.about.desc_1") }}></p>
+            <p className="fade-up delay-100">{t("home.about.desc_2")}</p>
+            <p className="tcm-nam fade-up delay-200">
+              <strong><span data-start="0" data-target="300" ref={counterRef}>0</span>+</strong>
+              <span dangerouslySetInnerHTML={{ __html: t("home.about.exp_badge") }}></span>
+            </p>
           </div>
         </section>
 
-        <section className="geo-area">
-          <div className="section-wrapper reveal fade-up">
-            <div className="container">
-              <div className="geo-wrapper">
-                <div className="geo-content">
-                  <h4 className="sub-title fade-up">{t("home.geo.subtitle")}</h4>
-
-                  <h2 className="main-title">
-                    <span className="split-text fade-up delay-100">{t("home.geo.title_1")}</span> <br />
-                    <span className="split-text fade-up delay-200">{t("home.geo.title_2")}</span>
-                  </h2>
-
-                  <p className="desc-text fade-up delay-300">
-                    {t("home.geo.desc_1")}
-                  </p>
-
-                  <p className="desc-text fade-up delay-400">
-                    {t("home.geo.desc_2")}
-                  </p>
-
-                  <div className="fade-up delay-500">
-                    <Link to="/dia-ly" className="btn-primary btn-outline">{t("home.geo.btn_explore")} <i className="fas fa-arrow-right"></i></Link>
-                  </div>
-                </div>
-
-                <div className="geo-grid">
-                  <Link to="/vi-tri" className="geo-card fade-up delay-600">
-                    <img src="/images/dia_ly_1.jfif" alt="Vị trí địa lí" />
-                    <div className="geo-tag">
-                      <i className="fas fa-map-marked-alt"></i>
-                      <span>{t("home.geo.tag_location")}</span>
-                    </div>
-                  </Link>
-
-                  <Link to="/tu-nhien" className="geo-card fade-up delay-700">
-                    <img src="/images/dia_ly_2.jpg" alt="Đặc điểm tự nhiên" />
-                    <div className="geo-tag">
-                      <i className="fas fa-tree"></i>
-                      <span>{t("home.geo.tag_nature")}</span>
-                    </div>
-                  </Link>
-
-                  <Link to="/kinh-te" className="geo-card fade-up delay-800">
-                    <img src="/images/dia_ly_3.jpg" alt="Kinh tế phát triển" />
-                    <div className="geo-tag">
-                      <i className="fas fa-chart-line"></i>
-                      <span>{t("home.geo.tag_economy")}</span>
-                    </div>
-                  </Link>
-
-                  <Link to="/dan-cu" className="geo-card fade-up delay-900">
-                    <img src="/images/dia_ly_4.jpg" alt="Dân cư" />
-                    <div className="geo-tag">
-                      <i className="fas fa-users"></i>
-                      <span>{t("home.geo.tag_population")}</span>
-                    </div>
-                  </Link>
-                </div>
-              </div>
+        {/* ── ĐỊA LÍ: bốn tấm ảnh cao, rê chuột vào tấm nào thì tấm đó mở rộng ── */}
+        <section className="tcm-dia-li">
+          <div className="tcm-khung tcm-dau section-wrapper">
+            <h2 className="fade-up">{t("home.geo.title_1")} <span>{t("home.geo.title_2")}</span></h2>
+            <div className="fade-up delay-100">
+              <p>{t("home.geo.desc_1")}</p>
+              <Link to="/dia-ly" className="tcm-nut">{t("home.geo.btn_explore")} <MuiTen /></Link>
             </div>
+          </div>
+          <div className="tcm-tam">
+            {DIA_LI.map(([khoa, den, anh]) => (
+              <Link key={khoa} to={den}>
+                <img src={`/images/${anh}`} alt="" loading="lazy" />
+                <span>{t(`home.geo.tag_${khoa}`)} <MuiTen /></span>
+              </Link>
+            ))}
           </div>
         </section>
 
-        <section className="history-area">
-          <div className="section-wrapper reveal fade-up">
-            <div className="container">
-              <div className="history-header">
-                <h4
-                  className="sub-title fade-up"
-                  style={{ color: "#ffcc00", borderColor: "#ffcc00" }}
-                >
-                  {t("home.history.subtitle")}
-                </h4>
-                <h2 className="main-title text-white fade-up delay-200">{t("home.history.title")}</h2>
-                <p className="desc-text text-white-50 fade-up delay-400">
-                  {t("home.history.desc")}
-                </p>
-              </div>
-
-              <div className="history-grid">
-                <div className="history-card fade-up delay-800">
-                  <Link to="/di-tich" className="history-link">
-                    <img src="/images/lich_su_2.jpg" alt="Di tích lịch sử" />
-                    <div className="history-overlay">
-                      <h3 dangerouslySetInnerHTML={{ __html: t("home.history.relic_title") }}></h3>
-                      <p>{t("home.history.relic_desc")}</p>
-                      <span className="btn-link">{t("home.history.btn_detail")} <i className="fas fa-arrow-right"></i></span>
-                    </div>
-                  </Link>
-                </div>
-
-                <div className="history-card reveal fade-up delay-1000">
-                  <Link to="/nhan-vat" className="history-link">
-                    <img src="/images/lich_su_3.jpg" alt="Nhân vật lịch sử" />
-                    <div className="history-overlay">
-                      <h3 dangerouslySetInnerHTML={{ __html: t("home.history.figure_title") }}></h3>
-                      <p>{t("home.history.figure_desc")}</p>
-                      <span className="btn-link">{t("home.history.btn_detail")} <i className="fas fa-arrow-right"></i></span>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="history-footer fade-up delay-1200">
-                <Link to="/lich-su" className="btn-primary btn-history">{t("home.history.btn_more")} <i className="fas fa-arrow-right"></i></Link>
-              </div>
+        {/* ── LỊCH SỬ ── */}
+        <section className="tcm-lich-su">
+          <div className="tcm-khung tcm-dau section-wrapper">
+            <h2 className="fade-up">{t("home.history.title")}</h2>
+            <div className="fade-up delay-100">
+              <p>{t("home.history.desc")}</p>
+              <Link to="/lich-su" className="tcm-nut">{t("home.history.btn_more")} <MuiTen /></Link>
             </div>
+          </div>
+          <div className="tcm-doi">
+            {LICH_SU.map(([khoa, den, anh]) => (
+              <Link key={khoa} to={den}>
+                <img src={`/images/${anh}`} alt="" loading="lazy" />
+                <div>
+                  <h3>{boXuongDong(t(`home.history.${khoa}_title`))}</h3>
+                  <p>{t(`home.history.${khoa}_desc`)}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
 
-        <section className="culture-area">
-          <div className="section-wrapper reveal fade-up">
-            <div className="container">
-              <div className="culture-wrapper">
-                <div className="culture-content">
-                  <h4 className="sub-title fade-up">{t("home.culture.subtitle")}</h4>
-                  <h2 className="main-title fade-up delay-200">{t("home.culture.title")}</h2>
-                  <p className="desc-text fade-up delay-400">
-                    {t("home.culture.desc_1")}
-                  </p>
-                  <p className="desc-text fade-up delay-600">
-                    {t("home.culture.desc_2")}
-                  </p>
-                  <div className="fade-up delay-700">
-                    <Link to="/van-hoa" className="btn-primary">{t("home.culture.btn_explore")} <i className="fas fa-arrow-right"></i></Link>
-                  </div>
-                </div>
-
-                <div className="culture-grid">
-                  <div className="culture-item fade-up delay-1000">
-                    <Link to="/am-thuc" className="culture-link">
-                      <img src="/images/vanhoa_xahoi_1.jpg" alt="Ẩm thực Sài Gòn" />
-                      <div className="culture-tag">🍜 {t("home.culture.tag_food")}</div>
-                    </Link>
-                  </div>
-
-                  <div className="culture-item fade-up delay-1200">
-                    <Link to="/le-hoi" className="culture-link">
-                      <img src="/images/vanhoa_xahoi_3.jpg" alt="Lễ hội truyền thống" />
-                      <div className="culture-tag">🎉 {t("home.culture.tag_festival")}</div>
-                    </Link>
-                  </div>
-
-                  <div className="culture-item fade-up delay-1400">
-                    <Link to="/lang-nghe" className="culture-link">
-                      <img src="/images/vanhoa_xahoi_4.jpg" alt="Làng nghề truyền thống" />
-                      <div className="culture-tag">🎨 {t("home.culture.tag_craft")}</div>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+        {/* ── VĂN HÓA: ba ảnh lệch nhau ── */}
+        <section className="tcm-van-hoa">
+          <div className="tcm-khung tcm-van-hoa-luoi">
+            <div className="tcm-van-hoa-chu section-wrapper">
+              <h2 className="fade-up">{t("home.culture.title")}</h2>
+              <p className="fade-up delay-100">{t("home.culture.desc_1")}</p>
+              <Link to="/van-hoa" className="tcm-nut fade-up delay-200">{t("home.culture.btn_explore")} <MuiTen /></Link>
             </div>
+            {VAN_HOA.map(([khoa, den, anh]) => (
+              <Link key={khoa} to={den} className={`tcm-anh tcm-anh-${khoa}`}>
+                <div><img src={`/images/${anh}`} alt="" loading="lazy" /></div>
+                <span>{t(`home.culture.tag_${khoa}`)} <MuiTen /></span>
+              </Link>
+            ))}
           </div>
-
         </section>
 
-        <section className="learning-area">
-          <div className="section-wrapper reveal fade-up">
-            <div className="container">
-              <div className="learning-header">
-                <h4 className="sub-title fade-up">{t("home.learning.subtitle")}</h4>
-                <h2 className="main-title fade-up delay-200">{t("home.learning.title")}</h2>
-                <p className="desc-text fade-up delay-400">
-                  {t("home.learning.desc")}
-                </p>
+        {/* ── TÀI LIỆU & ÔN TẬP: hai dải màu ── */}
+        <section className="tcm-hoc" aria-label={t("home.learning.title")}>
+          {HOC_TAP.map(([khoa, den, anh, nut]) => (
+            <Link key={khoa} to={den} className={`tcm-dai tcm-dai-${khoa}`}>
+              <div>
+                <h2>{t(`home.learning.${khoa}_title`)}</h2>
+                <p>{t(`home.learning.${khoa}_desc`)}</p>
+                <span>{t(`home.learning.${nut}`)} <MuiTen /></span>
               </div>
-
-              <div className="learning-grid">
-                <div className="learning-card fade-up delay-600">
-                  <img src="/images/tailieu_hoctap_1.jpg" className="card-bg-img" alt="Thư viện tài liệu" />
-                  <div className="overlay-dark"></div>
-                  <div className="card-content">
-                    <div className="icon-small"><i className="fas fa-book-reader"></i></div>
-                    <h3>{t("home.learning.doc_title")}</h3>
-                    <p>{t("home.learning.doc_desc")}</p>
-                    <Link to="/tai-lieu" className="btn-outline-white">{t("home.learning.btn_view")} <i className="fas fa-arrow-right"></i></Link>
-                  </div>
-                </div>
-
-                <div className="learning-card fade-up delay-800">
-                  <img src="/images/tailieu_hoctap_2.jpg" className="card-bg-img" alt="Trò chơi dân gian" />
-                  <div className="overlay-dark"></div>
-                  <div className="card-content">
-                    <div className="icon-small"><i className="fas fa-gamepad"></i></div>
-                    <h3>{t("home.learning.game_title")}</h3>
-                    <p>{t("home.learning.game_desc")}</p>
-                    <Link to="/bai-tap" className="btn-outline-white">{t("home.learning.btn_play")} <i className="fas fa-arrow-right"></i></Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              <img src={`/images/${anh}`} alt="" loading="lazy" />
+            </Link>
+          ))}
         </section>
       </main>
     </>

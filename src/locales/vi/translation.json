@@ -94,7 +94,9 @@
       "suoitien_title": "KDL Văn hóa Suối Tiên",
       "suoitien_desc": "Thiên đường vui chơi giải trí",
       "anhsao_title": "Cầu Ánh Sao",
-      "anhsao_desc": "Lung linh sắc màu về đêm"
+      "anhsao_desc": "Lung linh sắc màu về đêm",
+      "prev": "Ảnh trước",
+      "next": "Ảnh tiếp theo"
     },
     "about": {
       "exp_badge": "Năm hình thành<br />và phát triển",
