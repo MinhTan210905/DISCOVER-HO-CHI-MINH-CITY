@@ -1,213 +1,194 @@
 import { Router } from 'express';
-import bcrypt from 'bcrypt';
 import pool from '../config/db.js';
+import { writeAudit } from '../lib/audit.js';
+import { isDuplicateError, isStillReferencedError, withTransaction } from '../lib/db.js';
+import { badRequest, conflict } from '../lib/errors.js';
+import { assertStrongPassword, hashPassword } from '../lib/password.js';
+import {
+  findAccountToManage,
+  findClassToTeach,
+  findTeacherInSchool,
+  TEACHER_STUDENT_SCOPE,
+} from '../lib/permissions.js';
+import { optionalId, toId, toText, toUsername } from '../lib/validate.js';
 import { verifyToken, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
+router.use(verifyToken, requireRole('admin', 'school', 'teacher'));
+
 // ─── Quy tắc phân cấp ───
-// Admin  -> tạo tài khoản "school"
+// Admin  -> tạo tài khoản "school", "teacher", "student"
 // School -> tạo tài khoản "teacher"
 // Teacher -> tạo tài khoản "student"
 
-const ALLOWED_CHILD_ROLE = {
-  admin: 'school',
-  school: 'teacher',
-  teacher: 'student',
+const CREATABLE_ROLES = {
+  admin: ['school', 'teacher', 'student'],
+  school: ['teacher'],
+  teacher: ['student'],
 };
 
-// POST /api/users - Tạo tài khoản mới (theo phân cấp)
-router.post('/', verifyToken, requireRole('admin', 'school', 'teacher'), async (req, res) => {
-  try {
-    const { username, password, full_name, class_name, target_role, target_school_id, target_parent_id } = req.body;
-    const creator = req.user;
+// Người lớn phải tự đặt lại mật khẩu ở lần đăng nhập đầu, để người tạo tài khoản không còn biết mật khẩu đó.
+// Học sinh tiểu học thì giữ mật khẩu cô phát.
+const mustChangeFirstPassword = (role) => (role === 'student' ? 0 : 1);
 
-    // Xác định role con được phép tạo
-    let childRole;
-    if (creator.role === 'admin') {
-      childRole = target_role || 'school'; // Admin can create school, teacher, student
-      if (!['school', 'teacher', 'student'].includes(childRole)) {
-        return res.status(400).json({ message: 'Role không hợp lệ!' });
-      }
-    } else {
-      childRole = ALLOWED_CHILD_ROLE[creator.role];
-      if (!childRole) {
-        return res.status(403).json({ message: 'Bạn không có quyền tạo tài khoản!' });
-      }
-    }
+// Tài khoản mới thuộc trường nào, ai phụ trách, lớp nào
+async function resolvePlacement(creator, role, body) {
+  if (creator.role === 'school') return { schoolId: creator.id, parentId: creator.id, classId: null };
 
-    if (!username || !password || !full_name) {
-      return res.status(400).json({ message: 'Vui lòng nhập đầy đủ thông tin!' });
-    }
+  if (creator.role === 'teacher') {
+    const classId = optionalId(body.class_id, 'Lớp');
+    if (classId) await findClassToTeach(creator, classId);
+    return { schoolId: creator.school_id, parentId: creator.id, classId };
+  }
 
-    // Kiểm tra username đã tồn tại chưa
-    const [existing] = await pool.execute('SELECT id FROM users WHERE username = ?', [username]);
-    if (existing.length > 0) {
-      return res.status(409).json({ message: 'Tên đăng nhập đã tồn tại!' });
-    }
+  if (role === 'school') return { schoolId: null, parentId: creator.id, classId: null };
 
-    // Hash mật khẩu
-    const hashedPassword = await bcrypt.hash(password, 10);
+  const schoolId = toId(body.target_school_id, 'Trường');
+  const [schools] = await pool.execute("SELECT id FROM users WHERE id = ? AND role = 'school'", [schoolId]);
+  if (!schools[0]) throw badRequest('Trường được chọn không hợp lệ.');
+  if (role === 'teacher') return { schoolId, parentId: schoolId, classId: null };
 
-    // Xác định school_id và parent_id
-    let schoolId = null;
-    let parentId = creator.id;
-
-    if (creator.role === 'admin') {
-      if (childRole === 'school') {
-        schoolId = null; // will be updated later
-        parentId = creator.id;
-      } else if (childRole === 'teacher') {
-        if (!target_school_id) return res.status(400).json({ message: 'Vui lòng chọn trường!' });
-        schoolId = target_school_id;
-        parentId = target_school_id; // For teacher, parent_id is school_id
-      } else if (childRole === 'student') {
-        if (!target_school_id) return res.status(400).json({ message: 'Vui lòng chọn trường!' });
-        if (!target_parent_id) return res.status(400).json({ message: 'Vui lòng chọn giáo viên phụ trách!' });
-        schoolId = target_school_id;
-        parentId = target_parent_id;
-      }
-    } else if (creator.role === 'school') {
-      // School tạo teacher -> school_id = ID của school
-      schoolId = creator.id;
-      parentId = creator.id;
-    } else if (creator.role === 'teacher') {
-      // Teacher tạo student -> school_id = school_id của teacher
-      schoolId = creator.school_id;
-      parentId = creator.id;
-    }
-
-    const [result] = await pool.execute(
-      'INSERT INTO users (username, password, full_name, role, parent_id, school_id, class_name) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [username, hashedPassword, full_name, childRole, parentId, schoolId, class_name || null]
+  const teacherId = toId(body.target_parent_id, 'Giáo viên phụ trách');
+  if (!(await findTeacherInSchool(schoolId, teacherId))) {
+    throw badRequest('Giáo viên được chọn không thuộc trường này.');
+  }
+  const classId = optionalId(body.class_id, 'Lớp');
+  if (classId) {
+    const [classes] = await pool.execute(
+      "SELECT id FROM classes WHERE id = ? AND school_id = ? AND teacher_id = ? AND approval_status = 'approved'",
+      [classId, schoolId, teacherId]
     );
+    if (!classes[0]) throw badRequest('Lớp được chọn không do giáo viên này phụ trách.');
+  }
+  return { schoolId, parentId: teacherId, classId };
+}
 
-    // Nếu tạo school, set school_id = chính ID vừa tạo
-    if (childRole === 'school') {
-      await pool.execute('UPDATE users SET school_id = ? WHERE id = ?', [result.insertId, result.insertId]);
-    }
+// POST /api/users - Tạo tài khoản mới (theo phân cấp)
+router.post('/', async (req, res) => {
+  const creator = req.user;
+  const body = req.body ?? {};
+
+  const allowedRoles = CREATABLE_ROLES[creator.role];
+  const role = creator.role === 'admin' ? body.target_role || 'school' : allowedRoles[0];
+  if (!allowedRoles.includes(role)) throw badRequest('Role không hợp lệ!');
+
+  const username = toUsername(body.username);
+  const fullName = toText(body.full_name, 'họ tên', { max: 120 });
+  assertStrongPassword(body.password, { role, username });
+  const { schoolId, parentId, classId } = await resolvePlacement(creator, role, body);
+  const hashedPassword = await hashPassword(body.password);
+
+  try {
+    const id = await withTransaction(async (conn) => {
+      const [result] = await conn.execute(
+        `INSERT INTO users (username, password, full_name, role, parent_id, school_id, class_id, must_change_password)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [username, hashedPassword, fullName, role, parentId, schoolId, classId, mustChangeFirstPassword(role)]
+      );
+      // Nếu tạo school, set school_id = chính ID vừa tạo
+      if (role === 'school') {
+        await conn.execute('UPDATE users SET school_id = ? WHERE id = ?', [result.insertId, result.insertId]);
+      }
+      await writeAudit(creator, 'user.create', 'user', result.insertId, { username, role, class_id: classId }, conn);
+      return result.insertId;
+    });
 
     res.status(201).json({
-      message: `Tạo tài khoản ${childRole} thành công!`,
-      user: {
-        id: result.insertId,
-        username,
-        full_name,
-        role: childRole,
-        class_name: class_name || null,
-      }
+      message: 'Tạo tài khoản thành công!',
+      user: { id, username, full_name: fullName, role, class_id: classId },
     });
   } catch (err) {
-    console.error('Create user error:', err);
-    res.status(500).json({ message: 'Lỗi hệ thống!' });
+    if (isDuplicateError(err)) throw conflict('Tên đăng nhập đã tồn tại!', 'USERNAME_TAKEN');
+    throw err;
   }
 });
 
 // GET /api/users - Lấy danh sách tài khoản con (theo phân cấp)
-router.get('/', verifyToken, requireRole('admin', 'school', 'teacher'), async (req, res) => {
-  try {
-    const creator = req.user;
-    let query = '';
-    let params = [];
+router.get('/', async (req, res) => {
+  const actor = req.user;
+  const scopes = {
+    admin: ["s.role <> 'admin'", []],
+    school: ["s.role = 'teacher' AND s.school_id = ?", [actor.id]],
+    teacher: [TEACHER_STUDENT_SCOPE, [actor.id, actor.id]],
+  };
+  const [where, params] = scopes[actor.role];
 
-    if (creator.role === 'admin') {
-      // Admin xem tất cả (ngoại trừ chính admin)
-      query = 'SELECT id, username, full_name, role, school_id, parent_id, class_name, created_at FROM users WHERE role != ?';
-      params = ['admin'];
-    } else if (creator.role === 'school') {
-      // School xem teacher do mình tạo
-      query = 'SELECT id, username, full_name, role, school_id, parent_id, class_name, created_at FROM users WHERE parent_id = ? AND role = ?';
-      params = [creator.id, 'teacher'];
-    } else if (creator.role === 'teacher') {
-      // Teacher xem student do mình tạo
-      query = 'SELECT id, username, full_name, role, school_id, parent_id, class_name, created_at FROM users WHERE parent_id = ? AND role = ?';
-      params = [creator.id, 'student'];
-    }
-
-    const [rows] = await pool.execute(query, params);
-    res.json({ users: rows });
-  } catch (err) {
-    console.error('Get users error:', err);
-    res.status(500).json({ message: 'Lỗi hệ thống!' });
-  }
-});
-
-// DELETE /api/users/:id - Xóa tài khoản
-router.delete('/:id', verifyToken, requireRole('admin', 'school', 'teacher'), async (req, res) => {
-  try {
-    const userId = req.params.id;
-    const creator = req.user;
-
-    // Kiểm tra quyền: Chỉ xóa được tài khoản do mình tạo (hoặc admin xóa school)
-    let query = '';
-    let params = [];
-
-    if (creator.role === 'admin') {
-      query = 'DELETE FROM users WHERE id = ? AND role != ?';
-      params = [userId, 'admin'];
-    } else {
-      query = 'DELETE FROM users WHERE id = ? AND parent_id = ?';
-      params = [userId, creator.id];
-    }
-
-    const [result] = await pool.execute(query, params);
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: 'Không tìm thấy tài khoản hoặc bạn không có quyền xóa!' });
-    }
-
-    res.json({ message: 'Xóa tài khoản thành công!' });
-  } catch (err) {
-    console.error('Delete user error:', err);
-    res.status(500).json({ message: 'Lỗi hệ thống!' });
-  }
+  const [rows] = await pool.execute(
+    `SELECT s.id, s.username, s.full_name, s.role, s.school_id, s.parent_id, s.class_id, c.class_name,
+            IF(s.class_id IS NULL, s.class_name, NULL) AS old_class_name,
+            s.is_active, s.last_login_at, s.created_at
+     FROM users s
+     LEFT JOIN classes c ON c.id = s.class_id
+     WHERE ${where}
+     ORDER BY s.role, c.class_name, s.id`,
+    params
+  );
+  res.json({ users: rows });
 });
 
 // PUT /api/users/:id - Cập nhật tài khoản
-router.put('/:id', verifyToken, requireRole('admin', 'school', 'teacher'), async (req, res) => {
-  try {
-    const userId = req.params.id;
-    const creator = req.user;
-    const { full_name, password, class_name } = req.body;
+router.put('/:id', async (req, res) => {
+  const target = await findAccountToManage(req.user, toId(req.params.id));
+  const body = req.body ?? {};
 
-    // Kiểm tra quyền
-    let checkQuery, checkParams;
-    if (creator.role === 'admin') {
-      checkQuery = 'SELECT id FROM users WHERE id = ? AND role != ?';
-      checkParams = [userId, 'admin'];
-    } else {
-      checkQuery = 'SELECT id FROM users WHERE id = ? AND parent_id = ?';
-      checkParams = [userId, creator.id];
+  const updates = [];
+  const values = [];
+  const changed = {};
+
+  if (body.full_name !== undefined) {
+    const fullName = toText(body.full_name, 'họ tên', { max: 120 });
+    if (fullName !== target.full_name) {
+      updates.push('full_name = ?');
+      values.push(fullName);
+      changed.full_name = fullName;
     }
-
-    const [existing] = await pool.execute(checkQuery, checkParams);
-    if (existing.length === 0) {
-      return res.status(404).json({ message: 'Không tìm thấy tài khoản hoặc bạn không có quyền sửa!' });
-    }
-
-    // Build update query
-    const updates = [];
-    const values = [];
-
-    if (full_name) { updates.push('full_name = ?'); values.push(full_name); }
-    if (class_name !== undefined) { updates.push('class_name = ?'); values.push(class_name); }
-    if (password) {
-      const hashed = await bcrypt.hash(password, 10);
-      updates.push('password = ?');
-      values.push(hashed);
-    }
-
-    if (updates.length === 0) {
-      return res.status(400).json({ message: 'Không có thông tin cần cập nhật!' });
-    }
-
-    values.push(userId);
-    await pool.execute(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, values);
-
-    res.json({ message: 'Cập nhật thành công!' });
-  } catch (err) {
-    console.error('Update user error:', err);
-    res.status(500).json({ message: 'Lỗi hệ thống!' });
   }
+
+  if (body.is_active !== undefined) {
+    if (typeof body.is_active !== 'boolean') throw badRequest('Trạng thái khóa không hợp lệ.');
+    if (body.is_active !== Boolean(target.is_active)) {
+      updates.push('is_active = ?', 'token_version = token_version + 1');
+      values.push(body.is_active ? 1 : 0);
+      changed.is_active = body.is_active;
+    }
+  }
+
+  if (body.password) {
+    assertStrongPassword(body.password, target);
+    updates.push('password = ?', 'must_change_password = ?');
+    values.push(await hashPassword(body.password), mustChangeFirstPassword(target.role));
+    if (changed.is_active === undefined) updates.push('token_version = token_version + 1');
+    changed.password = 'đặt lại'; // không bao giờ ghi mật khẩu vào nhật kí
+  }
+
+  if (updates.length === 0) throw badRequest('Không có thông tin cần cập nhật!');
+
+  // Tên cột trong updates là chuỗi cố định viết sẵn ở trên, giá trị của người dùng luôn đi qua dấu ?
+  await withTransaction(async (conn) => {
+    await conn.execute(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, [...values, target.id]);
+    await writeAudit(req.user, 'user.update', 'user', target.id, changed, conn);
+  });
+  res.json({ message: 'Cập nhật thành công!' });
+});
+
+// DELETE /api/users/:id - Xóa tài khoản
+router.delete('/:id', async (req, res) => {
+  const target = await findAccountToManage(req.user, toId(req.params.id));
+
+  try {
+    await withTransaction(async (conn) => {
+      await conn.execute('DELETE FROM users WHERE id = ?', [target.id]);
+      await writeAudit(req.user, 'user.delete', 'user', target.id, { username: target.username, role: target.role }, conn);
+    });
+  } catch (err) {
+    // Database không cho xóa khi vẫn còn điểm bài kiểm tra gắn với tài khoản này
+    if (isStillReferencedError(err)) {
+      throw conflict('Tài khoản này đã có điểm bài kiểm tra nên không xóa được. Bạn khóa tài khoản thay vì xóa nhé.', 'HAS_EXAM_SCORES');
+    }
+    throw err;
+  }
+  res.json({ message: 'Xóa tài khoản thành công!' });
 });
 
 export default router;

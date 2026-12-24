@@ -6,7 +6,12 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "node --watch index.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "db:migrate": "node scripts/migrate.js",
+    "db:deploy": "node scripts/deploy.js",
+    "db:seed-demo": "node scripts/seed-demo.js",
+    "admin:create": "node scripts/create-admin.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -14,10 +19,9 @@
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.20.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
   }
 }

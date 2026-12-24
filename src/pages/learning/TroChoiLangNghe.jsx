@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiLangNghe.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -242,6 +243,7 @@ export default function TroChoiLangNghe() {
 
     syncProgress(newCorrect, newCorrect * 20);
     incrementAttempts();
+    reportGameResult("lang_nghe", newCorrect);
   }, [links, isCompleteForm, isChecked]);
 
   const handleRestartFull = useCallback(() => {

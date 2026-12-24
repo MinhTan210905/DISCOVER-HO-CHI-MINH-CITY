@@ -1,43 +1,21 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-
-// Load biến môi trường
-dotenv.config();
-
-// Import routes
-import authRoutes from './routes/auth.js';
-import userRoutes from './routes/users.js';
-import scoreRoutes from './routes/scores.js';
-import classRoutes from './routes/classes.js';
-
-const app = express();
-const PORT = process.env.PORT || 5000;
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-// Middleware
-app.use(cors({
-  origin: true,
-  credentials: true
-}));
-app.use(express.json());
-
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/scores', scoreRoutes);
-app.use('/api/classes', classRoutes);
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Server đang chạy!' });
-});
+import app from './app.js';
+import pool from './config/db.js';
+import { env } from './config/env.js';
 
 // Start server
-app.listen(PORT, () => {
-  console.log(`🚀 Server chạy tại http://localhost:${PORT}`);
-  console.log(`📋 API Health: http://localhost:${PORT}/api/health`);
+app.listen(env.port, () => {
+  console.log(`🚀 Server chạy tại http://localhost:${env.port}`);
+  console.log(`📋 API Health: http://localhost:${env.port}/api/health`);
 });
+
+// Test kết nối
+pool
+  .execute('SELECT must_change_password FROM users LIMIT 1')
+  .then(() => console.log('✅ Kết nối MySQL thành công!'))
+  .catch((err) => {
+    if (err.code === 'ER_BAD_FIELD_ERROR' || err.code === 'ER_NO_SUCH_TABLE') {
+      console.error('❌ Database chưa được nâng cấp. Bạn chạy: npm run db:migrate');
+    } else {
+      console.error('❌ Lỗi kết nối MySQL:', err.message);
+    }
+  });

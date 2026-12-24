@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiKinhTe.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount() {
   useEffect(() => {
@@ -234,13 +235,14 @@ export default function TroChoiKinhTe() {
   const handleViewSummary = useCallback(() => {
     if (!finishedRef.current) {
       incrementAttempts();
+      reportGameResult("kinh_te", results.filter((r) => r === true).length);
       finishedRef.current = true;
     }
     stopBGM();
     playAudio("finish");
     setJustFinished(true);
     setScreen("finish");
-  }, [stopBGM]);
+  }, [results, stopBGM]);
 
   const doRestart = useCallback(() => {
     sessionStorage.removeItem(STATE_KEY);

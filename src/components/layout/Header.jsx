@@ -79,6 +79,7 @@ export default function Header({ currentPage }) {
   const { t, i18n } = useTranslation();
   const { isAuthenticated, user, logout } = useAuth();
   const canOpenManagement = user?.role === 'admin' || user?.role === 'school' || user?.role === 'teacher';
+  const isStudent = user?.role === 'student';
   const navigate = useNavigate();
   const [currentLang, setCurrentLang] = useState(() => {
     const saved = safeGetSelectedLang();
@@ -333,6 +334,7 @@ export default function Header({ currentPage }) {
           {isAuthenticated ? (
             <>
               {canOpenManagement ? <li><Link to="/quan-ly" onClick={closeMobileMenu}>{t("header.management")}</Link></li> : null}
+              {isStudent ? <li><Link to="/ket-qua" onClick={closeMobileMenu}>{t("header.my_results")}</Link></li> : null}
               <li><button type="button" className="mobile-logout-btn" onClick={handleLogout}>{t("header.logout")}</button></li>
             </>
           ) : (
@@ -364,6 +366,7 @@ export default function Header({ currentPage }) {
                   {user?.role ? ` (${t(`common.roles.${user.role}`)})` : ''}
                 </span>
                 {canOpenManagement ? <Link to="/quan-ly" className="auth-quick-link">{t("header.management")}</Link> : null}
+                {isStudent ? <Link to="/ket-qua" className="auth-quick-link">{t("header.my_results")}</Link> : null}
                 <button type="button" className="auth-quick-link auth-quick-logout" onClick={handleLogout}>
                   {t("header.logout")}
                 </button>

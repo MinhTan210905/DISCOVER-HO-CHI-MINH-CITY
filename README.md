@@ -40,7 +40,7 @@ Dự án được thiết kế theo mô hình **Client-Server** chặt chẽ, đ
 - **Frontend (Client)**: Xây dựng bằng `ReactJS` và `Vite`, kiến trúc Component-based, hỗ trợ đa ngôn ngữ (i18n) và Responsive Design tối ưu cho mọi thiết bị.
 - **Backend (Server)**: Phát triển với `Node.js` và `Express.js`, cung cấp hệ thống RESTful APIs chuẩn mực, xử lý logic nghiệp vụ và quản lý kết nối cơ sở dữ liệu.
 - **Cơ sở dữ liệu (Database)**: Sử dụng `MySQL` (Relational Database) để lưu trữ cấu trúc dữ liệu người dùng, điểm số và quản lý phân quyền bảo mật cao.
-- **Bảo mật (Security)**: Xác thực và phân quyền truy cập thông qua `JSON Web Token (JWT)`. Dữ liệu nhạy cảm được mã hóa một chiều bằng thuật toán `Bcrypt`.
+- **Bảo mật (Security)**: Phiên đăng nhập là `JSON Web Token (JWT)` nằm trong cookie `HttpOnly`, vai trò và quyền luôn đọc lại từ database. Mật khẩu được băm một chiều bằng `Bcrypt`. Có giới hạn số lần đăng nhập sai, chống CSRF và nhật kí sửa điểm. Quy tắc phân quyền nằm ở `server/lib/permissions.js`.
 
 ### 3. Tính năng cốt lõi
 - 📚 **Tri thức số hóa đa chiều**: Phân loại kiến thức khoa học thành các Hub bài bản: **Địa lí** (Vị trí, Kinh tế, Tự nhiên, Dân cư), **Lịch sử** (Di tích, Nhân vật), **Văn hóa** (Ẩm thực, Làng nghề, Lễ hội).
@@ -75,10 +75,23 @@ npm install
 ```
 
 **Bước 2: Cấu hình môi trường (.env)**
-- Tại thư mục gốc (Frontend), tạo file `.env` dựa trên `.env.example` và nhập `VITE_GEMINI_API_KEY`.
-- Tại thư mục `server/`, tạo file `.env` để cấu hình thông số kết nối MySQL (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`).
+- Tại thư mục `server/`, chép `.env.example` thành `.env` rồi điền thông số MySQL. `JWT_SECRET` là bắt buộc, server không chạy nếu thiếu. Tạo bằng lệnh:
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+- Muốn dùng trợ lí ảo thì điền thêm `GEMINI_API_KEY` trong `server/.env`. Frontend không cần khóa nào.
 
-**Bước 3: Khởi chạy hệ thống**
+**Bước 3: Tạo hoặc nâng cấp database** (cần Node.js 22 trở lên)
+```bash
+cd server
+npm run db:migrate      # tạo bảng, hoặc nâng cấp database cũ mà giữ nguyên dữ liệu
+npm run admin:create    # tạo tài khoản quản trị, mật khẩu tạm in ra một lần
+npm run db:seed-demo    # tùy chọn: thêm trường, giáo viên, học sinh và điểm mẫu
+npm test                # tùy chọn: kiểm tra đăng nhập, phân quyền và điểm
+```
+Khi đưa lên mạng, nên cho web dùng một tài khoản MySQL ít quyền: xem `database/create-app-user.sql`.
+
+**Bước 4: Khởi chạy hệ thống**
 Khởi động đồng thời cả 2 terminal:
 ```bash
 # Terminal 1: Khởi động Backend (Port 5000)
@@ -90,6 +103,22 @@ cd KhamPhaTPHCM
 npm run dev
 ```
 Truy cập ứng dụng tại: `http://localhost:5173`
+
+**Đưa lên mạng (web và server cùng nằm trên Vercel, database ở TiDB Cloud)**
+
+Vercel chạy server trong thư mục `server/` qua file `api/index.js`. Database dùng gói Starter miễn phí của TiDB Cloud, vì TiDB nói cùng ngôn ngữ với MySQL nên code không phải đổi.
+
+1. Trên TiDB Cloud, tạo một instance gói **Starter** ở vùng **Singapore**, cùng nơi với server (`regions` trong `vercel.json`).
+2. Trên Vercel, mở **Marketplace**, chọn **TiDB Cloud** và nối instance đó với dự án. Vercel tự điền các biến `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER`, `TIDB_PASSWORD`, `TIDB_DATABASE`.
+3. Muốn dùng trợ lí ảo thì thêm `GEMINI_API_KEY` ở **Settings > Environment Variables**, môi trường **Production**.
+
+Dùng nơi khác có MySQL 8 thì thay bước 1 và 2 bằng biến `DATABASE_URL` dạng `mysql://tên:mật-khẩu@máy-chủ:cổng/database`. Nơi đó dùng CA riêng thì thêm `DB_SSL_CA`, là nội dung file `ca.pem`.
+
+Không cần đặt `NODE_ENV`, `CORS_ORIGIN` hay biến nào bắt đầu bằng `VITE_`. Khóa kí phiên đăng nhập tự sinh từ mật khẩu database, muốn dùng khóa riêng thì thêm `JWT_SECRET`. Dữ liệu nằm ở database tên khác thì thêm `DB_NAME`.
+
+Mỗi lần nhánh `main` có code mới, Vercel tự nâng cấp database rồi mới đưa web lên. Nếu thiếu biến hoặc database không trả lời, lần đưa lên bị hủy và web cũ vẫn chạy. Lý do nằm trong Build Logs.
+
+Cũng trong bước đó, tài khoản nào còn dùng mật khẩu mẫu của bản cũ sẽ bị đổi mật khẩu. Mật khẩu tạm của tài khoản quản trị in trong Build Logs một lần, chỉ người vào được dự án Vercel mới xem được, và web bắt đổi ở lần đăng nhập đầu.
 
 ---
 
@@ -103,7 +132,7 @@ The project follows a strict **Client-Server** model, ensuring high security, pe
 - **Frontend (Client)**: Built with `ReactJS` and `Vite`, utilizing a Component-based architecture, multi-language support (i18n), and a responsive UI optimized for all devices.
 - **Backend (Server)**: Developed using `Node.js` and `Express.js`, providing standard RESTful APIs, handling business logic, and managing database connections.
 - **Database**: Employs `MySQL` (Relational Database) for structured storage of user data, grades, and highly secure role-based access control.
-- **Security**: Authentication and authorization are handled via `JSON Web Token (JWT)`. Sensitive data (passwords) is one-way hashed using the `Bcrypt` algorithm.
+- **Security**: Sessions are `JSON Web Tokens (JWT)` kept in an `HttpOnly` cookie, and roles are read back from the database on every request. Passwords are one-way hashed with `Bcrypt`. Failed logins are rate limited, state-changing requests are checked against CSRF, and score changes are logged. The permission rules live in `server/lib/permissions.js`.
 
 ### 3. Core Features
 - 📚 **Multidimensional Digital Knowledge Hub**: Scientifically categorizes knowledge into structured Hubs: **Geography** (Location, Economy, Nature, Population), **History** (Relics, Historical Figures), and **Culture** (Cuisine, Traditional Crafts, Festivals).
@@ -138,10 +167,23 @@ npm install
 ```
 
 **Step 2: Environment Configuration (.env)**
-- In the root directory (Frontend), create a `.env` file based on `.env.example` and insert your `VITE_GEMINI_API_KEY`.
-- In the `server/` directory, create a `.env` file for MySQL connection details and the JWT Secret.
+- In the `server/` directory, copy `.env.example` to `.env` and fill in the MySQL details. `JWT_SECRET` is required; the server will not start without it. Generate one with:
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+- To use the chatbot, also set `GEMINI_API_KEY` in `server/.env`. The frontend needs no key.
 
-**Step 3: Run the application**
+**Step 3: Create or upgrade the database** (Node.js 22 or later)
+```bash
+cd server
+npm run db:migrate      # creates the tables, or upgrades an existing database and keeps its data
+npm run admin:create    # creates the admin account and prints a temporary password once
+npm run db:seed-demo    # optional: sample schools, teachers, students and scores
+npm test                # optional: checks login, permissions and scores
+```
+In production, run the web server with a low-privilege MySQL user: see `database/create-app-user.sql`.
+
+**Step 4: Run the application**
 Start both servers in separate terminals:
 ```bash
 # Terminal 1: Start Backend (Port 5000)
@@ -153,6 +195,12 @@ cd KhamPhaTPHCM
 npm run dev
 ```
 Access the application at: `http://localhost:5173`
+
+**Deploying (web and server both on Vercel, database on TiDB Cloud)**
+
+Vercel runs the code in `server/` through `api/index.js`. Create a free Starter instance on TiDB Cloud in Singapore, the same region as the server (`regions` in `vercel.json`), then connect it to the project from the **TiDB Cloud** page of the Vercel Marketplace, which fills in the `TIDB_*` variables. For any other MySQL 8 host, set `DATABASE_URL` instead, plus `DB_SSL_CA` if the host uses its own CA. `GEMINI_API_KEY` is optional. Do not set `NODE_ENV`. The session signing key is derived from the database password unless you add your own `JWT_SECRET`. Add `DB_NAME` if your data lives in a differently named database.
+
+Each deployment of `main` upgrades the database first. If a variable is missing or the database does not answer, the deployment is cancelled and the previous version stays online. The reason is in the Build Logs. The same step changes the password of any account that still uses the old sample password, and prints a one-time password for the admin account in the Build Logs.
 
 ---
 *Designed & Developed for Educational Research Purposes.*

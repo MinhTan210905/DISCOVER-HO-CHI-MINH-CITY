@@ -1,0 +1,219 @@
+/* Nhãn vở: trang đăng nhập và đổi mật khẩu. Màu lấy từ logo trường. */
+.nv-page {
+  --nv-navy: #0e4a78;
+  --nv-red: #c62f35;
+  --nv-ink: #1d2b3a;
+  --nv-muted: #55677a;
+  --nv-highlight: #fff3b8;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+  color: var(--nv-ink);
+}
+
+/* Nhãn dán trên vở, viền kép */
+.nv-label {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  padding: 6px;
+  border: 3px solid var(--nv-navy);
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(8, 18, 49, 0.32);
+}
+
+.nv-label-inner {
+  padding: 26px 30px 28px;
+  border: 1px solid var(--nv-navy);
+}
+
+.nv-logo {
+  display: block;
+  width: 92px;
+  height: auto;
+  margin: 0 auto 14px;
+}
+
+.nv-label h1 {
+  margin: 0;
+  color: var(--nv-red);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.nv-subtitle {
+  margin: 6px 0 0;
+  color: var(--nv-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.nv-form {
+  margin-top: 22px;
+}
+
+/* Dòng kẻ chấm */
+.nv-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.nv-line label {
+  flex: none;
+  padding-bottom: 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.nv-line input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  padding: 14px 6px 2px;
+  border: 0;
+  border-bottom: 2px dotted #7f93a8;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nv-navy);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.nv-line input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--nv-navy);
+  background: var(--nv-highlight);
+}
+
+.nv-line input[aria-invalid='true'] {
+  border-bottom-color: var(--nv-red);
+}
+
+.nv-toggle {
+  flex: none;
+  height: 44px;
+  padding: 14px 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--nv-navy);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.nv-error {
+  margin: 4px 0 0;
+  color: var(--nv-red);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.nv-submit {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--nv-navy);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nv-submit:hover {
+  background: #0a3a5f;
+}
+
+.nv-submit:disabled {
+  background: #6d879d;
+  cursor: wait;
+}
+
+.nv-help {
+  margin: 18px 0 0;
+  color: var(--nv-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.nv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 8px 0;
+}
+
+.nv-foot a,
+.nv-langs button {
+  padding: 8px;
+  border: 0;
+  background: #fff;
+  color: var(--nv-navy);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nv-foot a {
+  text-underline-offset: 3px;
+}
+
+.nv-langs {
+  display: flex;
+}
+
+.nv-langs button[aria-pressed='true'] {
+  color: var(--nv-ink);
+  font-weight: 800;
+  cursor: default;
+}
+
+.nv-langs button[aria-pressed='false'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nv-page a:focus-visible,
+.nv-page button:focus-visible {
+  outline: 3px solid var(--nv-red);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .nv-page {
+    align-items: flex-start;
+    padding: 16px 14px 28px;
+  }
+
+  .nv-label-inner {
+    padding: 18px 18px 20px;
+  }
+
+  .nv-logo {
+    width: 72px;
+    margin-bottom: 8px;
+  }
+
+  .nv-label h1 {
+    font-size: 1.6rem;
+  }
+}

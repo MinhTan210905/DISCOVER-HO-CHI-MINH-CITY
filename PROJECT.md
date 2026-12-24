@@ -1,9 +1,10 @@
 # KhamPhaTPHCM - Khám Phá Thành Phố Hồ Chí Minh
 
 ## Tech Stack
-- **Frontend**: React 18 + Vite 5
-- **Routing**: React Router DOM v6
-- **AI**: Google Generative AI (Gemini) cho chatbot
+- **Frontend**: React 18 + Vite 6
+- **Routing**: React Router DOM v7
+- **Backend**: Express 5 + MySQL trong `server/`, cấu trúc bảng trong `database/`. Trên Vercel, server chạy qua `api/index.js`
+- **AI**: Gemini cho chatbot, gọi từ server (`server/routes/chat.js`)
 - **Styling**: Vanilla CSS (mỗi component 1 file CSS riêng)
 - **Effects**: canvas-confetti cho hiệu ứng game
 
@@ -17,15 +18,18 @@ src/
 │   ├── layout/          # Header, Footer, Layout (wrapper chung cho mọi trang)
 │   └── chatbot/         # Chatbot AI (ẩn khi chơi game)
 ├── constants/           # Dữ liệu tĩnh
-│   └── chatbotKnowledge.js  # Knowledge base cho chatbot
+│   # Knowledge base của chatbot đã chuyển sang server/knowledge/
 ├── pages/               # Trang nội dung, chia theo chủ đề
 │   ├── home/            # Trang chủ (Home.jsx)
 │   ├── geography/       # Địa lí: ViTri, KinhTe, TuNhien, DanCu
 │   ├── history/         # Lịch sử: DiTich, NhanVat
 │   ├── culture/         # Văn hóa: AmThuc, LangNghe, LeHoi
 │   ├── learning/        # Hub học tập + 8 trò chơi ôn tập
+│   ├── auth/            # Đăng nhập, đổi mật khẩu (khung chung: components/auth/NhanVo)
+│   ├── management/      # Trang quản lí, sổ điểm lớp (SoDiem)
+│   ├── student/         # Kết quả của em (KetQua)
 │   └── vr360/           # Tham quan VR360
-├── services/            # API services (chatbotService.js)
+├── services/            # api.js (mọi lời gọi server), scoreService.js, chatbotService.js
 ├── styles/              # CSS toàn cục
 │   ├── variables.css    # CSS custom properties
 │   ├── global.css       # Reset + global styles
@@ -57,6 +61,13 @@ src/
 | 6 | Đảo Chữ Thông Thái | TroChoiNhanVatLichSu | Lịch sử | 14 |
 | 7 | Quán Ăn Hạnh Phúc | TroChoiDanCu | Địa lí | 5 |
 | 8 | Truy Tìm Ô Chữ | TroChoiKinhTe | Địa lí | 5 |
+
+## Tài Khoản, Lớp và Điểm
+- Quy tắc ai được làm gì nằm ở **một chỗ**: `server/lib/permissions.js`. Route mới phải gọi hàm trong file này.
+- Học sinh thuộc lớp qua `users.class_id`. Giáo viên thấy học sinh của lớp mình đang phụ trách, và em chưa xếp lớp do mình tạo.
+- Điểm bài kiểm tra (`exams`, `exam_scores`) do giáo viên nhập. Điểm trò chơi (`game_scores`) chỉ là điểm luyện tập.
+- Đổi cấu trúc bảng: thêm file mới vào `database/migrations/`, không sửa file đã chạy.
+- Khi hết một lượt chơi, trò chơi gọi `reportGameResult(gameId, soCauDung)`. Thêm trò mới thì khai báo số câu trong `server/lib/games.js`.
 
 ## Business Rules Chung
 - Mỗi game tối đa **3 lượt chơi** (MAX_ATTEMPTS = 3)
