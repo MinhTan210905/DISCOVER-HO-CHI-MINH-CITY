@@ -297,6 +297,7 @@
       "st2_num": "14+ triệu",
       "st2_label": "Quy mô dân số",
       "st2_desc": "Hơn 14 triệu người sinh sống, làm việc và học tập, tạo nên đô thị sôi động bậc nhất Việt Nam.",
+      "crowd_note": "Mỗi hình người bên dưới là 100.000 người.",
       "st3_num": "168",
       "st3_label": "Đơn vị hành chính",
       "st3_desc": "Gồm các quận, thành phố trực thuộc, phường và xã - hệ thống hành chính hoàn chỉnh.",
@@ -485,6 +486,8 @@
       "str3_num": "03",
       "str3_title": "Sôi động quanh năm",
       "str3_desc": "Gần như tháng nào cũng có lễ hội, sự kiện văn hóa lớn nhỏ diễn ra khắp thành phố.",
+      "gallery_prev": "Lễ hội trước",
+      "gallery_next": "Lễ hội tiếp theo",
       "canvas_desc": "Hình ảnh và câu chuyện về các lễ hội nổi bật tại TP.HCM."
     }
   },

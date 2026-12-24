@@ -1,156 +1,77 @@
 import './LeHoi.css';
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import GameRedirect from '../../components/common/GameRedirect';
+import { BaY, DauMuc, DauTrang, MoiChoi, TrangNoiDung, TrinhBay, itChuyenDong } from '../../components/noidung/NoiDung';
+import MuaRong from './MuaRong';
+
+// Tên lễ hội dùng chung với trò chơi, xếp theo id: 1 Yang Va, 2 Nghinh Cô, 3 Thắng Tam...
+const ANH = {
+  2: 'Lễ hội Nghinh Cô.jpg',
+  5: 'Lễ hội đường hoa Nguyễn Huệ.jpg',
+  7: 'Lễ hội Chùa Bà Thiên Hậu.jpg',
+  1: 'Lễ hội Yang Va.jpg',
+  4: 'Lễ hội chùa Ông.webp',
+  3: 'Lễ hội Đình Thắng Tam.jpg',
+  8: 'Lễ hội Lái Thiêu mùa trái chín.jpg',
+  6: 'Lễ Kỉ Yên.jpg',
+};
+const THU_TU = [7, 2, 5, 1, 4, 3, 8, 6];
 
 export default function LeHoi() {
   const { t } = useTranslation();
-  useEffect(() => {
-    document.body.classList.add('page-le-hoi-active');
-    return () => {
-      document.body.classList.remove('page-le-hoi-active');
-    };
-  }, []);
-
-  useEffect(() => {
-    let observer;
-
-    const setupTimer = setTimeout(() => {
-      const sectionWrappers = document.querySelectorAll('.le-hoi-page .section-wrapper');
-
-      if (sectionWrappers.length === 0) return;
-
-      observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('active');
-            obs.unobserve(entry.target);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-      );
-
-      sectionWrappers.forEach((el) => observer.observe(el));
-    }, 250);
-
-    return () => {
-      clearTimeout(setupTimer);
-      if (observer) observer.disconnect();
-    };
-  }, []);
+  const nhan = (khoa) => t(`culture_page.festival.${khoa}`);
+  const daiAnh = useRef(null);
+  const tenLeHoi = Object.fromEntries(
+    t('minigames.le_hoi.festivals', { returnObjects: true }).map(({ id, name }) => [id, name])
+  );
+  const truot = (huong) =>
+    daiAnh.current.scrollBy({ left: huong * daiAnh.current.clientWidth * 0.7, behavior: itChuyenDong() ? 'auto' : 'smooth' });
 
   return (
-    <div className="le-hoi-page">
-      {/* ── HERO ── */}
-      <section className="lh-hero">
-        <div className="lh-hero-deco lh-deco-stars"></div>
-        <div className="lh-hero-deco lh-deco-stars lh-stars-2"></div>
-        <div className="lh-hero-deco lh-deco-1"></div>
-        <div className="lh-hero-deco lh-deco-2"></div>
-        <div className="lh-hero-deco lh-deco-3"></div>
+    <TrangNoiDung ma="le-hoi">
+      <DauTrang
+        anh={`/images/tro_choi/le_hoi/${ANH[2]}`}
+        canh="50% 60%"
+        veMuc="/van-hoa"
+        tenMuc={nhan('badge_cul')}
+        tenTrang={nhan('badge_fest')}
+        tieuDe={nhan('hero_title')}
+        nhan={nhan('highlight')}
+        moTa={nhan('hero_desc')}
+        yChinh={[1, 2, 3].map((so) => [nhan(`chip${so}_title`), nhan(`chip${so}_desc`)])}
+      />
 
-        <div className="container section-wrapper lh-hero-inner">
-          <div className="lh-hero-badge reveal fade-up">
-            <span>{t("culture_page.festival.badge_cul")}</span>
-            <span className="lh-dot">·</span>
-            <span className="lh-badge-accent">{t("culture_page.festival.badge_fest")}</span>
-          </div>
-
-          <h1 className="lh-hero-title reveal fade-up delay-100">
-            {t("culture_page.festival.hero_title")} <span className="lh-highlight">{t("culture_page.festival.highlight")}</span>
-          </h1>
-
-          <p className="lh-hero-desc reveal fade-up delay-200">
-            {t("culture_page.festival.hero_desc")}
-          </p>
-
-          <div className="lh-hero-chips reveal fade-up delay-300">
-            <div className="lh-chip">
-              <i className="fas fa-fire"></i>
-              <div>
-                <strong>{t("culture_page.festival.chip1_title")}</strong>
-                <span>{t("culture_page.festival.chip1_desc")}</span>
-              </div>
-            </div>
-            <div className="lh-chip">
-              <i className="fas fa-city"></i>
-              <div>
-                <strong>{t("culture_page.festival.chip2_title")}</strong>
-                <span>{t("culture_page.festival.chip2_desc")}</span>
-              </div>
-            </div>
-            <div className="lh-chip">
-              <i className="fas fa-users"></i>
-              <div>
-                <strong>{t("culture_page.festival.chip3_title")}</strong>
-                <span>{t("culture_page.festival.chip3_desc")}</span>
-              </div>
+      <main>
+        <section className="lh-dai">
+          <div className="nd-khung lh-dai-dau">
+            <DauMuc tieuDe={nhan('sec_title')} />
+            <div className="lh-nut">
+              <button type="button" onClick={() => truot(-1)} aria-label={nhan('gallery_prev')}><i className="fas fa-arrow-left" aria-hidden="true" /></button>
+              <button type="button" onClick={() => truot(1)} aria-label={nhan('gallery_next')}><i className="fas fa-arrow-right" aria-hidden="true" /></button>
             </div>
           </div>
-        </div>
-      </section>
+          <ul ref={daiAnh} tabIndex={0} aria-label={nhan('sec_title')}>
+            {THU_TU.map((id) => (
+              <li key={id}>
+                <img src={`/images/tro_choi/le_hoi/${ANH[id]}`} alt="" loading="lazy" />
+                <h3>{tenLeHoi[id]}</h3>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      {/* ── MAIN CONTENT ── */}
-      <main className="lh-content">
-        <div className="section-wrapper lh-core-group">
-          {/* Feature Strip */}
-          <section className="lh-features">
-            <div className="container">
-              <div className="lh-features-head reveal fade-up">
-                <span className="lh-tag">{t("culture_page.festival.sec_tag")}</span>
-                <h2 className="lh-section-title">{t("culture_page.festival.sec_title")}</h2>
-              </div>
+        <MuaRong />
+        <BaY chuVua cac={[1, 2, 3].map((so) => [nhan(`str${so}_title`), null, nhan(`str${so}_desc`)])} />
 
-              <div className="lh-strip reveal fade-up delay-200">
-                <div className="lh-strip-card lh-strip-wide">
-                  <div className="lh-strip-num">{t("culture_page.festival.str1_num")}</div>
-                  <h3>{t("culture_page.festival.str1_title")}</h3>
-                  <p>
-                    {t("culture_page.festival.str1_desc")}
-                  </p>
-                </div>
-                <div className="lh-strip-card">
-                  <div className="lh-strip-num">{t("culture_page.festival.str2_num")}</div>
-                  <h3>{t("culture_page.festival.str2_title")}</h3>
-                  <p>
-                    {t("culture_page.festival.str2_desc")}
-                  </p>
-                </div>
-                <div className="lh-strip-card lh-strip-accent">
-                  <div className="lh-strip-num">{t("culture_page.festival.str3_num")}</div>
-                  <h3>{t("culture_page.festival.str3_title")}</h3>
-                  <p>{t("culture_page.festival.str3_desc")}</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Canva */}
-          <section className="lh-canvas">
-            <div className="container">
-              <div className="lh-canvas-intro reveal fade-up">
-                <h3>{t("culture_page.canvas_intro_title")}</h3>
-                <p>{t("culture_page.festival.canvas_desc")}</p>
-              </div>
-              <div className="lh-canvas-frame reveal fade-up delay-200">
-                <div className="lh-canvas-embed">
-                  <iframe
-                    loading="lazy"
-                    src="https://www.canva.com/design/DAG_qp2TOAw/s9BdksGn9vWOZmC9yRzAaw/watch?embed"
-                    allowFullScreen
-                    allow="fullscreen"
-                    title="LỄ HỘI TP.HCM"
-                  ></iframe>
-                </div>
-              </div>
-            </div>
-
-            <GameRedirect to="/tro-choi-le-hoi" gameName={t("learning_page.quiz.games.le_hoi.title")} />
-          </section>
-        </div>
+        <TrinhBay
+          tieuDe={t('culture_page.canvas_intro_title')}
+          moTa={nhan('canvas_desc')}
+          src="https://www.canva.com/design/DAG_qp2TOAw/s9BdksGn9vWOZmC9yRzAaw/watch?embed"
+          ten="LỄ HỘI TP.HCM"
+          tiLe={1.4143}
+        />
+        <MoiChoi to="/tro-choi-le-hoi" ten={t('learning_page.quiz.games.le_hoi.title')} />
       </main>
-    </div>
+    </TrangNoiDung>
   );
 }

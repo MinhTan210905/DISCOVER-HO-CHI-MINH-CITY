@@ -33,7 +33,7 @@ const FESTIVALS_IMAGES = [
   { id: 3, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Đình Thắng Tam.jpg" },
   { id: 4, imageUrl: "/images/tro_choi/le_hoi/Lễ hội chùa Ông.webp" },
   { id: 5, imageUrl: "/images/tro_choi/le_hoi/Lễ hội đường hoa Nguyễn Huệ.jpg" },
-  { id: 6, imageUrl: "/images/tro_choi/le_hoi/Lễ Kỳ Yên.jpg" },
+  { id: 6, imageUrl: "/images/tro_choi/le_hoi/Lễ Kỉ Yên.jpg" },
   { id: 7, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Chùa Bà Thiên Hậu.jpg" },
   { id: 8, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Lái Thiêu mùa trái chín.jpg" },
 ];

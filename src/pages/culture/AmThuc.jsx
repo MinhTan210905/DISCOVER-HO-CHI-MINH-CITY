@@ -1,167 +1,60 @@
 import './AmThuc.css';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import GameRedirect from '../../components/common/GameRedirect';
+import { BaY, DauMuc, DauTrang, MoiChoi, TrangNoiDung, TrinhBay } from '../../components/noidung/NoiDung';
+import PhoAnUong from './PhoAnUong';
 
 export default function AmThuc() {
   const { t } = useTranslation();
-  useEffect(() => {
-    document.body.classList.add('page-am-thuc-active');
-    return () => {
-      document.body.classList.remove('page-am-thuc-active');
-    };
-  }, []);
-
-  useEffect(() => {
-    let observer;
-
-    const setupTimer = setTimeout(() => {
-      const sectionWrappers = document.querySelectorAll('.am-thuc-page .section-wrapper');
-
-      if (sectionWrappers.length === 0) {
-        return;
-      }
-
-      observer = new IntersectionObserver((entries, obs) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('active');
-              obs.unobserve(entry.target);
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-      );
-
-      sectionWrappers.forEach((el) => observer.observe(el));
-    }, 250);
-
-    return () => {
-      clearTimeout(setupTimer);
-      if (observer) observer.disconnect();
-    };
-  }, []);
+  const nhan = (khoa) => t(`culture_page.food.${khoa}`);
+  // "Top 20" đứng riêng cho thật lớn, phần còn lại của câu nằm ngay dưới
+  const hang = nhan('stat1_val');
+  const conLai = nhan('bento_title').replace(hang, '').trim();
 
   return (
-    <div className="am-thuc-page">
-      <section className="at-hero">
-        <div className="at-hero-glow at-glow-1"></div>
-        <div className="at-hero-glow at-glow-2"></div>
-        <div className="container section-wrapper at-hero-grid">
-          <div className="at-hero-copy">
-            <div className="at-breadcrumb reveal fade-up">
-              <span>{t("culture_page.food.badge_cul")}</span>
-              <span className="at-separator">•</span>
-              <span className="at-current">{t("culture_page.food.badge_food")}</span>
-            </div>
-            <h1 className="at-title reveal fade-up delay-100">{t("culture_page.food.hero_title")}</h1>
-            <p className="at-subtitle reveal fade-up delay-200">
-              {t("culture_page.food.hero_desc")}
-            </p>
-            <div className="at-hero-points reveal fade-up delay-300">
-              <span>{t("culture_page.food.point1")}</span>
-              <span>{t("culture_page.food.point2")}</span>
-              <span>{t("culture_page.food.point3")}</span>
-            </div>
-          </div>
+    <TrangNoiDung ma="am-thuc">
+      <DauTrang
+        anh="/images/vanhoa_xahoi_1.jpg"
+        canh="50% 62%"
+        veMuc="/van-hoa"
+        tenMuc={nhan('badge_cul')}
+        tenTrang={nhan('badge_food')}
+        tieuDe={nhan('hero_title')}
+        moTa={nhan('hero_desc')}
+        yChinh={[1, 2, 3].map((so) => [nhan(`stat${so}_label`), nhan(`stat${so}_val`)])}
+      />
 
-          <div className="at-hero-panel reveal zoom-in delay-300">
-            <div className="at-stat-card">
-              <span className="at-stat-label">{t("culture_page.food.stat1_label")}</span>
-              <strong className="at-stat-value">{t("culture_page.food.stat1_val")}</strong>
+      <main>
+        <section className="at-hoi-tu">
+          <div className="nd-khung">
+            <div className="at-hoi-tu-chu">
+              <DauMuc tieuDe={nhan('sec_title')} />
+              <p className="at-hang">
+                <strong>{hang}</strong> {conLai}
+              </p>
+              <p>{nhan('bento_desc')}</p>
             </div>
-            <div className="at-stat-card">
-              <span className="at-stat-label">{t("culture_page.food.stat2_label")}</span>
-              <strong className="at-stat-value">{t("culture_page.food.stat2_val")}</strong>
+            {/* Bốn phía dồn về một đĩa cơm */}
+            <div className="at-dia">
+              <img src="/images/vanhoa_xahoi_1.jpg" alt="" loading="lazy" />
+              <span className="at-bac">{nhan('north')}</span>
+              <span className="at-trung">{nhan('central')}</span>
+              <span className="at-nam">{nhan('south')}</span>
+              <span className="at-phuong-dong">{nhan('orient')}</span>
             </div>
-            <div className="at-stat-card">
-              <span className="at-stat-label">{t("culture_page.food.stat3_label")}</span>
-              <strong className="at-stat-value">{t("culture_page.food.stat3_val")}</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <main className="at-content">
-        <div className="section-wrapper at-core-group">
-          <section className="at-overview">
-            <div className="container">
-             <div className="at-overview-top reveal fade-up">
-               <span className="at-tag">{t("culture_page.food.sec_tag")}</span>
-               <h2 className="at-section-title">{t("culture_page.food.sec_title")}</h2>
-             </div>
-
-             <div className="at-bento-grid reveal fade-up delay-200">
-               <div className="at-bento-summary">
-                 <div className="at-summary-badge">
-                   <i className="fas fa-utensils"></i>
-                   {t("culture_page.food.bento_badge")}
-                 </div>
-                 <h3 className="at-summary-title">
-                   {t("culture_page.food.bento_title")}
-                 </h3>
-                 <p className="at-summary-desc">
-                   {t("culture_page.food.bento_desc")}
-                 </p>
-                 <div className="at-summary-regions">
-                   <span><i className="fas fa-location-dot"></i> {t("culture_page.food.north")}</span>
-                   <span><i className="fas fa-location-dot"></i> {t("culture_page.food.central")}</span>
-                   <span><i className="fas fa-location-dot"></i> {t("culture_page.food.south")}</span>
-                   <span><i className="fas fa-globe-asia"></i> {t("culture_page.food.orient")}</span>
-                 </div>
-               </div>
-
-               <div className="at-bento-cards">
-                 <div className="at-b-card">
-                   <div className="at-b-icon"><i className="fas fa-clock"></i></div>
-                   <div>
-                     <h3>{t("culture_page.food.card1_title")}</h3>
-                     <p>{t("culture_page.food.card1_desc")}</p>
-                   </div>
-                 </div>
-                 <div className="at-b-card">
-                   <div className="at-b-icon"><i className="fas fa-mug-hot"></i></div>
-                   <div>
-                     <h3>{t("culture_page.food.card2_title")}</h3>
-                     <p>{t("culture_page.food.card2_desc")}</p>
-                   </div>
-                 </div>
-                 <div className="at-b-card at-b-card-accent">
-                   <div className="at-b-icon"><i className="fas fa-star"></i></div>
-                   <div>
-                     <h3>{t("culture_page.food.card3_title")}</h3>
-                     <p>{t("culture_page.food.card3_desc")}</p>
-                   </div>
-                 </div>
-               </div>
-             </div>
           </div>
         </section>
 
-        <section className="at-canvas">
-          <div className="container">
-            <div className="at-canvas-head reveal fade-up">
-              <h3>{t("culture_page.canvas_intro_detail")}</h3>
-              <p>{t("culture_page.food.canvas_desc")}</p>
-            </div>
-            <div className="at-canvas-wrapper reveal fade-up delay-200">
-              <div className="at-canvas-embed">
-                <iframe
-                  loading="lazy"
-                  src="https://www.canva.com/design/DAG9QlrPYmY/5Ra1NBbgB0OT_NpMmPNX9Q/view?embed"
-                  allowFullScreen
-                  allow="fullscreen"
-                  title="ẨM THỰC TP.HCM"
-                ></iframe>
-              </div>
-            </div>
-          </div>
+        <div className="at-pho-cuon"><PhoAnUong /></div>
+        <BaY chuVua cac={[1, 2, 3].map((so) => [nhan(`card${so}_title`), null, nhan(`card${so}_desc`)])} />
 
-          <GameRedirect to="/tro-choi-am-thuc" gameName={t("learning_page.quiz.games.am_thuc.title")} />
-        </section>
-        </div>
+        <TrinhBay
+          tieuDe={t('culture_page.canvas_intro_detail')}
+          moTa={nhan('canvas_desc')}
+          src="https://www.canva.com/design/DAG9QlrPYmY/5Ra1NBbgB0OT_NpMmPNX9Q/view?embed"
+          ten="ẨM THỰC TP.HCM"
+        />
+        <MoiChoi to="/tro-choi-am-thuc" ten={t('learning_page.quiz.games.am_thuc.title')} />
       </main>
-    </div>
+    </TrangNoiDung>
   );
 }

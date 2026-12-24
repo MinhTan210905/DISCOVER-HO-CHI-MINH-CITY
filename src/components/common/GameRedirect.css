@@ -95,18 +95,8 @@
   transform: translateX(4px);
 }
 
-/* Page context specific tweaks */
-.page-vi-tri-active .gr-icon { background: linear-gradient(135deg, #e11d48, #fb7185); }
-.page-kinh-te-active .gr-icon { background: linear-gradient(135deg, #2563eb, #60a5fa); }
-.page-tu-nhien-active .gr-icon { background: linear-gradient(135deg, #059669, #34d399); }
-.page-dan-cu-active .gr-icon { background: linear-gradient(135deg, #d97706, #fbbf24); }
 
-.page-di-tich-active .gr-icon { background: linear-gradient(135deg, #b91c1c, #ef4444); }
-.page-nhan-vat-active .gr-icon { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
 
-.page-am-thuc-active .gr-icon { background: linear-gradient(135deg, #ea580c, #fb923c); }
-.page-lang-nghe-active .gr-icon { background: linear-gradient(135deg, #0d9488, #2dd4bf); }
-.page-le-hoi-active .gr-icon { background: linear-gradient(135deg, #db2777, #f472b6); }
 
 /* Responsive */
 @media (max-width: 768px) {

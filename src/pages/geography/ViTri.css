@@ -1,195 +1,12 @@
-/* ── VỊ TRÍ ĐỊA LÝ PAGE ── */
-
-/* Header override — white sticky */
-body.page-vi-tri-active header {
-  position: fixed !important;
-  top: 40px !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
-  height: 80px !important;
-  transition: all 0.3s ease;
-}
-
-body.page-vi-tri-active header .logo-wrapper,
-body.page-vi-tri-active header nav,
-body.page-vi-tri-active header .search-wrapper {
-  padding-top: 0 !important;
-}
-
-body.page-vi-tri-active header nav ul li a {
-  color: #0099ff !important;
-}
-
-body.page-vi-tri-active header nav ul li a::after {
-  background-color: #ff6b6b !important;
-}
-
-body.page-vi-tri-active header nav ul li a:hover {
-  color: #ff6b6b !important;
-}
-
-body.page-vi-tri-active header nav ul li a.active {
-  color: #ff6b6b !important;
-}
-
-body.page-vi-tri-active header .search-box {
-  background: #f0f0f0 !important;
-  border: 1px solid #ccc !important;
-}
-
-body.page-vi-tri-active header .search-box i {
-  color: #666 !important;
-}
-
-body.page-vi-tri-active header .search-box input {
-  color: #333 !important;
-}
-
-body.page-vi-tri-active header .search-box input::placeholder {
-  color: #999 !important;
-}
-
-/* Menu highlight */
-body.page-vi-tri-active header nav ul li a.active {
-  color: #ff6b6b !important;
-}
-
-body.page-vi-tri-active header nav ul li a.active::after {
-  background-color: #ff6b6b !important;
-}
-
-body.page-vi-tri-active header nav ul li a.active:hover::after {
-  width: 100% !important;
-}
-
-/* ═══════ 1. ĐẦU TRANG: ảnh tràn màn hình ═══════ */
+/* ── VỊ TRÍ ĐỊA LÍ ── phần đầu trang, Canva và mời chơi nằm ở components/noidung */
 .vi-tri-page {
-  --vt-dem: #04202f;
+  --nd-nhan: #ff7a50;
   --vt-bien: #07304a;
   --vt-cam: #ff7a50;
   --vt-vang: #ffd04d;
-  --vt-troi: #7fd3ff;
-  --vt-muc: #0a2536;
-
-  background: #fff;
-  color: var(--vt-muc);
 }
 
-.vt-khung {
-  width: min(100% - 48px, 1360px);
-  margin: 0 auto;
-}
-
-.vt-hero {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(100vh - 120px);
-  min-height: calc(100svh - 120px);
-  margin-top: 120px;
-  overflow: hidden;
-  background: var(--vt-dem);
-  color: #fff;
-}
-
-.vt-hero-anh {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-  animation: vt-lui-ra 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes vt-lui-ra {
-  from { transform: scale(1.14); }
-  to { transform: scale(1.02); }
-}
-
-/* Lớp tối dưới chữ */
-.vt-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(4, 32, 47, 0.96) 0%, rgba(4, 32, 47, 0.72) 34%, rgba(4, 32, 47, 0) 74%);
-}
-
-.vt-hero-chu {
-  position: relative;
-  z-index: 1;
-  padding: 120px 0 44px;
-}
-
-.vt-crumb {
-  display: flex;
-  gap: 10px;
-  font-weight: 600;
-}
-
-.vt-crumb a {
-  color: #fff;
-  text-underline-offset: 4px;
-}
-
-.vt-hero h1 {
-  margin-top: 10px;
-  font-size: clamp(2.9rem, 9vw, 8.4rem);
-  font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-}
-
-.vt-hero h1 span {
-  color: var(--vt-cam);
-  white-space: nowrap;
-}
-
-.vt-hero-duoi {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 56px;
-  align-items: end;
-  margin-top: 30px;
-}
-
-.vt-hero-duoi > p {
-  font-size: 1.05rem;
-  line-height: 1.65;
-}
-
-.vt-hero-duoi dl {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: 28px;
-  justify-content: end;
-  /* chừa chỗ cho nút trợ lí ảo ở góc phải */
-  padding-right: clamp(0px, calc(120px - (100vw - 1360px) / 2), 100px);
-}
-
-.vt-hero-duoi dd {
-  margin-top: 4px;
-  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
-  font-weight: 800;
-}
-
-/* ═══════ 2. QUY MÔ ═══════ */
-.vt-dau-muc h2,
-.vt-loi-the h2 {
-  font-size: clamp(2rem, 4.6vw, 4rem);
-  font-weight: 900;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.vt-dau-muc p {
-  max-width: 46ch;
-  margin-top: 18px;
-  font-size: 1.1rem;
-  line-height: 1.65;
-}
-
+/* ═══════ QUY MÔ ═══════ */
 .vt-quy-mo {
   padding: 120px 0;
   overflow: hidden;
@@ -262,7 +79,7 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
 .vt-chu-giai-phuong { flex: 113; }
 .vt-chu-giai-xa { flex: 47; }
 
-/* ═══════ 3. LỢI THẾ ═══════ */
+/* ═══════ LỢI THẾ ═══════ */
 .vt-loi-the {
   --vt-rong-ban-do: min(50vw, 800px);
 
@@ -288,7 +105,7 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
   background: linear-gradient(to right, var(--vt-bien), rgba(7, 48, 74, 0));
 }
 
-.vt-loi-the .vt-khung {
+.vt-loi-the .nd-khung {
   position: relative;
 }
 
@@ -299,6 +116,14 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
   width: min(100%, 500px);
   min-height: calc(var(--vt-rong-ban-do) * 1.257); /* bằng chiều cao bản đồ */
   padding: 96px 0;
+}
+
+.vt-loi-the h2 {
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .vt-loi-the ul {
@@ -561,148 +386,14 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
   100% { opacity: 0; transform: scale(1.6); }
 }
 
-/* ═══════ 4. CANVA ═══════ */
-.vt-canvas {
-  padding: 120px 0;
-}
-
-.vt-canvas-luoi {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 64px;
-  align-items: start;
-}
-
-.vt-canvas .vt-dau-muc {
-  position: sticky;
-  top: 160px;
-}
-
-.vt-canvas-embed {
-  position: relative;
-  width: 100%;
-  padding-bottom: 141%;
-  overflow: hidden;
-  background: #eef4f7;
-}
-
-.vt-canvas-embed iframe {
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  display: block;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
-  border: 0;
-}
-
-/* ═══════ 5. MỜI CHƠI ═══════ */
-.vi-tri-page .gr-container {
-  padding: 0;
-  background: var(--vt-cam);
-}
-
-.vi-tri-page .gr-wrapper {
-  justify-content: space-between;
-  width: min(100% - 48px, 1360px);
-  min-width: 0;
-  padding: 52px 0;
-  border: 0;
-}
-
-.vi-tri-page .gr-wrapper:hover {
-  background: none;
-  transform: none;
-}
-
-.vi-tri-page .gr-icon {
-  width: auto;
-  height: auto;
-  background: none;
-  box-shadow: none;
-  color: var(--vt-muc);
-  font-size: 2.6rem;
-}
-
-.vi-tri-page .gr-text span {
-  color: var(--vt-muc);
-  font-size: 1rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.vi-tri-page .gr-text h4 {
-  color: var(--vt-muc);
-  font-size: clamp(1.4rem, 3vw, 2.5rem);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.vi-tri-page .gr-button {
-  padding: 16px 30px;
-  border-radius: 0;
-  background: var(--vt-muc);
-  font-size: 1.05rem;
-}
-
-.vi-tri-page .gr-button:hover {
-  background: #fff;
-  color: var(--vt-muc);
-}
-
 /* ═══════ MÀN HÌNH NHỎ ═══════ */
 @media (max-width: 1024px) {
-  .vt-hero {
-    min-height: calc(100vh - 115px);
-    min-height: calc(100svh - 115px);
-    margin-top: 115px;
-  }
-
-  .vt-hero-duoi {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-
-  .vt-hero-duoi dl {
-    justify-content: start;
-    padding-right: 0;
-  }
-
-  .vt-quy-mo,
-  .vt-canvas {
+  .vt-quy-mo {
     padding: 80px 0;
   }
 }
 
 @media (max-width: 820px) {
-  .vt-khung,
-  .vi-tri-page .gr-wrapper {
-    width: min(100% - 32px, 1360px);
-  }
-
-  .vt-hero::after {
-    background: linear-gradient(to top, rgba(4, 32, 47, 0.97) 0%, rgba(4, 32, 47, 0.84) 46%, rgba(4, 32, 47, 0) 82%);
-  }
-
-  .vt-hero-chu {
-    padding-bottom: 28px;
-  }
-
-  .vt-hero-duoi dl {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .vt-hero-duoi dl > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 9px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-  }
-
   .vt-so-lon {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
@@ -758,22 +449,5 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
 
   .vt-bd-lop .vt-bd-moc {
     font-size: 17px;
-  }
-
-  .vt-canvas-luoi {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  .vt-canvas .vt-dau-muc {
-    position: static;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vi-tri-page *,
-  .vi-tri-page *::before {
-    animation: none !important;
-    transition: none !important;
   }
 }

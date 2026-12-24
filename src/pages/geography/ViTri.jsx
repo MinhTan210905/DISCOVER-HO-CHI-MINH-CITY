@@ -1,49 +1,13 @@
 import './ViTri.css';
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import GameRedirect from '../../components/common/GameRedirect';
+import {
+  DauMuc, DauTrang, itChuyenDong, MoiChoi, SoChay, TrangNoiDung, TrinhBay, useDaXem, useTrongManHinh,
+} from '../../components/noidung/NoiDung';
 import BanDoTuongTac from './BanDoTuongTac';
 
 const LOI_THE = ['hl1', 'hl2', 'hl3', 'hl4'];
 const THOI_GIAN_CHUYEN = 7000;
-
-const itChuyenDong = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-
-// Biết khi nào một phần của trang hiện ra trên màn hình
-function useTrongManHinh(nguong = 0.3) {
-  const ref = useRef(null);
-  const [trong, setTrong] = useState(false);
-
-  useEffect(() => {
-    const theoDoi = new IntersectionObserver(([muc]) => setTrong(muc.isIntersecting), { threshold: nguong });
-    theoDoi.observe(ref.current);
-    return () => theoDoi.disconnect();
-  }, [nguong]);
-
-  return [ref, trong];
-}
-
-// Số chạy từ 0 lên khi phần số liệu hiện ra lần đầu
-function SoChay({ den, chay, ngonNgu }) {
-  const [so, setSo] = useState(den);
-
-  useEffect(() => {
-    if (!chay || itChuyenDong()) return undefined;
-    let batDau;
-    let khung;
-    const buoc = (luc) => {
-      batDau ??= luc;
-      const phan = Math.min(1, (luc - batDau) / 1400);
-      setSo(Math.round(den * (1 - (1 - phan) ** 3)));
-      if (phan < 1) khung = requestAnimationFrame(buoc);
-    };
-    khung = requestAnimationFrame(buoc);
-    return () => cancelAnimationFrame(khung);
-  }, [chay, den]);
-
-  return so.toLocaleString(ngonNgu);
-}
 
 // "113 phường · 54 xã · 1 đặc khu" thành từng loại kèm số lượng
 const tachDonVi = (chuoi) =>
@@ -60,19 +24,7 @@ export default function ViTri() {
   const [chon, setChon] = useState('hl1');
   const [tuChay, setTuChay] = useState(true);
   const [loiTheRef, dangXemLoiThe] = useTrongManHinh();
-  const [soLieuRef, dangXemSoLieu] = useTrongManHinh();
-  const [daXemSoLieu, setDaXemSoLieu] = useState(false);
-
-  useEffect(() => {
-    document.body.classList.add('page-vi-tri-active');
-    return () => {
-      document.body.classList.remove('page-vi-tri-active');
-    };
-  }, []);
-
-  useEffect(() => {
-    if (dangXemSoLieu) setDaXemSoLieu(true);
-  }, [dangXemSoLieu]);
+  const [soLieuRef, daXemSoLieu] = useDaXem();
 
   // Tự chuyển qua từng lợi thế, dừng hẳn khi người xem bấm chọn
   useEffect(() => {
@@ -91,41 +43,23 @@ export default function ViTri() {
   const donVi = tachDonVi(nhan('stat_admin_breakdown'));
 
   return (
-    <div className="vi-tri-page">
-      {/* ── ĐẦU TRANG ── */}
-      <section className="vt-hero">
-        <img className="vt-hero-anh" src="/images/dia_ly_1.jfif" alt="" />
-        <div className="vt-khung vt-hero-chu">
-          <p className="vt-crumb">
-            <Link to="/dia-ly">{nhan('badge_geo')}</Link>
-            <span aria-hidden="true">/</span>
-            <span>{nhan('badge_vt')}</span>
-          </p>
-          <h1>
-            {nhan('hero_title')} <span>{nhan('highlight')}</span>
-          </h1>
-          <div className="vt-hero-duoi">
-            <p>{nhan('hero_desc')}</p>
-            <dl>
-              {['pill1', 'pill2', 'pill3'].map((khoa) => (
-                <div key={khoa}>
-                  <dt>{nhan(`${khoa}_title`)}</dt>
-                  <dd>{nhan(`${khoa}_desc`)}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
+    <TrangNoiDung ma="vi-tri">
+      <DauTrang
+        anh="/images/dia_ly_1.jfif"
+        veMuc="/dia-ly"
+        tenMuc={nhan('badge_geo')}
+        tenTrang={nhan('badge_vt')}
+        tieuDe={nhan('hero_title')}
+        nhan={nhan('highlight')}
+        moTa={nhan('hero_desc')}
+        yChinh={['pill1', 'pill2', 'pill3'].map((khoa) => [nhan(`${khoa}_title`), nhan(`${khoa}_desc`)])}
+      />
 
       <main>
         {/* ── QUY MÔ ── */}
         <section className={`vt-quy-mo${daXemSoLieu ? ' vt-da-xem' : ''}`} ref={soLieuRef}>
-          <div className="vt-khung">
-            <div className="vt-dau-muc">
-              <h2>{nhan('stat_title')}</h2>
-              <p>{nhan('stat_desc')}</p>
-            </div>
+          <div className="nd-khung">
+            <DauMuc tieuDe={nhan('stat_title')} moTa={nhan('stat_desc')} />
 
             <div className="vt-so-lon">
               <p>
@@ -164,7 +98,7 @@ export default function ViTri() {
           <div className="vt-loi-the-ban-do">
             <BanDoTuongTac lop={chon} />
           </div>
-          <div className="vt-khung">
+          <div className="nd-khung">
             <div className="vt-loi-the-chu">
               <h2>{nhan('hl_title')}</h2>
               <ul className={tuChay && dangXemLoiThe ? 'vt-tu-chay' : undefined}>
@@ -185,27 +119,15 @@ export default function ViTri() {
           </div>
         </section>
 
-        {/* ── BẢN TRÌNH BÀY TRÊN CANVA ── */}
-        <section className="vt-canvas">
-          <div className="vt-khung vt-canvas-luoi">
-            <div className="vt-dau-muc">
-              <h2>{t('geography_page.canvas_intro_title')}</h2>
-              <p>{nhan('canvas_intro_desc')}</p>
-            </div>
-            <div className="vt-canvas-embed">
-              <iframe
-                loading="lazy"
-                src="https://www.canva.com/design/DAG6jKSZUe0/DCjgreIvm-qjpmn5JVA_lw/view?embed"
-                allowFullScreen
-                allow="fullscreen"
-                title="VỊ TRÍ ĐỊA LÍ TPHCM"
-              ></iframe>
-            </div>
-          </div>
-        </section>
-
-        <GameRedirect to="/tro-choi-vi-tri" gameName={t('learning_page.quiz.games.vi_tri.title')} />
+        <TrinhBay
+          tieuDe={t('geography_page.canvas_intro_title')}
+          moTa={nhan('canvas_intro_desc')}
+          src="https://www.canva.com/design/DAG6jKSZUe0/DCjgreIvm-qjpmn5JVA_lw/view?embed"
+          ten="VỊ TRÍ ĐỊA LÍ TPHCM"
+          tiLe={1.41}
+        />
+        <MoiChoi to="/tro-choi-vi-tri" ten={t('learning_page.quiz.games.vi_tri.title')} />
       </main>
-    </div>
+    </TrangNoiDung>
   );
 }

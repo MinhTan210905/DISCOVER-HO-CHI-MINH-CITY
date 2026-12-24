@@ -297,6 +297,7 @@
       "st2_num": "14+ million",
       "st2_label": "Population scale",
       "st2_desc": "Over 14 million people living, working, and studying, creating the most vibrant city in Vietnam.",
+      "crowd_note": "Each figure below stands for 100,000 people.",
       "st3_num": "168",
       "st3_label": "Administrative units",
       "st3_desc": "Including districts, directly-affiliated cities, wards, and communes - a complete administrative system.",
@@ -485,6 +486,8 @@
       "str3_num": "03",
       "str3_title": "Vibrant all year round",
       "str3_desc": "Almost every month there are festivals, large and small cultural events taking place throughout the city.",
+      "gallery_prev": "Previous festivals",
+      "gallery_next": "Next festivals",
       "canvas_desc": "Images and stories about prominent festivals in HCMC."
     }
   },
