@@ -44,12 +44,6 @@
   height: calc(var(--ql-strip) - 14px + 9vw);
 }
 
-.ql-head .sg-nguon {
-  top: 10px;
-  right: var(--ql-gutter);
-  bottom: auto;
-}
-
 .ql-label {
   position: relative;
   z-index: 1;

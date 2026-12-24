@@ -654,14 +654,6 @@
     "no_games": "Em chưa chơi trò nào từ khi đăng nhập. Chơi thử ở",
     "error_load": "Không tải được kết quả, em thử lại nhé."
   },
-  "weather": {
-    "now": "Trời TP.HCM: {{condition}}, {{temperature}}°C (đo ở Tân Sơn Nhất)",
-    "clear": "trời quang",
-    "partly": "ít mây",
-    "cloudy": "nhiều mây",
-    "rain": "có mưa",
-    "storm": "có giông"
-  },
   "errors": {
     "NETWORK": "Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.",
     "BAD_RESPONSE": "Máy chủ đang trục trặc, bạn thử lại sau nhé.",

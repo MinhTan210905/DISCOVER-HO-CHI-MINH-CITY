@@ -225,22 +225,6 @@
   100% { opacity: 0; }
 }
 
-/* Dòng ghi thời tiết và nơi đo */
-.sg-nguon {
-  position: absolute;
-  right: 12px;
-  bottom: 4px;
-  z-index: 1;
-  margin: 0;
-  padding: 2px 8px;
-  border: 1px solid var(--nv-navy);
-  background: #fff;
-  color: var(--nv-ink);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
 .sg-canh .sg-tau {
   /* Một đơn vị trong hình vẽ dài bao nhiêu px trên màn hình (cảnh rộng 1440, cao 560, phủ kín khung) */
   --sg-unit: max(100vw / 1440, var(--sg-height) / 560);
@@ -263,7 +247,6 @@
 }
 
 @media (max-width: 600px) {
-  .sg-nguon { font-size: 0.72rem; }
   .sg-cho { transform: translate(352px, 430px); }
   .sg-bitexco { transform: translate(664px, 430px); }
   .sg-landmark { transform: translate(758px, 0); }

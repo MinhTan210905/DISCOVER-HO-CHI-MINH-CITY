@@ -13,8 +13,8 @@ globalThis.fetch = async (url, options) => {
   asked += 1;
   return answer();
 };
-const report = (wxString, cover, temp, obsTime = Math.floor(Date.now() / 1000)) => () =>
-  Response.json([{ icaoId: 'VVTS', obsTime, temp, wxString, clouds: [{ cover, base: 2000 }] }]);
+const report = (wxString, cover, obsTime = Math.floor(Date.now() / 1000)) => () =>
+  Response.json([{ icaoId: 'VVTS', obsTime, wxString, clouds: [{ cover, base: 2000 }] }]);
 
 after(async () => {
   globalThis.fetch = realFetch;
@@ -50,19 +50,19 @@ test('không cần đăng nhập, giữ số liệu 10 phút, và chịu đượ
   assert.deepEqual([none.status, none.body], [200, { weather: null }]);
   assert.match(none.headers.get('cache-control'), /s-maxage=60$/);
 
-  answer = report('-RA', 'BKN', 26.6);
+  answer = report('-RA', 'BKN');
   const rain = await get();
-  assert.deepEqual(rain.body, { weather: { condition: 'rain', temperature: 27 } });
+  assert.deepEqual(rain.body, { weather: { condition: 'rain' } });
   assert.match(rain.headers.get('cache-control'), /public.*s-maxage=600/);
 
-  answer = report(null, 'FEW', 33);
+  answer = report(null, 'FEW');
   const before = asked;
   assert.equal((await get()).body.weather.condition, 'rain', 'chưa tới 10 phút thì chưa hỏi lại');
   assert.equal(asked, before);
 
   mock.timers.tick(11 * MINUTE);
-  answer = report(null, 'FEW', 33, new Date(Date.now()).toISOString()); // thời điểm đo có thể là chữ thay vì số
-  assert.deepEqual((await get()).body.weather, { condition: 'partly', temperature: 33 });
+  answer = report(null, 'FEW', new Date(Date.now()).toISOString()); // thời điểm đo có thể là chữ thay vì số
+  assert.deepEqual((await get()).body.weather, { condition: 'partly' });
 
   // Hỏng sau khi đã có số liệu: dùng tạm bản tin cũ, quá 2 giờ thì thôi
   answer = () => Response.json([]);
@@ -71,6 +71,6 @@ test('không cần đăng nhập, giữ số liệu 10 phút, và chịu đượ
   mock.timers.tick(61 * MINUTE);
   assert.equal((await get()).body.weather, null);
 
-  answer = report('TSRA', 'BKN', 25, Math.floor(Date.now() / 1000) - 3 * 3600);
+  answer = report('TSRA', 'BKN', Math.floor(Date.now() / 1000) - 3 * 3600);
   assert.equal((await get()).body.weather, null, 'bản tin mới tải về nhưng đo từ 3 giờ trước');
 });

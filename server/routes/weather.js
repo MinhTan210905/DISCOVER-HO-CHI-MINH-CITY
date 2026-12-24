@@ -36,8 +36,8 @@ async function readMetar() {
 
   const [report] = await response.json();
   const measuredAt = typeof report?.obsTime === 'number' ? report.obsTime * 1000 : Date.parse(report?.obsTime);
-  if (!Number.isFinite(measuredAt) || !Number.isFinite(report.temp)) throw new Error('Bản tin METAR thiếu số liệu');
-  return { measuredAt, weather: { condition: conditionOf(report), temperature: Math.round(report.temp) } };
+  if (!Number.isFinite(measuredAt)) throw new Error('Bản tin METAR thiếu số liệu');
+  return { measuredAt, weather: { condition: conditionOf(report) } };
 }
 
 let latest = null; // { measuredAt, weather }

@@ -1,5 +1,4 @@
 import { memo, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { fetchWeather } from '../../services/weatherService';
 import './CanhSaiGon.css';
 
@@ -191,7 +190,6 @@ export function Canh({ buoi, condition }) {
 }
 
 function CanhSaiGon() {
-  const { t } = useTranslation();
   const [buoi, setBuoi] = useState(() => buoiTrongNgay());
   const [weather, setWeather] = useState(lastWeather);
 
@@ -216,16 +214,7 @@ function CanhSaiGon() {
     };
   }, []);
 
-  return (
-    <>
-      <Canh buoi={buoi} condition={weather?.condition} />
-      {weather ? (
-        <p className="sg-nguon">
-          {t('weather.now', { condition: t(`weather.${weather.condition}`), temperature: weather.temperature })}
-        </p>
-      ) : null}
-    </>
-  );
+  return <Canh buoi={buoi} condition={weather?.condition} />;
 }
 
 // Gõ vào ô đăng nhập không làm cảnh phải vẽ lại
