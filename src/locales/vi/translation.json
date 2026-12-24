@@ -985,6 +985,26 @@
     }
   },
   "minigames": {
+    "common": {
+      "back": "Trò chơi ôn tập",
+      "question": "Câu",
+      "correct": "Đúng",
+      "wrong": "Sai",
+      "attempts": "Lượt chơi",
+      "found": "Tìm được",
+      "linked": "Đã ghép",
+      "opened": "Đã xé",
+      "placed": "Đã xếp",
+      "time": "Thời gian",
+      "points": "điểm",
+      "stars": "{{count}} trên 3 sao",
+      "go_to": "Đến câu {{count}}",
+      "next_stop": "Chặng tiếp theo: {{name}}",
+      "lesson": "Ôn bài trước",
+      "clue_image": "Hình gợi ý món ăn",
+      "empty_box": "Ô trống {{count}}",
+      "photo": "Ảnh {{count}}"
+    },
     "am_thuc": {
       "title": "Đuổi Hình Bắt Chữ",
       "subtitle": "Nhìn hình đoán tên món ăn Sài Gòn",

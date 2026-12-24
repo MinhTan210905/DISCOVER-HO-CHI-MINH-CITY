@@ -1,16 +1,10 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiAmThuc.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
+import BanXepChu from "./BanXepChu";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(1);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startAmThuc.mp3",
@@ -132,7 +126,7 @@ function incrementAttempts() {
 
 /* ═══════════ COMPONENT ═══════════ */
 export default function TroChoiAmThuc() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const QUESTIONS = useMemo(() => {
     return QUESTIONS_BASE.map((q, i) => ({
@@ -147,12 +141,6 @@ export default function TroChoiAmThuc() {
     message: "",
     action: "none",
   });
-
-  /* White header override */
-  useEffect(() => {
-    document.body.classList.add("page-tro-choi-active");
-    return () => document.body.classList.remove("page-tro-choi-active");
-  }, []);
 
   /* Restore or init state */
   const saved = useMemo(() => loadState(), []);
@@ -376,6 +364,7 @@ export default function TroChoiAmThuc() {
         reportGameResult("am_thuc", results.filter((r) => r === true).length);
         stopBGM();
         playAudio("finish");
+        setJustFinished(true);
         setFinished(true);
       }
     }
@@ -441,9 +430,7 @@ export default function TroChoiAmThuc() {
       message: t("minigames.am_thuc.dialog_restart_desc", { count: remaining }),
       action: "restart",
     });
-  }, []);
-
-
+  }, [t]);
 
   const closeDialog = useCallback(() => {
     setDialog((d) => ({ ...d, open: false }));
@@ -468,291 +455,99 @@ export default function TroChoiAmThuc() {
     closeDialog();
   }, [dialog, closeDialog, nonSpaceCount, playBGM]);
 
-  /* ── Render END screen ── */
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.am_thuc.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.am_thuc.dialog_btn_confirm"), lam: confirmDialog }
+          : { nhan: t("minigames.am_thuc.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
+
   if (finished) {
-    const score = correctCount * 10;
-    const stars = correctCount >= 8 ? 3 : correctCount >= 5 ? 2 : correctCount >= 3 ? 1 : 0;
-    const endIcon =
-      stars === 3 ? "fa-trophy" : stars === 2 ? "fa-medal" : "fa-star";
     const attemptsLeft = MAX_ATTEMPTS - getAttempts();
     return (
-      <div className="tc-page">
-        {justFinished && <ConfettiOnMount />}
-        <div className="tc-end">
-          <div className="tc-end-icon">
-            <i className={`fa-solid ${endIcon}`} />
-          </div>
-          <h2>
-            {t("minigames.am_thuc.end_title")} <span>{t("minigames.am_thuc.end_subtitle")}</span>
-          </h2>
-          <p dangerouslySetInnerHTML={{ __html: t("minigames.am_thuc.end_desc", { correct: correctCount, total: QUESTIONS.length }) }} />
-
-          <div className="tc-end-stats">
-            <div className="tc-end-stat">
-              <div className="tc-end-stat-num">{score}</div>
-              <div className="tc-end-stat-label">{t("minigames.am_thuc.stat_score")}</div>
-            </div>
-            <div className="tc-end-stat">
-              <div className="tc-end-stat-num">{correctCount}/{QUESTIONS.length}</div>
-              <div className="tc-end-stat-label">{t("minigames.am_thuc.stat_correct")}</div>
-            </div>
-            <div className="tc-end-stat">
-              <div className="tc-end-stat-num">{"⭐".repeat(stars) || "—"}</div>
-              <div className="tc-end-stat-label">{t("minigames.am_thuc.stat_rating")}</div>
-            </div>
-          </div>
-
-          <div className="tc-end-actions">
-            {attemptsLeft > 0 ? (
-              <button className="tc-end-btn primary" onClick={handleRestart}>
-                <i className="fa-solid fa-rotate-right" />
-                {t("minigames.am_thuc.btn_play_again", { count: attemptsLeft })}
-              </button>
-            ) : (
-              <span className="tc-end-btn disabled">
-                <i className="fa-solid fa-lock" />
-                {t("minigames.am_thuc.dialog_max_title")}
-              </span>
-            )}
-            <Link to="/bai-tap" className="tc-end-btn secondary">
-              <i className="fa-solid fa-arrow-left" />
-              {t("minigames.am_thuc.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
-
-        {dialog.open && (
-          <div className="tc-dialog-overlay" onClick={closeDialog}>
-            <div className="tc-dialog" onClick={(e) => e.stopPropagation()}>
-              <h3>{dialog.title}</h3>
-              <p>{dialog.message}</p>
-              <div className="tc-dialog-actions">
-                {dialog.type === "confirm" && (
-                  <button className="tc-dialog-btn ghost" onClick={closeDialog}>
-                    {t("minigames.am_thuc.dialog_btn_cancel")}
-                  </button>
-                )}
-                <button className="tc-dialog-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                  {dialog.type === "confirm" ? t("minigames.am_thuc.dialog_btn_confirm") : t("minigames.am_thuc.dialog_btn_ok")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      <KetQua
+        ma="am-thuc"
+        tieuDe={`${t("minigames.am_thuc.end_title")} <span>${t("minigames.am_thuc.end_subtitle")}</span>`}
+        loi={t("minigames.am_thuc.end_desc", { correct: correctCount, total: QUESTIONS.length })}
+        diem={correctCount * 10}
+        sao={correctCount >= 8 ? 3 : correctCount >= 5 ? 2 : correctCount >= 3 ? 1 : 0}
+        phaoHoa={justFinished ? () => fireConfetti(1) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.am_thuc.btn_play_again", { count: attemptsLeft }), lam: handleRestart }
+            : { nhan: t("minigames.am_thuc.dialog_max_title") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
-  /* ── Build answer boxes grouped by word ── */
-  const words = cleanAnswer.split(" ");
-  let globalBoxIdx = 0;
-  const answerWordGroups = words.map((word, wi) => {
-    const boxes = word.split("").map((ch, ci) => {
-      const bi = globalBoxIdx;
-      globalBoxIdx++;
-      const tileIdx = placed[bi];
-      const letter = tileIdx !== null && tileIdx !== undefined ? tiles[tileIdx] : "";
-      const boxClass = [
-        "tc-answer-box",
-        letter ? "filled" : "",
-        feedback === "correct" ? "correct" : "",
-        feedback === "wrong" ? "wrong" : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-      return (
-        <div
-          key={`box-${wi}-${ci}`}
-          className={boxClass}
-          data-box-idx={bi}
-          onClick={() => handleBoxClick(bi)}
-        >
-          {letter}
-        </div>
-      );
-    });
-    return (
-      <div key={`word-${wi}`} className="tc-answer-word">
-        {boxes}
-      </div>
-    );
-  });
-
   return (
-    <div className="tc-page">
-      {/* ── TOP BAR ── */}
-      <div className="tc-topbar">
-        <div className="tc-topbar-left">
-          <Link to="/bai-tap" className="tc-back">
-            <i className="fa-solid fa-arrow-left" />
-          </Link>
-          <div>
-            <h1>
-              <i className="fa-solid fa-images" />
-              {t("minigames.am_thuc.title")}
-            </h1>
-            <p>{t("minigames.am_thuc.subtitle")}</p>
-          </div>
+    <KhungTroChoi
+      ma="am-thuc"
+      ten={t("minigames.am_thuc.title")}
+      phu={t("minigames.am_thuc.subtitle")}
+      so={[
+        [t("minigames.common.question"), `${currentQ + 1}/${QUESTIONS.length}`],
+        [t("minigames.common.correct"), correctCount],
+        [t("minigames.common.wrong"), wrongCount],
+      ]}
+      vach={{ ketQua: results, dang: currentQ, chon: handleGoTo }}
+    >
+      <section className="dh">
+        <div className="dh-hinh">
+          <img key={question.image} src={question.image} alt={t("minigames.common.clue_image")} />
         </div>
-        <div className="tc-score-bar">
-          <div className="tc-score-item">
-            <i className="fa-solid fa-circle-question tc-qnum" />
-            {currentQ + 1}/{QUESTIONS.length}
-          </div>
-          <div className="tc-score-item">
-            <i className="fa-solid fa-circle-check tc-correct" />
-            {correctCount}
-          </div>
-          <div className="tc-score-item">
-            <i className="fa-solid fa-circle-xmark tc-wrong" />
-            {wrongCount}
-          </div>
+        <div className="dh-xep">
+          <button type="button" className="tg-nut dh-nut-goi-y" onClick={handleHint} disabled={!!feedback || hintsUsed[currentQ]}>
+            <i className="fas fa-lightbulb" aria-hidden="true"></i> {t("minigames.am_thuc.hints")}
+          </button>
+          <BanXepChu
+            nhan={{
+              chu: t("minigames.am_thuc.select_letters"),
+              dapAn: t("minigames.am_thuc.answer_label"),
+              dung: t("minigames.am_thuc.feedback_correct"),
+              sai: t("minigames.am_thuc.feedback_wrong", { answer: cleanAnswer }),
+              kiemTra: t("minigames.am_thuc.btn_check"),
+              xoa: t("minigames.am_thuc.btn_clear"),
+              tiep: results.some((r) => r === null) ? t("minigames.am_thuc.btn_next") : t("minigames.am_thuc.btn_result"),
+              lamLai: t("minigames.am_thuc.btn_restart")
+            }}
+            chu={tiles}
+            daDat={placed}
+            dangKeo={dragging}
+            dapAn={cleanAnswer}
+            ketQua={feedback}
+            batDau={(e, idx) => {
+              if (feedback || placed.includes(idx)) return;
+              e.preventDefault();
+              const rect = e.currentTarget.getBoundingClientRect();
+              dragStartRef.current = {
+                tileIdx: idx,
+                startX: rect.left + rect.width / 2,
+                startY: rect.top + rect.height / 2,
+                started: false,
+              };
+            }}
+            boChu={handleBoxClick}
+            kiemTra={handleCheck}
+            xoa={handleClear}
+            tiep={handleNext}
+            lamLai={handleRestart}
+          />
         </div>
-      </div>
+      </section>
 
-      {/* ── GAME AREA ── */}
-      <div className={`tc-game${dragging ? " dragging" : ""}`}>
-        {/* Left: image only */}
-        <div className="tc-left">
-          <div className="tc-image-wrap">
-            <img src={question.image} alt="Món ăn" />
-            <div className="tc-image-number">{currentQ + 1}</div>
-            <button
-              className="tc-hint-btn"
-              onClick={handleHint}
-              disabled={!!feedback || hintsUsed[currentQ]}
-            >
-              <i className="fa-solid fa-lightbulb" />
-              {t("minigames.am_thuc.hints")}
-            </button>
-          </div>
-        </div>
-
-        {/* Right: tiles + answer + actions */}
-        <div className="tc-right">
-          <div className="tc-tiles-label">{t("minigames.am_thuc.select_letters")}</div>
-          <div className="tc-tiles-grid">
-            {tiles.map((letter, idx) => {
-              const isUsed = placed.includes(idx) || (dragging && dragging.tileIdx === idx);
-              return (
-                <div
-                  key={idx}
-                  className={`tc-tile${isUsed ? " used" : ""}`}
-                  onPointerDown={(e) => {
-                    if (feedback || placed.includes(idx)) return;
-                    e.preventDefault();
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    dragStartRef.current = {
-                      tileIdx: idx,
-                      startX: rect.left + rect.width / 2,
-                      startY: rect.top + rect.height / 2,
-                      started: false,
-                    };
-                  }}
-                >
-                  {letter}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Answer boxes - now on right below tiles */}
-          <div className="tc-answer-section">
-            <div className="tc-answer-label">{t("minigames.am_thuc.answer_label")}</div>
-            <div className="tc-answer-row">{answerWordGroups}</div>
-          </div>
-
-          {/* Feedback & Actions container to reserve space */}
-          <div className="tc-feedback-wrap">
-            {feedback && (
-              <div className={`tc-feedback ${feedback === "correct" ? "success" : "fail"}`}>
-                {feedback === "correct" ? (
-                  <>
-                    <i className="fa-solid fa-check-circle" /> {t("minigames.am_thuc.feedback_correct")}
-                  </>
-                ) : (
-                  <>
-                    <i className="fa-solid fa-times-circle" /> {t("minigames.am_thuc.feedback_wrong", { answer: cleanAnswer })}
-                  </>
-                )}
-              </div>
-            )}
-
-            {!feedback && <div className="tc-feedback-placeholder" />}
-
-            {/* Actions */}
-            <div className="tc-actions">
-              {!feedback ? (
-                <>
-                  <button
-                    className="tc-btn tc-btn-check"
-                    onClick={handleCheck}
-                    disabled={placed.some((v) => v === null)}
-                  >
-                    <i className="fa-solid fa-paper-plane" />
-                    {t("minigames.am_thuc.btn_check")}
-                  </button>
-                  <button className="tc-btn tc-btn-clear" onClick={handleClear}>
-                    <i className="fa-solid fa-eraser" />
-                    {t("minigames.am_thuc.btn_clear")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button className="tc-btn tc-btn-next" onClick={handleNext}>
-                    <i className="fa-solid fa-arrow-right" />
-                    {results.some((r) => r === null) ? t("minigames.am_thuc.btn_next") : t("minigames.am_thuc.btn_result")}
-                  </button>
-                  <button className="tc-btn tc-btn-clear" onClick={handleRestart}>
-                    <i className="fa-solid fa-rotate-right" />
-                    {t("minigames.am_thuc.btn_restart")}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Question dots */}
-          <div className="tc-dots">
-            {QUESTIONS.map((_, idx) => {
-              let cls = "tc-dot";
-              if (idx === currentQ) cls += " active";
-              if (results[idx] === true) cls += " done-correct";
-              if (results[idx] === false) cls += " done-wrong";
-              return <button key={idx} className={cls} onClick={() => handleGoTo(idx)} />;
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Drag ghost */}
-      {dragging && (
-        <div
-          className={`tc-drag-ghost${dragging.snapBack ? " snap-back" : ""}`}
-          style={{ left: dragging.x, top: dragging.y }}
-        >
-          {tiles[dragging.tileIdx]}
-        </div>
-      )}
-
-      {dialog.open && (
-        <div className="tc-dialog-overlay" onClick={closeDialog}>
-          <div className="tc-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{dialog.title}</h3>
-            <p>{dialog.message}</p>
-              <div className="tc-dialog-actions">
-                {dialog.type === "confirm" && (
-                  <button className="tc-dialog-btn ghost" onClick={closeDialog}>
-                    {t("minigames.am_thuc.dialog_btn_cancel")}
-                  </button>
-                )}
-                <button className="tc-dialog-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                  {dialog.type === "confirm" ? t("minigames.am_thuc.dialog_btn_confirm") : t("minigames.am_thuc.dialog_btn_ok")}
-                </button>
-              </div>
-          </div>
-        </div>
-      )}
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
   );
 }

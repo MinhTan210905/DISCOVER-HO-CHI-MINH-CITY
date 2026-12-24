@@ -141,8 +141,14 @@ const HINH = [
   [NhanVat, 1236, 236, 0.98], [AmThuc, 922, 262, 0.9], [LangNghe, 480, 226, 0.92], [LeHoi, 316, 236, 0.94],
 ];
 
-const Cup = () => (
-  <g transform="translate(64 292)">
+/** Hình của chặng thứ `so` (0 đến 8), dùng lại ở màn kết quả */
+export function HinhChang({ so }) {
+  const [Hinh] = HINH[so];
+  return <Hinh />;
+}
+
+export const Cup = () => (
+  <g>
     <path d="M-26 0h52v-12h-52z" fill="#8a4b2a" /><path d="M-7-12v-22H7v22z" fill="#e0a52e" />
     <path d="M-34-96h68q2 62-34 64-36-2-34-64z" fill="#ffd04d" />
     <path d="M-33-86q-24-2-20 18t27 20M33-86q24-2 20 18T26-48" stroke="#ffd04d" strokeWidth="8" fill="none" />
@@ -171,7 +177,7 @@ export default function BanDoTroChoi({ cac }) {
           {HINH.map(([Hinh, hx, hy, k], i) => (
             <g key={i} transform={`translate(${hx} ${hy}) scale(${k})`}><Hinh /></g>
           ))}
-          <Cup />
+          <g transform="translate(64 292)"><Cup /></g>
           {/* bạn nhỏ đứng ở chặng đang chờ */}
           <g transform={`translate(${x - 74} ${y - 92})`}>
             <g className="bt-nhun"><path d="M9 70h9v30H9zM22 70h9v30h-9z" fill="#2f4a8c" /><Em da={DA[0]} /></g>

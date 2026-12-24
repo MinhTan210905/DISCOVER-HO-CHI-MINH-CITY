@@ -1,16 +1,10 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiDiTichLichSu.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
+import CanhThoiKi from "../history/CanhThoiKi";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(2);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startDiTich.mp3",
@@ -100,9 +94,9 @@ export default function TroChoiLichSu() {
   const { t } = useTranslation();
 
   const ERAS = useMemo(() => [
-    { id: "oc-eo", name: t("minigames.di_tich.eras.oc_eo.name"), period: t("minigames.di_tich.eras.oc_eo.period"), icon: "fa-gopuram", color: "#d4a24e" },
-    { id: "khai-pha", name: t("minigames.di_tich.eras.khai_pha.name"), period: t("minigames.di_tich.eras.khai_pha.period"), icon: "fa-compass", color: "#22c55e" },
-    { id: "chong-phap-my", name: t("minigames.di_tich.eras.chong_phap_my.name"), period: t("minigames.di_tich.eras.chong_phap_my.period"), icon: "fa-fist-raised", color: "#ef4444" },
+    { id: "oc-eo", name: t("minigames.di_tich.eras.oc_eo.name"), period: t("minigames.di_tich.eras.oc_eo.period"), canh: 0 },
+    { id: "khai-pha", name: t("minigames.di_tich.eras.khai_pha.name"), period: t("minigames.di_tich.eras.khai_pha.period"), canh: 1 },
+    { id: "chong-phap-my", name: t("minigames.di_tich.eras.chong_phap_my.name"), period: t("minigames.di_tich.eras.chong_phap_my.period"), canh: 2 },
   ], [t]);
 
   const SITES = useMemo(() => [
@@ -116,12 +110,6 @@ export default function TroChoiLichSu() {
     { id: "dia-dao", name: t("minigames.di_tich.sites.dia_dao"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/ĐỊA ĐẠO KIM LONG.png" },
     { id: "can-cu", name: t("minigames.di_tich.sites.can_cu"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/CĂN CỨ MINH ĐẠM.png" },
   ], [t]);
-  /* Header override */
-  useEffect(() => {
-    document.body.classList.add("page-tro-choi-ls-active");
-    return () => document.body.classList.remove("page-tro-choi-ls-active");
-  }, []);
-
   const saved = useRef(loadState()).current;
 
   const [order, setOrder] = useState(() => saved?.order || shuffle(SITES.map((_, i) => i)));
@@ -234,7 +222,7 @@ export default function TroChoiLichSu() {
     (e, siteId) => {
       if (phase !== "playing") return;
       if (e.button !== undefined && e.button !== 0) return;
-      if (e.target.closest(".tls-remove-btn")) return;
+      if (e.target.closest(".xl-bo")) return;
       suppressClickRef.current = false;
       dragStateRef.current = {
         siteId,
@@ -275,8 +263,6 @@ export default function TroChoiLichSu() {
       const eraId = eraEl?.dataset?.eraId || null;
       if (phase === "playing" && eraId) {
         setPlacements((prev) => {
-          const isCorrect = SITES.find(s => s.id === ds.siteId)?.era === eraId;
-
           const next = { ...prev, [ds.siteId]: eraId };
           syncPartialProgress(Object.keys(next).length);
           return next;
@@ -358,197 +344,107 @@ export default function TroChoiLichSu() {
     closeDialog();
   }, [dialog, doRestart, closeDialog]);
 
-  /* ── Dialog renderer ── */
-  const renderDialog = () =>
-    dialog.open ? (
-      <div className="tls-dialog-overlay" onClick={closeDialog}>
-        <div className="tls-dialog" onClick={(e) => e.stopPropagation()}>
-          <h3>{dialog.title}</h3>
-          <p>{dialog.message}</p>
-          <div className="tls-dialog-actions">
-            {dialog.type === "confirm" && (
-              <button className="tls-dlg-btn ghost" onClick={closeDialog}>{t("minigames.di_tich.dialog_btn_cancel")}</button>
-            )}
-            <button
-              className="tls-dlg-btn primary"
-              onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}
-            >
-              {dialog.type === "confirm" ? t("minigames.di_tich.dialog_btn_start") : t("minigames.di_tich.dialog_btn_ok")}
-            </button>
-          </div>
-        </div>
-      </div>
-    ) : null;
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.di_tich.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.di_tich.dialog_btn_start"), lam: confirmDialog }
+          : { nhan: t("minigames.di_tich.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
 
-  /* ══════ DONE SCREEN ══════ */
   if (phase === "done") {
-    const score = Math.round((correctCount / TOTAL) * 100);
-    const stars = correctCount >= 8 ? 3 : correctCount >= 5 ? 2 : correctCount >= 3 ? 1 : 0;
-    const doneIcon =
-      stars === 3 ? "fa-trophy" : stars === 2 ? "fa-medal" : stars === 1 ? "fa-star" : "fa-flag-checkered";
     const attemptsLeft = MAX_ATTEMPTS - getAttempts();
 
     return (
-      <div className={`tls-page${dragging ? " dragging" : ""}`}>
-        {justFinished && <ConfettiOnMount />}
-        <div className="tls-done">
-          <div className="tls-done-emoji">
-            <i className={`fa-solid ${doneIcon}`} />
-          </div>
-          <h2>
-            {t("minigames.di_tich.done_title")} <span>{t("minigames.di_tich.done_highlight")}</span>
-          </h2>
-          <p dangerouslySetInnerHTML={{ __html: t("minigames.di_tich.done_desc", { correct: correctCount, total: TOTAL }) }} />
-
-          <div className="tls-done-stats">
-            <div className="tls-done-stat">
-              <div className="tls-done-num">{score}</div>
-              <div className="tls-done-label">{t("minigames.di_tich.stat_score")}</div>
-            </div>
-            <div className="tls-done-stat">
-              <div className="tls-done-num">{fmtTime(finalTime || 0)}</div>
-              <div className="tls-done-label">{t("minigames.di_tich.stat_time")}</div>
-            </div>
-            <div className="tls-done-stat">
-              <div className="tls-done-num">{"⭐".repeat(stars) || "—"}</div>
-              <div className="tls-done-label">{t("minigames.di_tich.stat_rating")}</div>
-            </div>
-          </div>
-
-          <div className="tls-done-actions">
-            {attemptsLeft > 0 ? (
-              <button className="tls-btn primary" onClick={handleRestart}>
-                <i className="fa-solid fa-rotate-right" /> {t("minigames.di_tich.btn_play_again", { count: attemptsLeft })}
-              </button>
-            ) : (
-              <span className="tls-btn disabled">
-                <i className="fa-solid fa-lock" /> {t("minigames.di_tich.error_max_title")}
-              </span>
-            )}
-            <Link to="/bai-tap" className="tls-btn secondary">
-              <i className="fa-solid fa-arrow-left" /> {t("minigames.di_tich.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
-        {renderDialog()}
-      </div>
+      <KetQua
+        ma="di-tich-lich-su"
+        tieuDe={`${t("minigames.di_tich.done_title")} <span>${t("minigames.di_tich.done_highlight")}</span>`}
+        loi={t("minigames.di_tich.done_desc", { correct: correctCount, total: TOTAL })}
+        diem={Math.round((correctCount / TOTAL) * 100)}
+        sao={correctCount >= 8 ? 3 : correctCount >= 5 ? 2 : correctCount >= 3 ? 1 : 0}
+        so={[[t("minigames.di_tich.stat_time"), fmtTime(finalTime || 0)]]}
+        phaoHoa={justFinished ? () => fireConfetti(2) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.di_tich.btn_play_again", { count: attemptsLeft }), lam: handleRestart }
+            : { nhan: t("minigames.di_tich.error_max_title") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
-  /* ══════ PLAYING / RESULTS SCREEN ══════ */
+  const dangCho = (!!selected || !!dragging) && phase === "playing";
+  const diTichKeo = dragGhost ? SITES.find((s) => s.id === dragGhost.id) : null;
+
   return (
-    <div className={`tls-page${dragging ? " dragging" : ""}`} onClick={() => {
-      // Đảm bảo nhạc phát sau khi tương tác lần đầu
-      if (phase !== "done") playBGM();
-    }}>
-      {/* ── Top Bar ── */}
-      <div className="tls-topbar">
-        <div className="tls-topbar-left">
-          <Link to="/bai-tap" className="tls-back">
-            <i className="fa-solid fa-arrow-left" />
-          </Link>
-          <div>
-            <h1>
-              <i className="fa-solid fa-layer-group" /> {t("minigames.di_tich.title")}
-            </h1>
-            <p>{t("minigames.di_tich.subtitle")}</p>
-          </div>
-        </div>
-        <div className="tls-topbar-right">
-          <div className="tls-chip">
-            <i className="fa-regular fa-clock" />
-            {fmtTime(phase === "results" ? finalTime || 0 : timer)}
-          </div>
-          <div className="tls-chip">
-            <i className="fa-solid fa-layer-group" />
-            {placedCount}/{TOTAL}
-          </div>
-          {phase === "results" && (
-            <div className="tls-chip tls-chip-score">
-              <i className="fa-solid fa-star" />
-              {correctCount}/{TOTAL}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── Instruction ── */}
-      {phase === "playing" && (
-        <div className="tls-instruction">
-          <i className={`fa-solid ${selected || dragging ? "fa-arrow-up" : "fa-hand-pointer"}`} />
-          {selected || dragging
-            ? t("minigames.di_tich.instruction_active")
-            : t("minigames.di_tich.instruction_idle")}
-        </div>
-      )}
-
-      {/* ── Era Columns (on top) ── */}
-      <section className="tls-eras">
+    <KhungTroChoi
+      ma="di-tich-lich-su"
+      lop={dragging ? "xl-dang-keo" : ""}
+      ten={t("minigames.di_tich.title")}
+      phu={t("minigames.di_tich.subtitle")}
+      so={[
+        [t("minigames.common.time"), fmtTime(phase === "results" ? finalTime || 0 : timer)],
+        phase === "results"
+          ? [t("minigames.common.correct"), `${correctCount}/${TOTAL}`]
+          : [t("minigames.common.placed"), `${placedCount}/${TOTAL}`],
+      ]}
+      onClick={() => playBGM()} /* trình duyệt chỉ cho phát nhạc sau lần bấm đầu tiên */
+    >
+      {/* Ba giai đoạn */}
+      <section className={`xl-ba${dangCho ? " xl-cho" : ""}`}>
         {ERAS.map((era) => {
           const eraSites = SITES.filter((s) => placements[s.id] === era.id);
-          const isTarget = (!!selected || !!dragging) && phase === "playing";
 
           return (
-            <div
-              key={era.id}
-              className={`tls-era${isTarget ? " drop-target" : ""}`}
-              data-era-id={era.id}
-              style={{ "--era-color": era.color }}
-              onClick={() => handlePlaceInEra(era.id)}
-            >
-              <div className="tls-era-header">
-                <div className="tls-era-icon">
-                  <i className={`fas ${era.icon}`} />
-                </div>
-                <div>
-                  <h3>{era.name}</h3>
-                  <span className="tls-era-period">{era.period}</span>
-                </div>
-              </div>
+            <div key={era.id} className={`xl-thoi xl-${era.id}`} data-era-id={era.id} onClick={() => handlePlaceInEra(era.id)}>
+              <div className="xl-canh"><CanhThoiKi so={era.canh} hien /></div>
+              <h2>
+                <button type="button" disabled={phase !== "playing"}>{era.name}</button>
+              </h2>
+              <p>{era.period}</p>
 
-              <div className="tls-era-body">
-                {eraSites.length === 0 && phase === "playing" && (
-                  <div className="tls-era-empty">
-                    <i className="fa-solid fa-plus-circle" />
-                    <span>{t("minigames.di_tich.era_empty")}</span>
-                  </div>
-                )}
+              <div className="xl-o">
+                {eraSites.length === 0 && phase === "playing" && <p className="xl-trong">{t("minigames.di_tich.era_empty")}</p>}
                 {eraSites.map((site) => {
                   const res = resultMap?.[site.id];
                   const correctEra = res === false ? ERAS.find((e) => e.id === site.era) : null;
                   return (
                     <div
                       key={site.id}
-                      className={`tls-placed${dragging === site.id ? " dragging" : ""}${res === true ? " correct" : ""}${res === false ? " wrong" : ""}`}
+                      className={`xl-da-xep${dragging === site.id ? " xl-mo" : ""}${res === true ? " xl-dung" : ""}${res === false ? " xl-sai" : ""}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (phase === "playing" && !suppressClickRef.current) {
-                          handleRemoveFromEra(site.id);
-                        }
+                        if (phase === "playing" && !suppressClickRef.current) handleRemoveFromEra(site.id);
                       }}
                       onPointerDown={(e) => handlePointerDown(e, site.id)}
                     >
-                      <img src={site.image} alt={site.name} draggable="false" />
-                      <div className="tls-placed-info">
-                        <span className="tls-placed-name">{site.name}</span>
-                        {res === true && <i className="fa-solid fa-circle-check tls-res-icon ok" />}
-                        {res === false && (
-                          <>
-                            <i className="fa-solid fa-circle-xmark tls-res-icon fail" />
-                            <span className="tls-correct-label">→ {correctEra?.name}</span>
-                          </>
-                        )}
-                      </div>
+                      <img src={site.image} alt="" draggable="false" />
+                      <span>
+                        {site.name}
+                        {correctEra ? <small>→ {correctEra.name}</small> : null}
+                      </span>
+                      {res === true && <i className="fas fa-check" aria-hidden="true"></i>}
+                      {res === false && <i className="fas fa-xmark" aria-hidden="true"></i>}
                       {phase === "playing" && (
                         <button
-                          className="tls-remove-btn"
-                          aria-label={t("minigames.di_tich.remove_btn")}
+                          type="button"
+                          className="xl-bo"
+                          aria-label={`${t("minigames.di_tich.remove_btn")}: ${site.name}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleRemoveFromEra(site.id);
                           }}
                         >
-                          <i className="fa-solid fa-xmark" />
+                          <i className="fas fa-xmark" aria-hidden="true"></i>
                         </button>
                       )}
                     </div>
@@ -560,78 +456,57 @@ export default function TroChoiLichSu() {
         })}
       </section>
 
-      {/* ── Card Pool (below) ── */}
-      {poolSites.length > 0 && (
-        <section className="tls-pool">
-          <div className="tls-pool-label">
-            <i className="fa-solid fa-images" /> {t("minigames.di_tich.pool_label")} ({poolSites.length})
-          </div>
-          <div className="tls-pool-grid">
-            {poolSites.map((site, i) => (
-              <div
-                key={site.id}
-                className={`tls-card${selected === site.id ? " selected" : ""}${dragging === site.id ? " dragging" : ""}`}
-                style={{ animationDelay: `${i * 0.06}s` }}
-                onClick={() => {
-                  if (suppressClickRef.current) return;
-                  handleSelectCard(site.id);
-                }}
-                onPointerDown={(e) => handlePointerDown(e, site.id)}
-              >
-                <div className="tls-card-img">
-                  <img src={site.image} alt={site.name} loading="lazy" draggable="false" />
-                </div>
-                <div className="tls-card-name">{site.name}</div>
+      {/* Các di tích còn chờ xếp, xếp hết thì tới nút kiểm tra */}
+      <section className="xl-kho">
+        <div className="nd-khung">
+          {poolSites.length > 0 && (
+            <>
+              <div className="xl-kho-dau">
+                <h2>{t("minigames.di_tich.pool_label")} ({poolSites.length})</h2>
+                <p>{dangCho ? t("minigames.di_tich.instruction_active") : t("minigames.di_tich.instruction_idle")}</p>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+              <div className="xl-the">
+                {poolSites.map((site) => (
+                  <button
+                    key={site.id}
+                    type="button"
+                    className={`${selected === site.id ? "xl-chon" : ""}${dragging === site.id ? " xl-mo" : ""}`}
+                    aria-pressed={selected === site.id}
+                    onClick={() => {
+                      if (suppressClickRef.current) return;
+                      handleSelectCard(site.id);
+                    }}
+                    onPointerDown={(e) => handlePointerDown(e, site.id)}
+                  >
+                    <img src={site.image} alt="" draggable="false" />
+                    <b>{site.name}</b>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
-      {/* ── Bottom Bar ── */}
-      {(phase === "playing" && allPlaced) || phase === "results" ? (
-        <div className="tls-bottom">
           {phase === "playing" && allPlaced && (
-            <button className="tls-btn primary glow" onClick={handleCheck}>
-              <i className="fa-solid fa-magnifying-glass-chart" /> {t("minigames.di_tich.btn_check")}
+            <button type="button" className="tg-nut" onClick={handleCheck}>
+              {t("minigames.di_tich.btn_check")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
           )}
           {phase === "results" && (
-            <div className="tls-results-bar">
-              <div className="tls-results-score">
-                <span className="tls-results-num">{correctCount}/{TOTAL}</span>
-                <span className="tls-results-label">câu đúng</span>
-              </div>
-              <button className="tls-btn primary" onClick={handleFinish}>
-                <i className="fa-solid fa-trophy" /> {t("minigames.di_tich.btn_finish")}
-              </button>
-            </div>
+            <button type="button" className="tg-nut" onClick={handleFinish}>
+              {t("minigames.di_tich.btn_finish")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
           )}
         </div>
-      ) : null}
+      </section>
 
-      {dragGhost && (
-        <div
-          className="tls-drag-ghost"
-          style={{ left: dragGhost.x, top: dragGhost.y }}
-          aria-hidden="true"
-        >
-          {(() => {
-            const site = SITES.find((s) => s.id === dragGhost.id);
-            if (!site) return null;
-            return (
-              <>
-                <div className="tls-drag-ghost-img">
-                  <img src={site.image} alt="" draggable="false" />
-                </div>
-                <div className="tls-drag-ghost-name">{site.name}</div>
-              </>
-            );
-          })()}
+      {diTichKeo && (
+        <div className="xl-bong" style={{ left: dragGhost.x, top: dragGhost.y }} aria-hidden="true">
+          <img src={diTichKeo.image} alt="" draggable="false" />
+          <b>{diTichKeo.name}</b>
         </div>
       )}
 
-      {renderDialog()}
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
   );
 }

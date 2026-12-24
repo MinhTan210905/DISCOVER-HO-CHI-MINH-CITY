@@ -1,0 +1,421 @@
+/* ── KHUNG CHUNG CỦA CHÍN TRÒ CHƠI ──
+   Mỗi trò có màu riêng, trùng với màu ô của trò đó ở trang Trò chơi ôn tập.
+   --tg-mau: màu của trò, --tg-chu: màu chữ trên nền đó, --tg-san: nền phần chơi */
+
+/* :where để file của từng trò luôn đổi được, không phụ thuộc file nào nạp trước */
+:where(.tg) {
+  --tg-chu: #fff;
+  --tg-san: var(--tg-mau);
+}
+
+.tg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 120px);
+  min-height: calc(100svh - 120px);
+  margin-top: 120px;
+  overflow: hidden;
+  background: var(--tg-san);
+  color: var(--tg-chu);
+}
+
+.tg-vi-tri { --tg-mau: #ffd04d; --tg-chu: #04122a; }
+.tg-kinh-te { --tg-mau: #0b2a5b; }
+.tg-dia-li-tu-nhien { --tg-mau: #0f6f66; }
+.tg-dan-cu { --tg-mau: #1f6fb0; }
+.tg-di-tich-lich-su { --tg-mau: #8f1d22; }
+.tg-nhan-vat-lich-su { --tg-mau: #6b3410; }
+.tg-am-thuc { --tg-mau: #ffe3b0; --tg-chu: #04122a; }
+.tg-lang-nghe { --tg-mau: #a3161a; }
+.tg-le-hoi { --tg-mau: #35195e; }
+
+/* không nặng hơn kiểu chữ riêng của từng trò */
+:where(.tg button) {
+  font: inherit;
+}
+
+/* ═══════ ĐẦU TRANG ═══════ */
+.tg-dau {
+  position: relative;
+  z-index: 2;
+  background: var(--tg-mau);
+  color: var(--tg-chu);
+}
+
+.tg-dau > .nd-khung {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 48px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 20px 0 18px;
+}
+
+.tg-ve {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tg-ve:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tg-ve i {
+  margin-right: 6px;
+}
+
+.tg-dau h1 {
+  margin-top: 8px;
+  font-size: clamp(1.65rem, 3.3vw, 2.9rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.tg-dau h1 b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.32em;
+  height: 1.32em;
+  margin-right: 0.12em;
+  border-radius: 50%;
+  background: var(--tg-chu);
+  color: var(--tg-mau);
+  font-size: 0.72em;
+  letter-spacing: 0;
+  vertical-align: 0.1em;
+}
+
+.tg-dau h1 + p {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.tg-dau dl {
+  display: flex;
+  gap: clamp(22px, 3vw, 44px);
+}
+
+.tg-dau dt {
+  font-weight: 600;
+}
+
+.tg-dau dd {
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Màn mở đầu: tên trò là chữ lớn nhất */
+.tg-mo .tg-dau {
+  background: none;
+}
+
+.tg-mo .tg-dau h1 {
+  max-width: 13ch;
+  margin-top: 20px;
+  font-size: clamp(2.7rem, 7vw, 6.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.tg-mo .tg-dau h1 b,
+.tg-mo .tg-dau dl,
+.tg-mo .tg-vach {
+  display: none;
+}
+
+.tg-mo .tg-dau h1 + p {
+  max-width: 44ch;
+  margin-top: 16px;
+  font-size: 1.2rem;
+}
+
+/* dải câu hỏi chạy hết bề ngang */
+.tg-vach {
+  display: flex;
+  gap: 4px;
+  background: var(--tg-mau);
+}
+
+.tg-vach > * {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  border: 0;
+  background: color-mix(in srgb, var(--tg-chu) 24%, var(--tg-mau));
+}
+
+.tg-vach button {
+  cursor: pointer;
+}
+
+/* vùng bấm rộng hơn vạch nhìn thấy */
+.tg-vach button::after {
+  content: '';
+  position: absolute;
+  inset: -14px 0;
+}
+
+.tg-vach button:hover {
+  background: color-mix(in srgb, var(--tg-chu) 50%, var(--tg-mau));
+}
+
+.tg-vach .tg-dung { background: #35c274; }
+.tg-vach .tg-sai { background: #ff6a5e; }
+.tg-vach .tg-dang { background: #ffd04d; }
+.tg-vi-tri .tg-vach .tg-dang,
+.tg-am-thuc .tg-vach .tg-dang { background: #04122a; }
+.tg-vach .tg-dang.tg-dung { box-shadow: inset 0 0 0 3px #ffd04d; background: #35c274; }
+.tg-vach .tg-dang.tg-sai { box-shadow: inset 0 0 0 3px #ffd04d; background: #ff6a5e; }
+
+/* ═══════ NÚT ═══════ */
+.tg-nut-hang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.tg .tg-nut {
+  display: inline-block;
+  padding: 16px 28px;
+  border: 0;
+  background: var(--tg-chu);
+  color: var(--tg-mau);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tg .tg-nut i {
+  margin-right: 8px;
+}
+
+.tg .tg-nut i:last-child {
+  margin: 0 0 0 10px;
+}
+
+.tg .tg-vien {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: inherit;
+}
+
+.tg .tg-nut:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tg .tg-khoa {
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  cursor: default;
+}
+
+.tg .tg-nut:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.tg :is(button, a):focus-visible {
+  outline: 3px solid #ffd04d;
+  outline-offset: 3px;
+}
+
+/* ═══════ KẾT QUẢ ═══════ */
+.tg-ket {
+  background: var(--tg-mau);
+}
+
+.tg-ket > .nd-khung {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  gap: 40px;
+  align-items: end;
+}
+
+.tg-ket-chu {
+  align-self: center;
+  padding: 48px 0;
+}
+
+.tg-sao {
+  display: flex;
+  gap: 12px;
+}
+
+.tg-sao svg {
+  width: clamp(44px, 5vw, 68px);
+}
+
+.tg-sao .tg-sao-sang {
+  animation: tg-nay 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes tg-nay {
+  from { transform: scale(0) rotate(-40deg); }
+}
+
+.tg-ket h1 {
+  margin-top: 26px;
+  font-size: clamp(1.9rem, 3.9vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.tg-diem {
+  margin-top: 6px;
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  font-weight: 800;
+}
+
+.tg-diem strong {
+  font-size: clamp(6rem, 13vw, 11.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  margin-right: 0.08em;
+}
+
+.tg-ket-loi {
+  max-width: 46ch;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.tg-ket dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 44px;
+  margin-top: 22px;
+}
+
+.tg-ket dt {
+  font-weight: 600;
+}
+
+.tg-ket dd {
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.tg-ket .tg-nut-hang {
+  margin-top: 32px;
+}
+
+.tg-di-tiep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 22px;
+  font-weight: 600;
+}
+
+.tg-di-tiep a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+
+.tg-canh-mung {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 160px);
+}
+
+/* ═══════ HỘP HỎI LẠI ═══════ */
+.tg-hop-nen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 18, 42, 0.72);
+}
+
+.tg-hop {
+  --tg-chu: #04122a;
+  --tg-mau: #fff;
+  width: min(100%, 560px);
+  padding: 40px;
+  background: #fff;
+  color: #04122a;
+}
+
+.tg-hop h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.tg-hop p {
+  margin: 14px 0 28px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1024px) {
+  .tg {
+    min-height: calc(100vh - 115px);
+    min-height: calc(100svh - 115px);
+    margin-top: 115px;
+  }
+
+  .tg-ket > .nd-khung {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .tg-ket-chu {
+    padding: 36px 0 20px;
+  }
+
+  .tg-canh-mung {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .tg-dau > .nd-khung {
+    padding: 14px 0 12px;
+  }
+
+  .tg-dau h1 + p {
+    font-size: 1rem;
+  }
+
+  .tg-dau dl {
+    width: 100%;
+  }
+
+  .tg-dau dl > div {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .tg-dau dd {
+    font-size: 1.35rem;
+  }
+
+  .tg-hop {
+    padding: 28px 24px;
+  }
+
+  .tg-nut-hang .tg-nut {
+    flex: 1 1 auto;
+  }
+}

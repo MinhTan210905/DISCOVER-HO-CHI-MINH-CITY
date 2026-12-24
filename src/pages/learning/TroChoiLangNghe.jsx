@@ -1,16 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiLangNghe.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(4);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startLangNghe.mp3",
@@ -91,6 +84,10 @@ function syncProgress(matchedCount, score) {
   } catch { /* ignore */ }
 }
 
+// Mỗi ảnh một màu dây, dây nối tới tên nào thì tên đó mang cùng màu.
+// Không dùng đỏ và xanh lá, để khỏi lẫn với đúng và sai.
+const MAU_DAY = ["#1f6fb0", "#e8772e", "#7a3fa0", "#0b8a86", "#c2387a"];
+
 export default function TroChoiLangNghe() {
   const { t } = useTranslation();
 
@@ -162,11 +159,6 @@ export default function TroChoiLangNghe() {
 
   const correctCount = Object.values(results).filter((r) => r === true).length;
   const score = correctCount * 20;
-
-  useEffect(() => {
-    document.body.classList.add("page-tro-choi-lang-nghe-active");
-    return () => document.body.classList.remove("page-tro-choi-lang-nghe-active");
-  }, []);
 
   useEffect(() => {
     saveState({
@@ -282,203 +274,123 @@ export default function TroChoiLangNghe() {
 
   const attemptsLeft = MAX_ATTEMPTS - getAttempts();
 
-  const C_PALETTE = ["c-1", "c-2", "c-3", "c-4", "c-5"];
-  const leftColorClasses = useMemo(() => {
-    const dict = {};
-    leftOrder.forEach((id, idx) => {
-      dict[id] = C_PALETTE[idx % C_PALETTE.length];
-    });
-    return dict;
-  }, [leftOrder]);
+  const mauCua = (leftId) => MAU_DAY[leftOrder.indexOf(leftId) % MAU_DAY.length];
+
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={t("minigames.lang_nghe.dialog_restart_title")}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.lang_nghe.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.lang_nghe.dialog_btn_confirm"), lam: confirmDialog }
+          : { nhan: t("minigames.lang_nghe.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
 
   if (allDone) {
-    const stars = correctCount >= 5 ? "⭐⭐⭐" : correctCount >= 3 ? "⭐⭐" : "⭐";
     return (
-      <div className="lng-page">
-        {justFinished && <ConfettiOnMount />}
-        <div className="lng-done">
-          <div className="lng-done-icon">
-            <i className={`fa-solid ${correctCount === TOTAL ? 'fa-trophy' : 'fa-star'}`} />
-          </div>
-          <h2 dangerouslySetInnerHTML={{ __html: t("minigames.lang_nghe.end_title") }} />
-          <p dangerouslySetInnerHTML={{ __html: t("minigames.lang_nghe.end_stat_pairs", { correct: correctCount, total: TOTAL }) }} />
-
-          <div className="lng-done-stats">
-            <div className="lng-done-stat">
-              <div className="lng-done-stat-num">{score}</div>
-              <div className="lng-done-stat-label">{t("minigames.lang_nghe.end_stat_score_label")}</div>
-            </div>
-            <div className="lng-done-stat">
-              <div className="lng-done-stat-num">{correctCount}/{TOTAL}</div>
-              <div className="lng-done-stat-label">{t("minigames.lang_nghe.end_stat_correct_label")}</div>
-            </div>
-            <div className="lng-done-stat">
-              <div className="lng-done-stat-num">{stars}</div>
-              <div className="lng-done-stat-label">{t("minigames.lang_nghe.end_stat_rating_label")}</div>
-            </div>
-          </div>
-
-          <div className="lng-done-actions">
-            {attemptsLeft > 0 ? (
-              <button className="lng-done-btn primary" onClick={handleRestartFull}>
-                <i className="fa-solid fa-rotate-right" />
-                {t("minigames.lang_nghe.btn_play_again", { count: attemptsLeft })}
-              </button>
-            ) : (
-              <span className="lng-done-btn disabled">
-                <i className="fa-solid fa-lock" />
-                {t("minigames.lang_nghe.btn_out_of_attempts")}
-              </span>
-            )}
-            <Link to="/bai-tap" className="lng-done-btn secondary">
-              <i className="fa-solid fa-arrow-left" />
-              {t("minigames.lang_nghe.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
-
-        {dialog.open && (
-          <div className="lng-dialog-overlay" onClick={closeDialog}>
-            <div className="lng-dialog" onClick={(e) => e.stopPropagation()}>
-              <h3>{t("minigames.lang_nghe.dialog_restart_title")}</h3>
-              <p>{dialog.message}</p>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-                {dialog.type === "confirm" && (
-                  <button className="lng-btn ghost" style={{ background: '#f1f5f9', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '999px', padding: '12px 24px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' }} onClick={closeDialog}>
-                    {t("minigames.lang_nghe.dialog_btn_cancel")}
-                  </button>
-                )}
-                <button className="lng-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                  {dialog.type === "confirm" ? t("minigames.lang_nghe.dialog_btn_confirm") : t("minigames.lang_nghe.dialog_btn_ok")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      <KetQua
+        ma="lang-nghe"
+        tieuDe={t("minigames.lang_nghe.end_title")}
+        loi={t("minigames.lang_nghe.end_stat_pairs", { correct: correctCount, total: TOTAL })}
+        diem={score}
+        sao={correctCount >= 5 ? 3 : correctCount >= 3 ? 2 : 1}
+        phaoHoa={justFinished ? () => fireConfetti(4) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.lang_nghe.btn_play_again", { count: attemptsLeft }), lam: handleRestartFull }
+            : { nhan: t("minigames.lang_nghe.btn_out_of_attempts") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
+  /* Hai hàng cùng năm cột đều nhau nên chỉ cần biết số thứ tự là vẽ được dây.
+     Máy tính: ảnh ở trên, tên ở dưới. Điện thoại: ảnh bên trái, tên bên phải. */
+  const day = leftOrder
+    .filter((id) => links[id])
+    .map((id) => ({ id, tu: leftOrder.indexOf(id) * 20 + 10, den: rightOrder.indexOf(links[id]) * 20 + 10 }));
+
   return (
-    <div className="lng-page" onClick={() => {
-      if (!allDone) playBGM();
-    }}>
-      <div className="lng-topbar">
-        <div className="lng-topbar-left">
-          <Link to="/bai-tap" className="lng-back">
-            <i className="fa-solid fa-arrow-left" />
-          </Link>
-          <div>
-            <h1>
-              <i className="fa-solid fa-link" /> {t("minigames.lang_nghe.title")}
-            </h1>
-            <p>{t("minigames.lang_nghe.subtitle")}</p>
-          </div>
-        </div>
-        <div className="lng-topbar-right">
-        </div>
-      </div>
-
-      <div className="lng-layout-container">
-        <section className="lng-board">
-          <div className="lng-column images">
-            <div className="lng-list">
-              {leftOrder.map((id) => {
-                const item = pairsById[id];
-                if (!item) return null;
-                const isSelected = selectedLeft === id;
-                const rightLinked = links[id];
-                const cClass = leftColorClasses[id];
-
-                let cx = "lng-card image " + cClass;
-                if (isSelected) cx += " selected";
-                if (rightLinked) cx += " linked";
-                if (isChecked) {
-                  const res = results[id];
-                  if (res === true) cx += " checked-correct";
-                  if (res === false) cx += " checked-wrong";
-                }
-
-                return (
-                  <button key={id} className={cx} onClick={() => handleSelectLeft(id)} disabled={isChecked}>
-                    <div className="lng-card-media">
-                      <img src={item.image} alt={item.name} loading="lazy" />
-                    </div>
-                    {rightLinked && !isChecked && (
-                      <div className="lng-card-badge">{t("minigames.lang_nghe.card_badge_linked")}</div>
-                    )}
-                    {isChecked && results[id] === true && (
-                      <div className="lng-card-result-badge r-correct">
-                        <i className="fa-solid fa-check" />
-                      </div>
-                    )}
-                    {isChecked && results[id] === false && (
-                      <div className="lng-card-result-badge r-wrong">
-                        <i className="fa-solid fa-xmark" />
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="lng-column labels">
-            <div className="lng-list">
-              {rightOrder.map((id) => {
-                const item = pairsById[id];
-                if (!item) return null;
-                const isSelected = selectedRight === id;
-                const leftLinked = Object.keys(links).find((l) => links[l] === id);
-
-                let cx = "lng-card label";
-                if (isSelected) cx += " selected";
-                if (leftLinked) cx += " linked " + leftColorClasses[leftLinked];
-                if (isChecked && leftLinked) {
-                  const res = results[leftLinked];
-                  if (res === true) cx += " checked-correct";
-                  if (res === false) cx += " checked-wrong";
-                }
-
-                return (
-                  <button key={id} className={cx} onClick={() => handleSelectRight(id)} disabled={isChecked}>
-                    <span className="lng-label-text">{item.name}</span>
-                    {leftLinked && <div className="lng-link-dot" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <div className="lng-action-bar">
-          {!isChecked ? (
-            <div className="lng-checking-zone">
-              {isCompleteForm ? (
-                <button className="lng-btn submit primary scale-up" onClick={handleCheck}>
-                  <i className="fa-solid fa-magnifying-glass" />
-                  {t("minigames.lang_nghe.btn_check")}
-                </button>
-              ) : (
-                <div className="lng-remaining">
-                  {t("minigames.lang_nghe.remaining_msg", { count: TOTAL - linkCount })}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="lng-feedback-zone">
-              {correctCount === TOTAL ? (
-                <div className="lng-feedback-success">
-                  <i className="fa-solid fa-check-circle" /> {t("minigames.lang_nghe.feedback_perfect")}
-                </div>
-              ) : (
-                <div className="lng-feedback-error">
-                  <i className="fa-solid fa-circle-info" /> {t("minigames.lang_nghe.feedback_partial", { correct: correctCount, total: TOTAL })}
-                </div>
-              )}
+    <KhungTroChoi
+      ma="lang-nghe"
+      ten={t("minigames.lang_nghe.title")}
+      phu={t("minigames.lang_nghe.subtitle")}
+      so={[
+        isChecked
+          ? [t("minigames.common.correct"), `${correctCount}/${TOTAL}`]
+          : [t("minigames.common.linked"), `${linkCount}/${TOTAL}`],
+        [t("minigames.common.attempts"), `${getAttempts()}/${MAX_ATTEMPTS}`],
+      ]}
+      onClick={() => playBGM()} /* trình duyệt chỉ cho phát nhạc sau lần bấm đầu tiên */
+    >
+      <section className="gn">
+        <div className="gn-anh">
+          {leftOrder.map((id, i) => {
+            const item = pairsById[id];
+            if (!item) return null;
+            const res = isChecked ? results[id] : undefined;
+            return (
               <button
-                className="lng-btn primary scale-up"
-                style={{ marginTop: '12px' }}
+                key={id}
+                type="button"
+                className={[selectedLeft === id && "gn-chon", links[id] && "gn-noi"].filter(Boolean).join(" ")}
+                style={{ "--day": mauCua(id) }}
+                aria-pressed={selectedLeft === id}
+                aria-label={t("minigames.common.photo", { count: i + 1 })}
+                onClick={() => handleSelectLeft(id)}
+                disabled={isChecked}
+              >
+                <img src={item.image} alt="" />
+                {res !== undefined && <i className={res ? "fas fa-check gn-dung" : "fas fa-xmark gn-sai"} aria-hidden="true"></i>}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="gn-day" aria-hidden="true">
+          <svg className="gn-doc" viewBox="0 0 100 100" preserveAspectRatio="none">
+            {day.map(({ id, tu, den }) => <path key={id} d={`M${tu} 0C${tu} 55 ${den} 45 ${den} 100`} stroke={mauCua(id)} strokeWidth="7" fill="none" vectorEffect="non-scaling-stroke" />)}
+          </svg>
+          <svg className="gn-ngang" viewBox="0 0 100 100" preserveAspectRatio="none">
+            {day.map(({ id, tu, den }) => <path key={id} d={`M0 ${tu}C55 ${tu} 45 ${den} 100 ${den}`} stroke={mauCua(id)} strokeWidth="7" fill="none" vectorEffect="non-scaling-stroke" />)}
+          </svg>
+        </div>
+
+        <div className="gn-ten">
+          {rightOrder.map((id) => {
+            const item = pairsById[id];
+            if (!item) return null;
+            const leftLinked = Object.keys(links).find((l) => links[l] === id);
+            const res = isChecked && leftLinked ? results[leftLinked] : undefined;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={[selectedRight === id && "gn-chon", leftLinked && "gn-noi", res === false && "gn-lech"].filter(Boolean).join(" ")}
+                style={leftLinked ? { "--day": mauCua(leftLinked) } : undefined}
+                aria-pressed={selectedRight === id}
+                onClick={() => handleSelectRight(id)}
+                disabled={isChecked}
+              >
+                {item.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="nd-khung gn-duoi" aria-live="polite">
+          {isChecked ? (
+            <>
+              <button
+                type="button"
+                className="tg-nut"
                 onClick={() => {
                   stopBGM();
                   if (correctCount > 0) {
@@ -488,31 +400,25 @@ export default function TroChoiLangNghe() {
                   setAllDone(true);
                 }}
               >
-                <i className="fa-solid fa-star" /> {t("minigames.lang_nghe.btn_view_summary")}
+                {t("minigames.lang_nghe.btn_view_summary")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
               </button>
-            </div>
+              <p>
+                {correctCount === TOTAL
+                  ? t("minigames.lang_nghe.feedback_perfect")
+                  : t("minigames.lang_nghe.feedback_partial", { correct: correctCount, total: TOTAL })}
+              </p>
+            </>
+          ) : isCompleteForm ? (
+            <button type="button" className="tg-nut" onClick={handleCheck}>
+              {t("minigames.lang_nghe.btn_check")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          ) : (
+            <p>{t("minigames.lang_nghe.remaining_msg", { count: TOTAL - linkCount })}</p>
           )}
         </div>
-      </div>
+      </section>
 
-      {dialog.open && (
-        <div className="lng-dialog-overlay" onClick={closeDialog}>
-          <div className="lng-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{t("minigames.lang_nghe.dialog_restart_title")}</h3>
-            <p>{dialog.message}</p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-              {dialog.type === "confirm" && (
-                <button className="lng-btn ghost" style={{ background: '#f1f5f9', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '999px', padding: '12px 24px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' }} onClick={closeDialog}>
-                  {t("minigames.lang_nghe.dialog_btn_cancel")}
-                </button>
-              )}
-              <button className="lng-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                {dialog.type === "confirm" ? t("minigames.lang_nghe.dialog_btn_confirm") : t("minigames.lang_nghe.dialog_btn_ok")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
   );
 }

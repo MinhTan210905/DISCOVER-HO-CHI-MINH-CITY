@@ -1,16 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiViTri.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
+import DuongTaoDo from "./DuongTaoDo";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(3);
-  }, []);
-  return null;
-}
 
 const GAME_ID = "tro-choi-vi-tri";
 const STATE_KEY = "tc_vi_tri_state";
@@ -35,12 +29,10 @@ const playAudio = (type) => {
 };
 
 const ASSETS = {
-  nen1: "/images/tro_choi/vi_tri/nen.png",
-  nen3: "/images/tro_choi/vi_tri/nen.png",
-  taoIdle: "/images/tro_choi/vi_tri/tao_do.png",
-  taoRun: "/images/tro_choi/vi_tri/tao_do_di_chuyen.gif",
-  taoWait: "/images/tro_choi/vi_tri/tao_do_di_chuyen_xong.gif",
-  taoAtk: "/images/tro_choi/vi_tri/tao_do_tan_cong.gif",
+  dung: "/images/tro_choi/vi_tri/tao_do.png",
+  chay: "/images/tro_choi/vi_tri/tao_do_di_chuyen.gif",
+  cho: "/images/tro_choi/vi_tri/tao_do_di_chuyen_xong.gif",
+  danh: "/images/tro_choi/vi_tri/tao_do_tan_cong.gif",
   obstacles: [
     "/images/tro_choi/vi_tri/chuong_ngai_1.png",
     "/images/tro_choi/vi_tri/chuong_ngai_2.png",
@@ -106,7 +98,7 @@ export default function TroChoiViTri() {
     const questions = t("minigames.vi_tri.questions", { returnObjects: true }) || [];
     return questions.map((q, i) => ({
       ...q,
-      correct: [1, 2, 0, 1, 0][i]
+      correct: [3, 2, 0, 1, 0][i]
     }));
   }, [t]);
 
@@ -151,9 +143,7 @@ export default function TroChoiViTri() {
   const attemptsLeft = MAX_ATTEMPTS - getAttempts();
 
   useEffect(() => {
-    document.body.classList.add("page-tro-choi-vi-tri-active");
     return () => {
-      document.body.classList.remove("page-tro-choi-vi-tri-active");
       stopBGM(); // Dừng nhạc khi thoát khỏi trang
     };
   }, [stopBGM]);
@@ -289,7 +279,7 @@ export default function TroChoiViTri() {
   const handleRestart = useCallback(() => {
     const attempts = getAttempts();
     if (attempts >= MAX_ATTEMPTS) {
-      setDialog({ open: true, type: "alert", title: "Hết lượt chơi", message: "Bạn đã hết lượt chơi cho trò này!" });
+      setDialog({ open: true, type: "alert", title: t("minigames.vi_tri.dialog_max_title"), message: t("minigames.vi_tri.dialog_max_desc") });
       return;
     }
     const remaining = MAX_ATTEMPTS - attempts - 1;
@@ -309,272 +299,120 @@ export default function TroChoiViTri() {
     closeDialog();
   }, [dialog, doRestart, closeDialog]);
 
-  if (screen === "finish") {
-    const score = Math.round((correctCount / TOTAL) * 100);
-    const stars = correctCount === TOTAL ? 3 : (correctCount >= 3 ? 2 : (correctCount >= 1 ? 1 : 0));
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.vi_tri.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.vi_tri.dialog_btn_start_new"), lam: confirmDialog }
+          : { nhan: t("minigames.vi_tri.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
 
-    let greeting = "Cố gắng lên!";
-    let message = "Táo Đỏ vẫn cần bạn giúp sức thêm để vượt qua các chướng ngại vật đấy. Đừng bỏ cuộc nhé!";
-    if (stars === 3) {
-      greeting = "Xuất sắc!";
-      message = "Bạn là một nhà thám hiểm tài ba! Táo Đỏ đã về đích an toàn nhờ sự thông minh của bạn.";
-    } else if (stars === 2) {
-      greeting = "Làm tốt lắm!";
-      message = "Bạn đã giúp Táo Đỏ vượt qua hầu hết các thử thách. Một chút nữa thôi là hoàn hảo rồi!";
-    }
+  if (screen === "finish") {
+    const stars = correctCount === TOTAL ? 3 : (correctCount >= 3 ? 2 : (correctCount >= 1 ? 1 : 0));
+    const muc = stars === 3 ? "3" : stars === 2 ? "2" : "else";
 
     return (
-      <div className="vt-page finish-page-new" style={{ backgroundImage: `url(${ASSETS.nen3})` }}>
-        {justFinished && correctCount >= 3 && <ConfettiOnMount />}
-
-        <div className="vt-topbar">
-          <div className="vt-topbar-left">
-            <Link to="/bai-tap" className="vt-back">
-              <i className="fa-solid fa-arrow-left" />
-            </Link>
-            <div className="vt-topbar-title">
-              <h1>
-                <i className="fa-solid fa-apple-whole" /> {t("minigames.vi_tri.title").toUpperCase()}
-              </h1>
-              <p>{t("minigames.vi_tri.finish_subtitle")}</p>
-            </div>
-          </div>
-          <div className="vt-topbar-right">
-            <div className="vt-chip">
-              <i className="fa-solid fa-circle-question" style={{ color: '#007bff' }} /> {TOTAL}/{TOTAL}
-            </div>
-            <div className="vt-chip">
-              <i className="fa-solid fa-rotate" style={{ color: '#f59e0b' }} /> {getAttempts()}/{MAX_ATTEMPTS}
-            </div>
-          </div>
-        </div>
-
-        <section className="vt-stage vt-finish-new">
-          <div className="vt-finish-center">
-            <div className="vt-done">
-              <div className="vt-stars">
-                {[1, 2, 3].map((s) => (
-                  <i
-                    key={s}
-                    className={`fa-solid fa-star vt-star-item ${s <= stars ? 'active' : ''}`}
-                    style={{ animationDelay: `${s * 0.15}s` }}
-                  />
-                ))}
-              </div>
-
-              <div className="vt-finish-apple-mini">
-                <img src={ASSETS.taoWait} alt="Táo Đỏ" />
-              </div>
-
-              <h2>
-                {stars === 3 ? t("minigames.vi_tri.finish_greeting_3") : (stars === 2 ? t("minigames.vi_tri.finish_greeting_2") : t("minigames.vi_tri.finish_greeting_else"))}
-              </h2>
-              <p>
-                {stars === 3 ? t("minigames.vi_tri.finish_message_3") : (stars === 2 ? t("minigames.vi_tri.finish_message_2") : t("minigames.vi_tri.finish_message_else"))}
-              </p>
-
-              <div className="vt-done-stats">
-                <div className="vt-done-stat" style={{ animationDelay: '0.5s' }}>
-                  <div className="vt-done-stat-label">{t("minigames.vi_tri.stat_score")}</div>
-                  <div className="vt-done-stat-num">{score}</div>
-                </div>
-                <div className="vt-done-stat" style={{ animationDelay: '0.6s' }}>
-                  <div className="vt-done-stat-label">{t("minigames.vi_tri.stat_correct")}</div>
-                  <div className="vt-done-stat-num">{correctCount}/{TOTAL}</div>
-                </div>
-              </div>
-
-              <div className="vt-done-actions">
-                <button
-                  className="vt-btn primary"
-                  onClick={handleRestart}
-                  style={{ background: 'linear-gradient(135deg, #ff4d4d, #dc3545)' }}
-                >
-                  <i className="fa-solid fa-rotate-right" /> {t("minigames.vi_tri.btn_play_again")}
-                </button>
-                <Link to="/bai-tap" className="vt-btn ghost">
-                  <i className="fa-solid fa-house" /> {t("minigames.vi_tri.btn_back_home")}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {dialog.open && (
-          <div className="vt-dialog-overlay" onClick={closeDialog}>
-            <div className="vt-dialog" onClick={(e) => e.stopPropagation()}>
-              <h3>{dialog.title}</h3>
-              <p>{dialog.message}</p>
-              <div className="vt-dlg-actions">
-                {dialog.type === "confirm" && (
-                  <button className="vt-dlg-btn ghost" onClick={closeDialog}>{t("minigames.vi_tri.dialog_btn_cancel")}</button>
-                )}
-                <button className="vt-dlg-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                  {dialog.type === "confirm" ? t("minigames.vi_tri.dialog_btn_start_new") : t("minigames.vi_tri.dialog_btn_ok")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      <KetQua
+        ma="vi-tri"
+        tieuDe={t(`minigames.vi_tri.finish_greeting_${muc}`)}
+        loi={t(`minigames.vi_tri.finish_message_${muc}`)}
+        diem={Math.round((correctCount / TOTAL) * 100)}
+        sao={stars}
+        so={[
+          [t("minigames.vi_tri.stat_correct"), `${correctCount}/${TOTAL}`],
+          [t("minigames.common.attempts"), `${getAttempts()}/${MAX_ATTEMPTS}`],
+        ]}
+        phaoHoa={justFinished && correctCount >= 3 ? () => fireConfetti(3) : null}
+        choiLai={{ nhan: t("minigames.vi_tri.btn_play_again"), lam: handleRestart }}
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
   const q = QUESTIONS[currentQ];
-  const progressValue = screen === "intro" || screen === "story"
-    ? 0
-    : currentQ + (screen === "play" && reveal ? 1 : 0);
+  const dangChoi = screen === "play";
+  const daQua = dangChoi ? currentQ + (reveal ? 1 : 0) : 0;
+  /* Cả con đường chia sáu chặng, mỗi câu đi thêm một chặng */
+  const di = dangChoi ? (currentQ + 1 + (animState === "leaving" ? 0.4 : 0)) / (TOTAL + 1) : 0;
+  const hinhTao = !dangChoi ? ASSETS.dung : animState === "attacking" ? ASSETS.danh : ["moving", "leaving"].includes(animState) ? ASSETS.chay : ASSETS.cho;
 
   /* ── UI RENDER ── */
   return (
-    <div className="vt-page" style={{ backgroundImage: `url(${ASSETS.nen3})` }}>
-      {screen !== "finish" && (
-        <div className="vt-topbar">
-          <div className="vt-topbar-left">
-            <Link to="/bai-tap" className="vt-back">
-              <i className="fa-solid fa-arrow-left" />
-            </Link>
-            <div className="vt-topbar-title">
-              <h1>
-                <i className="fa-solid fa-apple-whole" /> {t("minigames.vi_tri.title").toUpperCase()}
-              </h1>
-              <p>{t("minigames.vi_tri.subtitle")}</p>
-            </div>
-          </div>
-          <div className="vt-topbar-right">
-            <div className="vt-chip">
-              <i className="fa-solid fa-circle-question" style={{ color: '#007bff' }} /> {progressValue}/{TOTAL}
-            </div>
-            <div className="vt-chip">
-              <i className="fa-solid fa-rotate" style={{ color: '#f59e0b' }} /> {getAttempts()}/{MAX_ATTEMPTS}
-            </div>
-          </div>
-        </div>
-      )}
+    <KhungTroChoi
+      ma="vi-tri"
+      lop={screen === "intro" ? "tg-mo" : ""}
+      ten={t("minigames.vi_tri.title")}
+      phu={t("minigames.vi_tri.subtitle")}
+      so={[
+        [t("minigames.common.question"), `${daQua}/${TOTAL}`],
+        [t("minigames.common.attempts"), `${getAttempts()}/${MAX_ATTEMPTS}`],
+      ]}
+      vach={{ ketQua: results, dang: dangChoi ? currentQ : -1 }}
+    >
+      <section className="tao">
+        <div className="nd-khung">
+          {screen === "intro" && (
+            <button type="button" className="tg-nut tao-bat-dau" onClick={handleStart}>
+              {t("minigames.vi_tri.btn_start")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          )}
 
-      {screen === "intro" && (
-        <section className="vt-stage vt-intro">
-          <div className="vt-intro-main-row">
-            <div className="vt-intro-sign-wrap">
-              <div className="vt-intro-sign" dangerouslySetInnerHTML={{ __html: t("minigames.vi_tri.title_html") || `<span>Cuộc Phiêu Lưu Của</span><strong>Táo Đỏ</strong>` }} />
-              <div className="vt-intro-actions">
-                <button className="vt-btn primary vt-big-btn" onClick={handleStart}>
-                  <i className="fa-solid fa-play" /> {t("minigames.vi_tri.btn_start")}
-                </button>
-              </div>
-            </div>
-
-            <div className="vt-intro-apple">
-              <img src={ASSETS.taoIdle} alt="Táo Đỏ" />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {screen === "story" && (
-        <section className="vt-stage vt-story-new">
-          <div className="vt-story-layout">
-            <div className="vt-story-apple">
-              <img src={ASSETS.taoWait} alt="Táo Đỏ" />
-            </div>
-            <div className="vt-story-bubble-new">
-              <p>
-                {t("minigames.vi_tri.story_bubble")}
-              </p>
-              <button className="vt-btn primary" onClick={handleContinueToPlay}>
-                <i className="fa-solid fa-arrow-right" /> {t("minigames.vi_tri.btn_story_next")}
+          {screen === "story" && (
+            <div className="tao-loi">
+              <p>{t("minigames.vi_tri.story_bubble")}</p>
+              <button type="button" className="tg-nut" onClick={handleContinueToPlay}>
+                {t("minigames.vi_tri.btn_story_next")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
-          </div>
-        </section>
-      )}
+          )}
 
-      {screen === "play" && (
-        <section className="vt-stage vt-play">
-          <div className="vt-play-frame">
-            <div className="vt-board-area">
-              <div className="vt-question-board">
-                <div className="vt-qb-badge"><i className="fa-solid fa-star" /> {t("minigames.vi_tri.q_label", { count: currentQ + 1 })}</div>
-                <h3>{q.question}</h3>
-              </div>
-
-              <div className="vt-options-grid">
+          {dangChoi && (
+            <>
+              <h2>{q.question}</h2>
+              <div className="tao-chon">
                 {q.options.map((opt, i) => {
-                  const isPicked = picked === i;
-                  const isCorrectOption = i === q.correct;
-
-                  let cls = "vt-option-board";
-                  if (reveal) {
-                    if (isPicked && isCorrectOption) cls += " correct";
-                    else if (isPicked && !isCorrectOption) cls += " wrong";
-                    else if (isCorrectOption) cls += " missed";
-                    else cls += " disabled";
-                  } else if (animState === "moving") {
-                    cls += " locked";
-                  }
-
+                  let cls = "";
+                  if (reveal) cls = i === q.correct ? "tao-dung" : i === picked ? "tao-sai" : "tao-mo";
                   return (
-                    <button
-                      key={i}
-                      className={cls}
-                      onClick={() => handleChoose(i)}
-                      disabled={reveal || animState !== "idle"}
-                    >
-                      <span>{opt}</span>
+                    <button key={i} type="button" className={cls} onClick={() => handleChoose(i)} disabled={reveal || animState !== "idle"}>
+                      <b aria-hidden="true">{"ABCD"[i]}</b> <span>{opt}</span>
                     </button>
                   );
                 })}
               </div>
-
-              <div className="vt-next-btn-wrap">
-                {showNextObj && (
-                  <button className="vt-btn primary animate-pop" onClick={advanceQuestion}>
-                    {currentQ < TOTAL - 1 ? t("minigames.vi_tri.btn_next_obstacle") : t("minigames.vi_tri.btn_view_result")}
-                    <i className="fa-solid fa-chevron-right" style={{ marginLeft: "8px" }} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="vt-scene-area">
-              <div className={`vt-apple ${animState}`}>
-                {animState === "moving" && <img src={ASSETS.taoRun} alt="Chạy" />}
-                {(animState === "idle" || animState === "broken") && <img src={ASSETS.taoWait} alt="Chờ" />}
-                {animState === "attacking" && (
-                  <>
-                    <img src={ASSETS.taoAtk} alt="Đánh" className="vt-atk-blend" />
-                    <div className="vt-attack-swipe" aria-hidden="true" />
-                  </>
-                )}
-              </div>
-
-              <div
-                className={`vt-obstacle ${["broken", "leaving"].includes(animState) ? "broken-state" : (animState === "attacking" ? "breaking" : "")}`}
-                style={{ display: showObstacle ? "block" : "none" }}
-              >
-                <img src={ASSETS.obstacles[currentQ % 5]} alt="Chướng ngại vật" />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {dialog.open && (
-        <div className="vt-dialog-overlay" onClick={closeDialog}>
-          <div className="vt-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{dialog.title}</h3>
-            <p>{dialog.message}</p>
-            <div className="vt-dlg-actions">
-              {dialog.type === "confirm" && (
-                <button className="vt-dlg-btn ghost" onClick={closeDialog}>{t("minigames.vi_tri.dialog_btn_cancel")}</button>
-              )}
-              <button className="vt-dlg-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                {dialog.type === "confirm" ? t("minigames.vi_tri.dialog_btn_start_new") : t("minigames.vi_tri.dialog_btn_ok")}
-              </button>
-            </div>
-          </div>
+            </>
+          )}
         </div>
-      )}
-    </div>
+
+        <div className={`tao-canh tao-canh-${screen}`}>
+          <DuongTaoDo di={di} />
+          {dangChoi && showObstacle && (
+            <img
+              key={currentQ}
+              className={`tao-vat ${animState === "attacking" ? "tao-vat-vo" : ["broken", "leaving"].includes(animState) ? "tao-vat-mat" : ""}`}
+              src={ASSETS.obstacles[currentQ % 5]}
+              alt=""
+            />
+          )}
+          <img className={`tao-do tao-do-${dangChoi ? animState : "dung"}`} src={hinhTao} alt="Táo Đỏ" />
+          {dangChoi && showNextObj && (
+            <button type="button" className="tg-nut tao-tiep" onClick={advanceQuestion}>
+              {currentQ < TOTAL - 1 ? t("minigames.vi_tri.btn_next_obstacle") : t("minigames.vi_tri.btn_view_result")}
+              <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {hopThoai}
+    </KhungTroChoi>
   );
 }

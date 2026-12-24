@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiDanCu.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
+import { GianBep, MatTienQuan } from "./CanhQuanAn";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(2);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startQuanAnHanhPhuc.mp3",
@@ -28,9 +22,6 @@ const playAudio = (type) => {
 };
 
 const ASSETS = {
-  bg: "/images/tro_choi/dan_cu/nen.jpg",
-  bg2: "/images/tro_choi/dan_cu/nen_2.jpg",
-  sign: "/images/tro_choi/dan_cu/ban_hieu.png",
   chef1: "/images/tro_choi/dan_cu/dau_bep_1.png",
   chef2: "/images/tro_choi/dan_cu/dau_bep_2.png",
   chef3: "/images/tro_choi/dan_cu/dau_bep_3.png",
@@ -112,7 +103,6 @@ export default function TroChoiDanCu() {
     const questions = t("minigames.dan_cu.questions", { returnObjects: true });
     return questions.map((q, i) => ({
       ...q,
-      title: "DÂN CƯ",
       correctIndex: [2, 1, 3, 1, 0][i],
       prompt: q.prompt.normalize("NFC"),
       answers: q.answers.map((a) => a.normalize("NFC")),
@@ -164,13 +154,10 @@ export default function TroChoiDanCu() {
 
   const correctCount = results.filter((r) => r === true).length;
   const allDone = results.every((r) => r !== null);
-  const allCorrect = results.every((r) => r === true);
   const attemptsLeft = MAX_ATTEMPTS - getAttempts();
 
   useEffect(() => {
-    document.body.classList.add("page-tro-choi-dan-cu-active");
     return () => {
-      document.body.classList.remove("page-tro-choi-dan-cu-active");
       stopBGM(); // Dừng nhạc khi thoát khỏi trang
     };
   }, [stopBGM]);
@@ -192,9 +179,6 @@ export default function TroChoiDanCu() {
     setJustFinished(true);
     setScreen("finish");
   }, [results, stopBGM]);
-
-  const goIntro2 = useCallback(() => setScreen("intro2"), []);
-  const goMenu = useCallback(() => setScreen("menu"), []);
 
   const handleStart = useCallback(() => {
     if (attemptsLeft <= 0) {
@@ -267,108 +251,74 @@ export default function TroChoiDanCu() {
 
   const question = selectedDish !== null ? QUESTIONS[selectedDish] : null;
 
-  if (screen === "finish") {
-    const score = Math.round((correctCount / TOTAL) * 100);
-    return (
-      <div className="dc-page finish-page" style={{ backgroundImage: `url(${ASSETS.bg})`, backgroundColor: 'transparent' }}>
-        {justFinished && <ConfettiOnMount />}
-        <div className="dc-finish">
-          <div className="dc-finish-badge">
-            <i className="fa-solid fa-utensils" />
-            {t("minigames.dan_cu.end_badge")}
-          </div>
-          <h2 dangerouslySetInnerHTML={{ __html: t("minigames.dan_cu.end_title") }} />
-          <div className="dc-summary-stats-box">
-            <p>
-              {t("minigames.dan_cu.end_stat_correct")}: <strong>{correctCount}/{TOTAL}</strong> — {t("minigames.dan_cu.end_stat_score")}:{" "}
-              <strong>{score}</strong>
-            </p>
-          </div>
-          <div className="dc-finish-actions">
-            <button className="dc-btn primary" onClick={handleRestart}>
-              <i className="fa-solid fa-rotate-right" /> {t("minigames.dan_cu.btn_play_again")}
-            </button>
-            <Link to="/bai-tap" className="dc-btn ghost">
-              <i className="fa-solid fa-arrow-left" /> {t("minigames.dan_cu.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={t("minigames.dan_cu.dialog_btn_cancel")}
+      dongY={{ nhan: t("minigames.dan_cu.dialog_btn_confirm"), lam: confirmDialog }}
+      dong={closeDialog}
+    />
+  );
 
-        {dialog.open && (
-          <div className="tk-dialog-overlay" onClick={closeDialog}>
-            <div className="tk-dialog" onClick={(e) => e.stopPropagation()}>
-              <h3>{dialog.title}</h3>
-              <p>{dialog.message}</p>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-                <button className="dc-btn ghost" onClick={closeDialog} style={{ padding: '12px 24px', fontSize: '1.2rem' }}>
-                  {t("minigames.dan_cu.dialog_btn_cancel")}
-                </button>
-                <button className="dc-btn primary" onClick={confirmDialog} style={{ padding: '12px 24px', fontSize: '1.2rem' }}>
-                  {t("minigames.dan_cu.dialog_btn_confirm")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+  if (screen === "finish") {
+    return (
+      <KetQua
+        ma="dan-cu"
+        tieuDe={t("minigames.dan_cu.end_title")}
+        loi={t("minigames.dan_cu.end_badge")}
+        diem={Math.round((correctCount / TOTAL) * 100)}
+        sao={correctCount === TOTAL ? 3 : correctCount >= 3 ? 2 : correctCount >= 1 ? 1 : 0}
+        so={[
+          [t("minigames.dan_cu.end_stat_correct"), `${correctCount}/${TOTAL}`],
+          [t("minigames.common.attempts"), `${getAttempts()}/${MAX_ATTEMPTS}`],
+        ]}
+        phaoHoa={justFinished ? () => fireConfetti(2) : null}
+        choiLai={{ nhan: t("minigames.dan_cu.btn_play_again"), lam: handleRestart }}
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
-  return (
-    <div className="dc-page" style={{
-      backgroundImage: screen === "question" ? `url(${ASSETS.bg2})` : (screen === "menu" ? 'none' : `url(${ASSETS.bg})`),
-      backgroundColor: screen === "menu" ? '#ffe4e1' : 'transparent'
-    }}>
-      <div className="dc-topbar">
-        <div className="dc-topbar-left">
-          <Link to="/bai-tap" className="dc-back">
-            <i className="fa-solid fa-arrow-left" />
-          </Link>
-          <div className="dc-topbar-title">
-            <h1>
-              <i className="fa-solid fa-bowl-food" /> {t("minigames.dan_cu.title")}
-            </h1>
-            <p>{t("minigames.dan_cu.subtitle")}</p>
-          </div>
-        </div>
-        <div className="dc-topbar-stats">
-          <div className="dc-chip">
-            <i className="fa-solid fa-circle-check" /> {correctCount}/{TOTAL}
-          </div>
-          <div className="dc-chip">
-            <i className="fa-solid fa-rotate" /> {getAttempts()}/{MAX_ATTEMPTS}
-          </div>
-        </div>
-      </div>
+  const traLoiDung = reveal && question && picked === question.correctIndex;
 
+  return (
+    <KhungTroChoi
+      ma="dan-cu"
+      lop={screen === "intro1" ? "tg-mo" : ""}
+      ten={t("minigames.dan_cu.title")}
+      phu={t("minigames.dan_cu.subtitle")}
+      so={[
+        [t("minigames.common.correct"), `${correctCount}/${TOTAL}`],
+        [t("minigames.common.attempts"), `${getAttempts()}/${MAX_ATTEMPTS}`],
+      ]}
+      vach={{ ketQua: results, dang: screen === "question" ? selectedDish : -1 }}
+    >
       {screen === "intro1" && (
-        <section className="dc-stage dc-intro dc-intro1">
-          <div className="dc-sign-wrapper">
-            <img className="dc-sign" src={ASSETS.sign} alt="Bảng hiệu" />
-            <div className="dc-sign-text">
-              <div className="dc-sign-line1" data-text={t("minigames.dan_cu.sign_line1")}>{t("minigames.dan_cu.sign_line1")}</div>
-              <div className="dc-sign-line2" data-text={t("minigames.dan_cu.sign_line2")}>{t("minigames.dan_cu.sign_line2")}</div>
-            </div>
-            <button className="dc-btn primary dc-start-btn" onClick={() => setScreen("intro2")}>
-              <i className="fa-solid fa-play" /> {t("minigames.dan_cu.btn_enter")}
+        <section className="qa qa-mo">
+          <MatTienQuan ten={t("minigames.dan_cu.title").toUpperCase()} />
+          <div className="nd-khung">
+            <button type="button" className="tg-nut" onClick={() => setScreen("intro2")}>
+              {t("minigames.dan_cu.btn_enter")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
-          <img className="dc-chef dc-chef-1" src={ASSETS.chef1} alt="Đầu bếp" />
+          <img className="qa-bep-truong" src={ASSETS.chef1} alt="" />
         </section>
       )}
 
       {screen === "intro2" && (
-        <section className="dc-stage dc-intro dc-intro2">
-          <img className="dc-chef dc-chef-2" src={ASSETS.chef2} alt="Đầu bếp" />
-          <div className="dc-welcome">
-            <div className="dc-welcome-top">{t("minigames.dan_cu.welcome_greeting")}</div>
-            <div className="dc-welcome-title">{t("minigames.dan_cu.title").toUpperCase()}</div>
-            <div className="dc-welcome-desc">
-              {t("minigames.dan_cu.welcome_desc")}
-            </div>
-            <div className="dc-welcome-actions">
-              <button className="dc-btn primary dc-big-btn" onClick={handleStart}>
-                <i className="fa-solid fa-utensils" /> {t("minigames.dan_cu.btn_start")}
+        <section className="qa qa-chao">
+          <GianBep />
+          <div className="nd-khung">
+            <img src={ASSETS.chef2} alt="" />
+            <div>
+              <p>{t("minigames.dan_cu.welcome_greeting")}</p>
+              <h2>{t("minigames.dan_cu.title")}</h2>
+              <p>{t("minigames.dan_cu.welcome_desc")}</p>
+              <button type="button" className="tg-nut" onClick={handleStart}>
+                {t("minigames.dan_cu.btn_start")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -376,147 +326,81 @@ export default function TroChoiDanCu() {
       )}
 
       {screen === "menu" && (
-        <section className="dc-stage dc-menu dc-menu-layout">
-          <div className="dc-menu-left">
-            <div className="dc-bubble">
-              {t("minigames.dan_cu.menu_bubble")}
-            </div>
-            <img className="dc-chef dc-chef-3" src={ASSETS.chef3} alt="Đầu bếp" />
+        <section className="qa qa-thuc-don">
+          <GianBep />
+          <div className="nd-khung qa-moi">
+            <img src={ASSETS.chef3} alt="" />
+            <p>{t("minigames.dan_cu.menu_bubble")}</p>
+            {allDone && (
+              <button type="button" className="tg-nut" onClick={handleViewSummary}>
+                {t("minigames.dan_cu.btn_summary")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              </button>
+            )}
           </div>
 
-          <div className="dc-menu-right">
-            <div className="dc-trays">
-              {Array.from({ length: TOTAL }).map((_, i) => {
-                const status = results[i]; // null/true/false
-                const isJustBroken = status === false && selectedDish === i;
-                return (
-                  <button
-                    key={i}
-                    className={`dc-tray${status === true ? " done" : ""}${status === false ? " broken" : ""}${isJustBroken ? " just-broke" : ""}`}
-                    onClick={() => handlePickDish(i)}
-                    disabled={status === true}
-                  >
-                    <div className="dc-tray-inner">
-                      <img className="dc-tray-img" src={ASSETS.tray} alt="Khay" />
-
-                      {status === true && (
-                        <img className="dc-dish" src={ASSETS.dishes[i]} alt={DISH_NAMES[i]} />
-                      )}
-
-                      {status === false && (
-                        <div className="dc-broken-effect">
-                          <img className="dc-tray-broken-p1" src={ASSETS.tray} alt="" />
-                          <img className="dc-tray-broken-p2" src={ASSETS.tray} alt="" />
-                        </div>
-                      )}
-
-                      <div className={`dc-tray-label-wrap ${status === false ? 'broken' : status === true ? 'done' : ''}`}>
-                        <div className="dc-tray-label-left"></div>
-                        <div className="dc-tray-label-body">
-                          {status === true ? DISH_NAMES[i] : t("minigames.dan_cu.dish_default_label", { count: i + 1 })}
-                        </div>
-                        <div className="dc-tray-label-right"></div>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {allDone && (
-              <div className="dc-menu-actions">
-                <button className="dc-btn dc-summary-btn" onClick={handleViewSummary}>
-                  <i className="fa-solid fa-star" /> {t("minigames.dan_cu.btn_summary")}
+          <div className="qa-quay">
+            <div className="nd-khung">
+              {results.map((status, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`qa-khay${status === true ? " qa-xong" : ""}${status === false ? " qa-vo" : ""}`}
+                  onClick={() => handlePickDish(i)}
+                  disabled={status === true}
+                >
+                  <span className="qa-mon">
+                    {status === true ? (
+                      <img src={ASSETS.dishes[i]} alt="" />
+                    ) : status === false ? (
+                      <>
+                        <img className="qa-manh-trai" src={ASSETS.tray} alt="" />
+                        <img className="qa-manh-phai" src={ASSETS.tray} alt="" />
+                      </>
+                    ) : (
+                      <img src={ASSETS.tray} alt="" />
+                    )}
+                  </span>
+                  <b>{status === true ? DISH_NAMES[i] : t("minigames.dan_cu.dish_default_label", { count: i + 1 })}</b>
                 </button>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {screen === "question" && question && (
-        <section className="dc-stage dc-question">
-          <div className="dc-qcard">
-            <img className="dc-chef dc-chef-4" src={ASSETS.chef4} alt="Đầu bếp" />
-            <div className="dc-qtitle">
-              <span>{t("minigames.dan_cu.q_label")}</span>
-            </div>
-            <div className="dc-qprompt">{question.prompt}</div>
-          </div>
-
-          <div className="dc-answers">
-            {question.answers.map((txt, idx) => {
-              const letter = ["A", "B", "C", "D"][idx];
-              const isCorrect = idx === question.correctIndex;
-              const isPicked = picked === idx;
-
-              let cls = "dc-answer";
-              if (!reveal && isPicked) cls += " selected";
-              if (reveal && isPicked && isCorrect) cls += " correct";
-              if (reveal && isPicked && !isCorrect) cls += " wrong";
-              if (reveal && !isPicked && isCorrect) cls += " missed";
-
-              return (
-                <button
-                  key={idx}
-                  className={cls}
-                  onClick={() => handleChoose(idx)}
-                  disabled={reveal}
-                >
-                  {reveal && isCorrect ? (
-                    <img src={ASSETS.dishes[selectedDish]} className="dc-answer-cloche dc-answer-dish" alt="" />
-                  ) : (
-                    <img src={ASSETS.tray} className="dc-answer-cloche" alt="" />
-                  )}
-                  <span className="dc-answer-letter">{letter}</span>
-                  <span className="dc-answer-text">{txt}</span>
+        <section className="qa qa-hoi">
+          <GianBep />
+          <div className="nd-khung">
+            <img className="qa-dau-bep" src={ASSETS.chef4} alt="" />
+            <div>
+              <h2>{question.prompt}</h2>
+              <div className="qa-chon">
+                {question.answers.map((txt, idx) => {
+                  const isCorrect = idx === question.correctIndex;
+                  let cls = "";
+                  if (reveal) cls = isCorrect ? "qa-dung" : picked === idx ? "qa-sai" : "qa-mo-nhat";
+                  return (
+                    <button key={idx} type="button" className={cls} onClick={() => handleChoose(idx)} disabled={reveal}>
+                      <img src={reveal && isCorrect ? ASSETS.dishes[selectedDish] : ASSETS.tray} alt="" />
+                      <b aria-hidden="true">{"ABCD"[idx]}</b>
+                      <span>{txt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="qa-sau" aria-live="polite">
+                <button type="button" className={reveal ? "tg-nut" : "tg-nut tg-vien"} onClick={backToMenu}>
+                  <i className="fas fa-arrow-left" aria-hidden="true"></i> {t("minigames.dan_cu.btn_back_menu")}
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="dc-feedback-area">
-            <div className="dc-feedback-msg-box">
-              {reveal && (
-                <div className={`dc-feedback ${picked === question.correctIndex ? 'ok' : 'no'}`}>
-                  {picked === question.correctIndex ? (
-                    <><i className="fa-solid fa-circle-check" /> {t("minigames.dan_cu.feedback_correct")}</>
-                  ) : (
-                    <><i className="fa-solid fa-circle-xmark" /> {t("minigames.dan_cu.feedback_wrong")}</>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="dc-after-actions">
-              <button className={`dc-btn ${reveal ? 'primary' : 'ghost'}`} onClick={backToMenu}>
-                <i className="fa-solid fa-arrow-left" /> {t("minigames.dan_cu.btn_back_menu")}
-              </button>
+                {reveal && <strong>{traLoiDung ? t("minigames.dan_cu.feedback_correct") : t("minigames.dan_cu.feedback_wrong")}</strong>}
+              </div>
             </div>
           </div>
         </section>
       )}
 
-      {dialog.open && (
-        <div className="tk-dialog-overlay" onClick={closeDialog}>
-          <div className="tk-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{dialog.title}</h3>
-            <p>{dialog.message}</p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-              {dialog.type === "confirm" && (
-                <button className="tk-dlg-btn ghost" onClick={closeDialog}>
-                  {t("minigames.dan_cu.dialog_btn_cancel")}
-                </button>
-              )}
-              <button className="tk-dlg-btn blue" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                {dialog.type === "confirm" ? t("minigames.dan_cu.dialog_btn_start_new") : t("minigames.dan_cu.dialog_btn_ok")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
   );
 }
-

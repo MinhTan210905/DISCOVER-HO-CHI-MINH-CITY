@@ -1,16 +1,11 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiNhanVatLichSu.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
+import BanXepChu from "./BanXepChu";
+import KhungTranh from "./KhungTranh";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(1);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startLichSu.mp3",
@@ -119,11 +114,6 @@ export default function TroChoiNhanVatLichSu() {
     message: "",
     action: "none",
   });
-
-  useEffect(() => {
-    document.body.classList.add("page-tro-choi-active");
-    return () => document.body.classList.remove("page-tro-choi-active");
-  }, []);
 
   const saved = useMemo(() => loadState(), []);
 
@@ -276,7 +266,7 @@ export default function TroChoiNhanVatLichSu() {
     setPlaced(Array(nonSpaceCount).fill(null));
     setDragging(null);
     dragStartRef.current = null;
-  }, [currentQ, nonSpaceCount, results]);
+  }, [currentQ, nonSpaceCount]); // eslint-disable-line react-hooks/exhaustive-deps -- không theo results, để chữ vừa xếp còn nguyên sau khi kiểm tra
 
   const handleBoxClick = useCallback((boxIdx) => {
     if (feedback) return;
@@ -417,280 +407,105 @@ export default function TroChoiNhanVatLichSu() {
     closeDialog();
   }, [dialog, closeDialog, nonSpaceCount, finished, playBGM, TOTAL, QUESTIONS]);
 
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.lich_su.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.lich_su.dialog_btn_confirm"), lam: confirmDialog }
+          : { nhan: t("minigames.lich_su.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
+
   if (finished) {
-    const score = Math.round((correctCount / TOTAL) * 100);
-    const stars = correctCount >= 12 ? 3 : correctCount >= 8 ? 2 : correctCount >= 4 ? 1 : 0;
-    const endIcon = stars === 3 ? "fa-trophy" : stars === 2 ? "fa-medal" : "fa-star";
     const attemptsLeft = MAX_ATTEMPTS - getAttempts();
     return (
-      <div className="tcnv-page">
-        {justFinished && <ConfettiOnMount />}
-        <div className="tcnv-end">
-          <div className="tcnv-end-icon">
-            <i className={`fa-solid ${endIcon}`} />
-          </div>
-          <h2 dangerouslySetInnerHTML={{ __html: t("minigames.lich_su.end_title") }} />
-          <p dangerouslySetInnerHTML={{ __html: t("minigames.lich_su.end_stat_msg", { correct: correctCount, total: TOTAL }) }} />
-
-          <div className="tcnv-end-stats">
-            <div className="tcnv-end-stat">
-              <div className="tcnv-end-stat-num">{score}</div>
-              <div className="tcnv-end-stat-label">{t("minigames.lich_su.end_stat_score_label")}</div>
-            </div>
-            <div className="tcnv-end-stat">
-              <div className="tcnv-end-stat-num">{correctCount}/{TOTAL}</div>
-              <div className="tcnv-end-stat-label">{t("minigames.lich_su.end_stat_correct_label")}</div>
-            </div>
-            <div className="tcnv-end-stat">
-              <div className="tcnv-end-stat-num">{"⭐".repeat(stars) || "—"}</div>
-              <div className="tcnv-end-stat-label">{t("minigames.lich_su.end_stat_rating_label")}</div>
-            </div>
-          </div>
-
-          <div className="tcnv-end-actions">
-            {attemptsLeft > 0 ? (
-              <button className="tcnv-end-btn primary" onClick={handleRestart}>
-                <i className="fa-solid fa-rotate-right" />
-                {t("minigames.lich_su.btn_play_again", { count: attemptsLeft })}
-              </button>
-            ) : (
-              <span className="tcnv-end-btn disabled">
-                <i className="fa-solid fa-lock" />
-                {t("minigames.lich_su.btn_out_of_attempts")}
-              </span>
-            )}
-            <Link to="/bai-tap" className="tcnv-end-btn secondary">
-              <i className="fa-solid fa-arrow-left" />
-              {t("minigames.lich_su.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
-
-        {dialog.open && (
-          <div className="tcnv-dialog-overlay" onClick={closeDialog}>
-            <div className="tcnv-dialog" onClick={(e) => e.stopPropagation()}>
-              <h3>{dialog.title}</h3>
-              <p>{dialog.message}</p>
-              <div className="tcnv-dialog-actions">
-                {dialog.type === "confirm" && (
-                  <button className="tcnv-dialog-btn ghost" onClick={closeDialog}>
-                    {t("minigames.lich_su.dialog_btn_cancel")}
-                  </button>
-                )}
-                <button
-                  className="tcnv-dialog-btn primary"
-                  onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}
-                >
-                  {dialog.type === "confirm" ? t("minigames.lich_su.dialog_btn_confirm") : t("minigames.lich_su.dialog_btn_ok")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      <KetQua
+        ma="nhan-vat-lich-su"
+        tieuDe={t("minigames.lich_su.end_title")}
+        loi={t("minigames.lich_su.end_stat_msg", { correct: correctCount, total: TOTAL })}
+        diem={Math.round((correctCount / TOTAL) * 100)}
+        sao={correctCount >= 12 ? 3 : correctCount >= 8 ? 2 : correctCount >= 4 ? 1 : 0}
+        phaoHoa={justFinished ? () => fireConfetti(1) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.lich_su.btn_play_again", { count: attemptsLeft }), lam: handleRestart }
+            : { nhan: t("minigames.lich_su.btn_out_of_attempts") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
-  const wordsList = cleanAnswer.split(" ");
-  let globalBoxIdx = 0;
-  const answerWordGroups = wordsList.map((word, wi) => {
-    const boxes = word.split("").map((ch, ci) => {
-      const bi = globalBoxIdx;
-      globalBoxIdx++;
-      const tileIdx = placed[bi];
-      const letter = tileIdx !== null && tileIdx !== undefined ? tiles[tileIdx] : "";
-      const boxClass = [
-        "tcnv-answer-box",
-        letter ? "filled" : "",
-        feedback === "correct" ? "correct" : "",
-        feedback === "wrong" ? "wrong" : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-      return (
-        <div key={`box-${wi}-${ci}`} className={boxClass} data-box-idx={bi} onClick={() => handleBoxClick(bi)}>
-          {letter}
-        </div>
-      );
-    });
-    return (
-      <div key={`word-${wi}`} className="tcnv-answer-word">
-        {boxes}
-      </div>
-    );
-  });
-
   return (
-    <div className="tcnv-page">
-      <div className="tcnv-topbar">
-        <div className="tcnv-topbar-left">
-          <Link to="/bai-tap" className="tcnv-back">
-            <i className="fa-solid fa-arrow-left" />
-          </Link>
+    <KhungTroChoi
+      ma="nhan-vat-lich-su"
+      ten={t("minigames.lich_su.title")}
+      phu={t("minigames.lich_su.subtitle")}
+      so={[
+        [t("minigames.common.question"), `${currentQ + 1}/${TOTAL}`],
+        [t("minigames.common.correct"), correctCount],
+        [t("minigames.common.wrong"), wrongCount],
+      ]}
+      vach={{ ketQua: results, dang: currentQ, chon: handleGoTo }}
+    >
+      <section className="gm">
+        <div className="gm-goi-y">
+          <KhungTranh dung={feedback === "correct"} />
           <div>
-            <h1>
-              <i className="fa-solid fa-font" />
-              {t("minigames.lich_su.title")}
-            </h1>
-            <p>{t("minigames.lich_su.subtitle")}</p>
+            <p>{t("minigames.lich_su.clue_header", { count: currentQ + 1 })}</p>
+            <blockquote className={question?.clue.length > 190 ? "gm-dai" : undefined}>
+              {question?.clue.split("\n").map((line, idx) => <p key={idx}>{line}</p>)}
+            </blockquote>
           </div>
         </div>
-        <div className="tcnv-score-bar">
-          <div className="tcnv-score-item">
-            <i className="fa-solid fa-circle-question tcnv-qnum" />
-            {currentQ + 1}/{TOTAL}
-          </div>
-          <div className="tcnv-score-item">
-            <i className="fa-solid fa-circle-check tcnv-correct" />
-            {correctCount}
-          </div>
-          <div className="tcnv-score-item">
-            <i className="fa-solid fa-circle-xmark tcnv-wrong" />
-            {wrongCount}
-          </div>
+        <div className="gm-xep">
+          <button type="button" className="tg-nut gm-nut-goi-y" onClick={handleHint} disabled={!!feedback || hintsUsed[currentQ]}>
+            <i className="fas fa-lightbulb" aria-hidden="true"></i> {t("minigames.lich_su.btn_hint")}
+          </button>
+          <BanXepChu
+            nhan={{
+              chu: t("minigames.lich_su.tiles_label"),
+              dapAn: t("minigames.lich_su.answer_label"),
+              dung: t("minigames.lich_su.feedback_correct"),
+              sai: t("minigames.lich_su.feedback_wrong", { answer: cleanAnswer }),
+              kiemTra: t("minigames.lich_su.btn_check"),
+              xoa: t("minigames.lich_su.btn_clear"),
+              tiep: results.some((r) => r === null) ? t("minigames.lich_su.btn_next") : t("minigames.lich_su.btn_summary"),
+              lamLai: t("minigames.lich_su.btn_restart_game")
+            }}
+            chu={tiles}
+            daDat={placed}
+            dangKeo={dragging}
+            dapAn={cleanAnswer}
+            ketQua={feedback}
+            batDau={(e, idx) => {
+              if (feedback || placed.includes(idx)) return;
+              e.preventDefault();
+              const rect = e.currentTarget.getBoundingClientRect();
+              dragStartRef.current = {
+                tileIdx: idx,
+                startX: rect.left + rect.width / 2,
+                startY: rect.top + rect.height / 2,
+                started: false,
+              };
+            }}
+            boChu={handleBoxClick}
+            kiemTra={handleCheck}
+            xoa={handleClear}
+            tiep={handleNext}
+            lamLai={handleRestart}
+          />
         </div>
-      </div>
+      </section>
 
-      <div className={`tcnv-game${dragging ? " dragging" : ""}`}>
-        <div className="tcnv-left">
-          <div className="tcnv-clue-wrap">
-            <div className="tcnv-clue-header">
-              <i className="fa-solid fa-quote-left" />
-              <span>{t("minigames.lich_su.clue_header", { count: currentQ + 1 })}</span>
-              <button
-                className="tcnv-hint-btn"
-                onClick={handleHint}
-                disabled={!!feedback || hintsUsed[currentQ]}
-              >
-                <i className="fa-solid fa-lightbulb" />
-                {t("minigames.lich_su.btn_hint")}
-              </button>
-            </div>
-            <div className="tcnv-clue-content">
-              {question?.clue.split("\n").map((line, idx) => (
-                <p key={idx}>{line}</p>
-              ))}
-            </div>
-            <i className="fa-solid fa-quote-right tcnv-quote-right" />
-          </div>
-        </div>
-
-        <div className="tcnv-right">
-          <div className="tcnv-tiles-label">
-            <i className="fa-solid fa-puzzle-piece" /> {t("minigames.lich_su.tiles_label")}
-          </div>
-          <div className="tcnv-tiles-grid">
-            {tiles.map((letter, idx) => {
-              const isUsed = placed.includes(idx) || (dragging && dragging.tileIdx === idx);
-              return (
-                <div
-                  key={idx}
-                  className={`tcnv-tile${isUsed ? " used" : ""}`}
-                  onPointerDown={(e) => {
-                    if (feedback || placed.includes(idx)) return;
-                    e.preventDefault();
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    dragStartRef.current = {
-                      tileIdx: idx,
-                      startX: rect.left + rect.width / 2,
-                      startY: rect.top + rect.height / 2,
-                      started: false,
-                    };
-                  }}
-                >
-                  {letter}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="tcnv-answer-section">
-            <div className="tcnv-answer-label">{t("minigames.lich_su.answer_label")}</div>
-            <div className="tcnv-answer-row">{answerWordGroups}</div>
-          </div>
-
-          {feedback && (
-            <div className={`tcnv-feedback ${feedback === "correct" ? "success" : "fail"}`}>
-              {feedback === "correct" ? (
-                <>
-                  <i className="fa-solid fa-check-circle" /> {t("minigames.lich_su.feedback_correct")}
-                </>
-              ) : (
-                <>
-                  <i className="fa-solid fa-times-circle" /> {t("minigames.lich_su.feedback_wrong", { answer: cleanAnswer })}
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="tcnv-actions">
-            {!feedback ? (
-              <>
-                <button className="tcnv-btn tcnv-btn-check" onClick={handleCheck} disabled={placed.some((v) => v === null)}>
-                  <i className="fa-solid fa-paper-plane" />
-                  {t("minigames.lich_su.btn_check")}
-                </button>
-                <button className="tcnv-btn tcnv-btn-clear" onClick={handleClear}>
-                  <i className="fa-solid fa-eraser" />
-                  {t("minigames.lich_su.btn_clear")}
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="tcnv-btn tcnv-btn-next" onClick={handleNext}>
-                  <i className="fa-solid fa-arrow-right" />
-                  {results.some((r) => r === null) ? t("minigames.lich_su.btn_next") : t("minigames.lich_su.btn_summary")}
-                </button>
-                <button className="tcnv-btn tcnv-btn-clear" onClick={handleRestart}>
-                  <i className="fa-solid fa-rotate-right" />
-                  {t("minigames.lich_su.btn_restart_game")}
-                </button>
-              </>
-            )}
-          </div>
-
-          <div className="tcnv-dots">
-            {QUESTIONS.map((_, idx) => {
-              let cls = "tcnv-dot";
-              if (idx === currentQ) cls += " active";
-              if (results[idx] === true) cls += " done-correct";
-              if (results[idx] === false) cls += " done-wrong";
-              return <button key={idx} className={cls} onClick={() => handleGoTo(idx)} />;
-            })}
-          </div>
-        </div>
-      </div>
-
-      {dragging && (
-        <div
-          className={`tcnv-drag-ghost${dragging.snapBack ? " snap-back" : ""}`}
-          style={{ left: dragging.x, top: dragging.y }}
-        >
-          {tiles[dragging.tileIdx]}
-        </div>
-      )}
-
-      {dialog.open && (
-        <div className="tcnv-dialog-overlay" onClick={closeDialog}>
-          <div className="tcnv-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{dialog.title}</h3>
-            <p>{dialog.message}</p>
-            <div className="tcnv-dialog-actions">
-              {dialog.type === "confirm" && (
-                <button className="tcnv-dialog-btn ghost" onClick={closeDialog}>
-                  {t("minigames.lich_su.dialog_btn_cancel")}
-                </button>
-              )}
-              <button
-                className="tcnv-dialog-btn primary"
-                onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}
-              >
-                {dialog.type === "confirm" ? t("minigames.lich_su.dialog_btn_confirm") : t("minigames.lich_su.dialog_btn_ok")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
   );
 }

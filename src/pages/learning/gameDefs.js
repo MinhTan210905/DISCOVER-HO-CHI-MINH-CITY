@@ -9,6 +9,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/vi_tri/tao_do.png",
     totalQuestions: 5,
     route: "/tro-choi-vi-tri",
+    lesson: "/vi-tri",
+    nameKey: "learning_page.quiz.games.vi_tri.title",
     storageKey: "tc_vi_tri_state",
   },
   {
@@ -20,7 +22,9 @@ export const GAME_DEFS = [
     image: "/images/dia_ly_3.jpg",
     totalQuestions: 5,
     route: "/tro-choi-kinh-te",
-    storageKey: "tc_kinh_te_state_v2",
+    lesson: "/kinh-te",
+    nameKey: "learning_page.quiz.games.kinh_te.title",
+    storageKey: "tc_kinh_te_state_v3",
   },
   {
     id: "tro-choi-dia-li-tu-nhien",
@@ -31,6 +35,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/dia_li_tu_nhien/tui_mu_hong.png",
     totalQuestions: 10,
     route: "/tro-choi-dia-li-tu-nhien",
+    lesson: "/tu-nhien",
+    nameKey: "learning_page.quiz.games.tu_nhien.title",
     storageKey: "tc_dia_li_tu_nhien_state_v2",
   },
   {
@@ -42,6 +48,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/dan_cu/dau_bep_1.png",
     totalQuestions: 5,
     route: "/tro-choi-dan-cu",
+    lesson: "/dan-cu",
+    nameKey: "learning_page.quiz.games.dan_cu.title",
     storageKey: "tc_dan_cu_state",
   },
 
@@ -55,6 +63,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/di_tich_lich_su/ĐÌNH THẦN THẮNG TAM.jpg",
     totalQuestions: 9,
     route: "/tro-choi-di-tich-lich-su",
+    lesson: "/di-tich",
+    nameKey: "learning_page.quiz.games.di_tich.title",
     storageKey: "tc_ditichlichsu_state",
   },
   {
@@ -66,7 +76,9 @@ export const GAME_DEFS = [
     image: "/images/lich_su_3.jpg",
     totalQuestions: 14,
     route: "/tro-choi-nhan-vat-lich-su",
-    storageKey: "tc_nhanvatlichsu_state",
+    lesson: "/nhan-vat",
+    nameKey: "learning_page.quiz.games.nhan_vat.title",
+    storageKey: "tc_nhanvatlichsu_state_v2",
   },
 
   // ── VĂN HÓA ──
@@ -79,6 +91,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/am_thuc/p01_a7m2q.jpg",
     totalQuestions: 10,
     route: "/tro-choi-am-thuc",
+    lesson: "/am-thuc",
+    nameKey: "learning_page.quiz.games.am_thuc.title",
     storageKey: "tc_amthuc_state",
   },
   {
@@ -90,6 +104,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/lang_nghe/lang_nghe_01.jpg",
     totalQuestions: 5,
     route: "/tro-choi-lang-nghe",
+    lesson: "/lang-nghe",
+    nameKey: "learning_page.quiz.games.lang_nghe.title",
     storageKey: "tc_lang_nghe_state_v3",
   },
   {
@@ -101,6 +117,8 @@ export const GAME_DEFS = [
     image: "/images/tro_choi/le_hoi/Lễ hội Yang Va.jpg",
     totalQuestions: 8,
     route: "/tro-choi-le-hoi",
-    storageKey: "tc_le_hoi_state",
+    lesson: "/le-hoi",
+    nameKey: "learning_page.quiz.games.le_hoi.title",
+    storageKey: "tc_le_hoi_state_v2",
   },
 ];

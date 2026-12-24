@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiDiaLiTuNhien.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    const randomType = Math.floor(Math.random() * 3) + 1;
-    fireConfetti(randomType);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startDiaLi.mp3",
@@ -32,7 +24,7 @@ const BAG_COLORS = [
   {
     id: "cam",
     label: "Cam",
-    accent: "#f59e0b",
+    accent: "#f07f1f",
     full: "/images/tro_choi/dia_li_tu_nhien/tui_mu_cam.png",
     left: "/images/tro_choi/dia_li_tu_nhien/tui_mu_cam_trai.png",
     right: "/images/tro_choi/dia_li_tu_nhien/tui_mu_cam_phai.png",
@@ -40,7 +32,7 @@ const BAG_COLORS = [
   {
     id: "hong",
     label: "Hồng",
-    accent: "#fb7185",
+    accent: "#ee2f5b",
     full: "/images/tro_choi/dia_li_tu_nhien/tui_mu_hong.png",
     left: "/images/tro_choi/dia_li_tu_nhien/tui_mu_hong_trai.png",
     right: "/images/tro_choi/dia_li_tu_nhien/tui_mu_hong_phai.png",
@@ -48,7 +40,7 @@ const BAG_COLORS = [
   {
     id: "tim",
     label: "Tím",
-    accent: "#a855f7",
+    accent: "#8e2a8a",
     full: "/images/tro_choi/dia_li_tu_nhien/tui_mu_tim.png",
     left: "/images/tro_choi/dia_li_tu_nhien/tui_mu_tim_trai.png",
     right: "/images/tro_choi/dia_li_tu_nhien/tui_mu_tim_phai.png",
@@ -56,7 +48,7 @@ const BAG_COLORS = [
   {
     id: "xanh",
     label: "Xanh",
-    accent: "#22c55e",
+    accent: "#12a8b8",
     full: "/images/tro_choi/dia_li_tu_nhien/tui_mu_xanh.png",
     left: "/images/tro_choi/dia_li_tu_nhien/tui_mu_xanh_trai.png",
     right: "/images/tro_choi/dia_li_tu_nhien/tui_mu_xanh_phai.png",
@@ -245,11 +237,6 @@ export default function TroChoiDiaLiTuNhien() {
     return () => stopBGM();
   }, [stopBGM]);
 
-  useEffect(() => {
-    document.body.classList.add("page-tro-choi-dlt-active");
-    return () => document.body.classList.remove("page-tro-choi-dlt-active");
-  }, []);
-
   const answeredCount = results.filter((r) => r !== null).length;
   const correctCount = results.filter((r) => r === true).length;
   const allDone = answeredCount === TOTAL;
@@ -364,63 +351,79 @@ export default function TroChoiDiaLiTuNhien() {
 
   const attemptsLeft = MAX_ATTEMPTS - getAttempts();
 
-  return (
-    <div className="dlt-page">
-      {stage !== "done" && (
-        <div className="dlt-topbar">
-          <div className="dlt-topbar-left">
-            <Link to="/bai-tap" className="dlt-back">
-              <i className="fa-solid fa-arrow-left" />
-            </Link>
-            <div>
-              <h1 className="dlt-title-text">
-                <i className="fa-solid fa-leaf" style={{ color: '#22c55e', textShadow: 'none', WebkitTextFillColor: 'initial' }} />
-                <span>{t("minigames.tu_nhien.title")}</span>
-              </h1>
-              <p>{t("minigames.tu_nhien.subtitle")}</p>
-            </div>
-          </div>
-          <div className="dlt-topbar-right">
-            <div className="dlt-chip">
-              <i className="fa-solid fa-layer-group" />
-              {answeredCount}/{TOTAL}
-            </div>
-            <div className="dlt-chip">
-              <i className="fa-solid fa-circle-check" />
-              {correctCount}
-            </div>
-          </div>
-        </div>
-      )}
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={t("minigames.tu_nhien.dialog_restart_title")}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.tu_nhien.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.tu_nhien.dialog_btn_confirm"), lam: confirmDialog }
+          : { nhan: t("minigames.tu_nhien.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
 
+  if (stage === "done") {
+    return (
+      <KetQua
+        ma="dia-li-tu-nhien"
+        tieuDe={t("minigames.tu_nhien.end_title")}
+        loi={t("minigames.tu_nhien.end_stat_correct", { correct: correctCount, total: TOTAL })}
+        diem={correctCount * 10}
+        sao={correctCount >= 8 ? 3 : correctCount >= 5 ? 2 : correctCount >= 3 ? 1 : 0}
+        phaoHoa={justFinished ? () => fireConfetti(Math.floor(Math.random() * 3) + 1) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.tu_nhien.btn_play_again", { count: attemptsLeft }), lam: handleRestart }
+            : { nhan: t("minigames.tu_nhien.btn_out_of_attempts") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
+    );
+  }
+
+  const mauDang = getBagColor(activeBag?.colorId);
+  const daTraLoi = selectedAnswer !== null;
+  const traLoiDung = daTraLoi && selectedAnswer === currentQuestion?.correctIndex;
+
+  return (
+    <KhungTroChoi
+      ma="dia-li-tu-nhien"
+      ten={t("minigames.tu_nhien.title")}
+      phu={t("minigames.tu_nhien.subtitle")}
+      so={[
+        [t("minigames.common.opened"), `${answeredCount}/${TOTAL}`],
+        [t("minigames.common.correct"), correctCount],
+      ]}
+      vach={{ ketQua: bags.map((b) => results[b.questionIndex]), dang: activeBag ? bags.indexOf(activeBag) : -1 }}
+    >
       {stage === "bags" && (
-        <section className="dlt-bags">
-          <div className="dlt-bags-head">
+        <section className="tm nd-khung">
+          <div className="tm-moi">
             <h2>{t("minigames.tu_nhien.bags_head")}</h2>
-            <span className="dlt-bags-sub">{t("minigames.tu_nhien.bags_sub", { count: TOTAL - answeredCount })}</span>
+            <p>{t("minigames.tu_nhien.bags_sub", { count: TOTAL - answeredCount })}</p>
           </div>
-          <div className="dlt-bag-grid">
+          <div className="tm-ke">
             {bags.map((bag, idx) => {
               const color = getBagColor(bag.colorId);
+              const kq = results[bag.questionIndex];
               return (
                 <button
                   key={bag.id}
-                  className={`dlt-bag ${bag.status}`}
-                  data-color={bag.colorId}
-                  style={{ "--bag-accent": color?.accent }}
+                  type="button"
+                  className={`tm-tui tm-${bag.status}`}
                   onClick={() => handleBagClick(bag.id)}
                   disabled={bag.status !== "closed"}
+                  aria-label={t("minigames.tu_nhien.bag_label", { count: idx + 1 })}
                 >
-                  <div className="dlt-bag-img">
-                    <img className="bag-full" src={color?.full} alt="" />
-                    <img className="bag-left" src={color?.left} alt="" />
-                    <img className="bag-right" src={color?.right} alt="" />
-                  </div>
-                  <div className="dlt-bag-label">{t("minigames.tu_nhien.bag_label", { count: idx + 1 })}</div>
+                  <TuiMu mau={color} />
+                  <b aria-hidden="true">{idx + 1}</b>
                   {bag.status === "done" && (
-                    <div className="dlt-bag-done">
-                      <i className="fa-solid fa-check" />
-                    </div>
+                    <i className={kq ? "fas fa-check tm-dung" : "fas fa-xmark tm-sai"} aria-hidden="true"></i>
                   )}
                 </button>
               );
@@ -430,112 +433,51 @@ export default function TroChoiDiaLiTuNhien() {
       )}
 
       {stage === "question" && currentQuestion && (
-        <section className="dlt-question">
-          <div className="dlt-question-card">
-            <div className="dlt-question-label">
-              {t("minigames.tu_nhien.q_label", { current: (activeBag?.questionIndex || 0) + 1, total: TOTAL })}
-            </div>
-            <h3>{currentQuestion.question}</h3>
-            <div className="dlt-options">
+        <section className="tm-hoi" style={{ "--tui": mauDang?.accent }}>
+          <div className="tm-hoi-tui" aria-hidden="true">
+            <TuiMu mau={mauDang} />
+          </div>
+          <div className="tm-hoi-noi">
+            <p>{t("minigames.tu_nhien.q_label", { current: (activeBag?.questionIndex || 0) + 1, total: TOTAL })}</p>
+            <h2>{currentQuestion.question}</h2>
+            <div className="tm-chon">
               {currentQuestion.options.map((opt, idx) => {
-                const isChosen = selectedAnswer === idx;
-                const isCorrect = currentQuestion.correctIndex === idx;
-                const showResult = selectedAnswer !== null;
+                let cls = "";
+                if (daTraLoi) cls = idx === currentQuestion.correctIndex ? "tm-o-dung" : idx === selectedAnswer ? "tm-o-sai" : "tm-o-mo";
                 return (
-                  <button
-                    key={idx}
-                    className={`dlt-option${showResult && isCorrect ? " correct" : ""
-                      }${showResult && isChosen && !isCorrect ? " wrong" : ""}${showResult ? " disabled" : ""
-                      }`}
-                    onClick={() => handleAnswer(idx)}
-                  >
-                    <span className="dlt-option-letter">
-                      {String.fromCharCode(65 + idx)}
-                    </span>
-                    <span className="dlt-option-text">{opt}</span>
+                  <button key={idx} type="button" className={cls} onClick={() => handleAnswer(idx)} disabled={daTraLoi}>
+                    <b aria-hidden="true">{String.fromCharCode(65 + idx)}</b> <span>{opt}</span>
                   </button>
                 );
               })}
             </div>
-
-            {selectedAnswer !== null && (
-              <div className="dlt-question-actions">
-                <div className={`dlt-result ${selectedAnswer === currentQuestion.correctIndex ? "ok" : "fail"}`}>
-                  {selectedAnswer === currentQuestion.correctIndex ? t("minigames.tu_nhien.feedback_correct") : t("minigames.tu_nhien.feedback_wrong")}
-                </div>
-                <button className="dlt-btn" onClick={handleBackToBags}>
-                  {allDone ? t("minigames.tu_nhien.btn_view_summary") : t("minigames.tu_nhien.btn_back_bags")}
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {stage === "done" && (
-        <section className="dlt-done">
-          {justFinished && <ConfettiOnMount />}
-          <div className="dlt-done-card">
-            <div className="dlt-done-icon">
-              <i className="fa-solid fa-trophy" />
-            </div>
-            <h2 dangerouslySetInnerHTML={{ __html: t("minigames.tu_nhien.end_title") }} />
-            <p dangerouslySetInnerHTML={{ __html: t("minigames.tu_nhien.end_stat_correct", { correct: correctCount, total: TOTAL }) }} />
-
-            <div className="dlt-done-stats">
-              <div className="dlt-done-stat">
-                <div className="dlt-done-stat-num">{correctCount * 10}</div>
-                <div className="dlt-done-stat-label">{t("minigames.tu_nhien.end_stat_score_label")}</div>
-              </div>
-              <div className="dlt-done-stat">
-                <div className="dlt-done-stat-num">{correctCount}/{TOTAL}</div>
-                <div className="dlt-done-stat-label">{t("minigames.tu_nhien.end_stat_correct_label")}</div>
-              </div>
-              <div className="dlt-done-stat">
-                <div className="dlt-done-stat-num">{correctCount >= 8 ? "⭐⭐⭐" : correctCount >= 5 ? "⭐⭐" : correctCount >= 3 ? "⭐" : "—"}</div>
-                <div className="dlt-done-stat-label">{t("minigames.tu_nhien.end_stat_rating_label")}</div>
-              </div>
-            </div>
-
-            <div className="dlt-done-actions">
-              {attemptsLeft > 0 ? (
-                <button className="dlt-btn primary" onClick={handleRestart}>
-                  <i className="fa-solid fa-rotate-right" />
-                  {t("minigames.tu_nhien.btn_play_again", { count: attemptsLeft })}
-                </button>
-              ) : (
-                <span className="dlt-btn disabled">
-                  <i className="fa-solid fa-lock" />
-                  {t("minigames.tu_nhien.btn_out_of_attempts")}
-                </span>
+            <div className="tm-sau" aria-live="polite">
+              {daTraLoi && (
+                <>
+                  <strong>{traLoiDung ? t("minigames.tu_nhien.feedback_correct") : t("minigames.tu_nhien.feedback_wrong")}</strong>
+                  <button type="button" className="tg-nut" onClick={handleBackToBags}>
+                    {allDone ? t("minigames.tu_nhien.btn_view_summary") : t("minigames.tu_nhien.btn_back_bags")}
+                    <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  </button>
+                </>
               )}
-              <Link to="/bai-tap" className="dlt-btn ghost">
-                <i className="fa-solid fa-arrow-left" />
-                {t("minigames.tu_nhien.btn_back_learning")}
-              </Link>
             </div>
           </div>
         </section>
       )}
 
-      {dialog.open && (
-        <div className="dlt-dialog-overlay" onClick={closeDialog}>
-          <div className="dlt-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{t("minigames.tu_nhien.dialog_restart_title")}</h3>
-            <p>{dialog.message}</p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-              {dialog.type === "confirm" && (
-                <button className="dlt-btn ghost" style={{ background: '#f1f5f9', color: '#0f172a', border: '1px solid #cbd5e1' }} onClick={closeDialog}>
-                  {t("minigames.tu_nhien.dialog_btn_cancel")}
-                </button>
-              )}
-              <button className="dlt-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                {dialog.type === "confirm" ? t("minigames.tu_nhien.dialog_btn_confirm") : t("minigames.tu_nhien.dialog_btn_ok")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
+  );
+}
+
+/** Túi nguyên và hai nửa túi, khi xé thì hai nửa bay ra hai bên */
+function TuiMu({ mau }) {
+  return (
+    <span className="tm-hinh">
+      <img className="tm-nguyen" src={mau?.full} alt="" />
+      <img className="tm-trai" src={mau?.left} alt="" />
+      <img className="tm-phai" src={mau?.right} alt="" />
+    </span>
   );
 }

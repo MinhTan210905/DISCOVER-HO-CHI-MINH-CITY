@@ -1,16 +1,10 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiKinhTe.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
+import { HINH_TU_KHOA } from "./OChuKinhTe";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount() {
-  useEffect(() => {
-    fireConfetti(3);
-  }, []);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startKinhTe.mp3",
@@ -174,7 +168,7 @@ export default function TroChoiKinhTe() {
     return s;
   }, [i18n.language]);
 
-  const [grid, setGrid] = useState(saved?.grid || generateWordSearch(TARGET_WORDS, ALPHABET));
+  const [grid, setGrid] = useState(() => saved?.grid || generateWordSearch(TARGET_WORDS, ALPHABET));
   const [screen, setScreen] = useState(saved?.screen ?? "play");
   const [results, setResults] = useState(saved?.results ?? Array(TOTAL).fill(null));
   const [foundPaths, setFoundPaths] = useState(saved?.foundPaths ?? []);
@@ -221,11 +215,6 @@ export default function TroChoiKinhTe() {
 
   const correctCount = results.filter((r) => r === true).length;
   const attemptsLeft = MAX_ATTEMPTS - getAttempts();
-
-  useEffect(() => {
-    document.body.classList.add("page-tro-choi-kinh-te-active");
-    return () => document.body.classList.remove("page-tro-choi-kinh-te-active");
-  }, []);
 
   useEffect(() => {
     saveState({ screen, results, foundPaths, grid, finishedOnce: finishedRef.current, lng: i18n.language });
@@ -388,172 +377,128 @@ export default function TroChoiKinhTe() {
     return -1;
   };
 
+  /* Từ này được tìm ra thứ mấy, để dòng chữ cùng màu với vệt trên bảng */
+  const thuTuTim = (tu) =>
+    foundPaths.findIndex((duong) => {
+      const chu = duong.map((o) => grid[o.r][o.c]);
+      return chu.join("") === tu || chu.reverse().join("") === tu;
+    });
+
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.kinh_te.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.kinh_te.dialog_btn_confirm"), lam: confirmDialog }
+          : { nhan: t("minigames.kinh_te.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
+
   if (screen === "finish") {
-    const score = Math.round((correctCount / TOTAL) * 100);
-    const stars = correctCount >= 4 ? 3 : correctCount >= 3 ? 2 : correctCount >= 1 ? 1 : 0;
-    
     return (
-      <div className="tk-page">
-        {justFinished && correctCount === TOTAL && <ConfettiOnMount />}
-        <div className="tk-done">
-          <div className="tk-done-icon">
-            <i className="fa-solid fa-gamepad" />
-          </div>
-          <h2 dangerouslySetInnerHTML={{ __html: t("minigames.kinh_te.end_title") }} />
-          <p dangerouslySetInnerHTML={{ __html: t("minigames.kinh_te.end_stat_words", { correct: correctCount, total: TOTAL }) }} />
-          
-          <div className="tk-done-stats">
-              <div className="tk-done-stat">
-                  <div className="tk-done-stat-num">{score}</div>
-                  <div className="tk-done-stat-label">{t("minigames.kinh_te.end_stat_score_label")}</div>
-              </div>
-              <div className="tk-done-stat">
-                  <div className="tk-done-stat-num">{correctCount}/{TOTAL}</div>
-                  <div className="tk-done-stat-label">{t("minigames.kinh_te.end_stat_correct_label")}</div>
-              </div>
-              <div className="tk-done-stat">
-                  <div className="tk-done-stat-num">
-                      {stars === 3 ? "⭐⭐⭐" : stars === 2 ? "⭐⭐" : stars === 1 ? "⭐" : "—"}
-                  </div>
-                  <div className="tk-done-stat-label">{t("minigames.kinh_te.end_stat_rating_label")}</div>
-              </div>
-          </div>
-
-          <div className="tk-done-actions">
-            {attemptsLeft > 0 ? (
-              <button className="tk-btn primary" onClick={handleRestart}>
-                <i className="fa-solid fa-rotate-right" /> {t("minigames.kinh_te.btn_play_again", { count: attemptsLeft })}
-              </button>
-            ) : (
-              <span className="tk-btn disabled">
-                <i className="fa-solid fa-lock" /> {t("minigames.kinh_te.btn_out_of_attempts")}
-              </span>
-            )}
-            <Link to="/bai-tap" className="tk-btn ghost">
-              <i className="fa-solid fa-arrow-left" /> {t("minigames.kinh_te.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
-
-        {dialog.open && (
-            <div className="tk-dialog-overlay" onClick={closeDialog}>
-                <div className="tk-dialog" onClick={(e) => e.stopPropagation()}>
-                    <h3>{dialog.title}</h3>
-                    <p>{dialog.message}</p>
-                    <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-                        {dialog.type === "confirm" && (
-                            <button className="tk-dlg-btn ghost" onClick={closeDialog}>
-                                {t("minigames.kinh_te.dialog_btn_cancel")}
-                            </button>
-                        )}
-                        <button className="tk-dlg-btn blue" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                            {dialog.type === "confirm" ? t("minigames.kinh_te.dialog_btn_confirm") : t("minigames.kinh_te.dialog_btn_ok")}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        )}
-      </div>
+      <KetQua
+        ma="kinh-te"
+        tieuDe={t("minigames.kinh_te.end_title")}
+        loi={t("minigames.kinh_te.end_stat_words", { correct: correctCount, total: TOTAL })}
+        diem={Math.round((correctCount / TOTAL) * 100)}
+        sao={correctCount >= 4 ? 3 : correctCount >= 3 ? 2 : correctCount >= 1 ? 1 : 0}
+        phaoHoa={justFinished && correctCount === TOTAL ? () => fireConfetti(3) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.kinh_te.btn_play_again", { count: attemptsLeft }), lam: handleRestart }
+            : { nhan: t("minigames.kinh_te.btn_out_of_attempts") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
   return (
-    <div className="tk-page">
-      <div className="tk-topbar">
-        <div className="tk-topbar-left">
-            <Link to="/bai-tap" className="tk-back">
-                <i className="fa-solid fa-arrow-left" />
-            </Link>
-            <div>
-                <h1>
-                    <i className="fa-solid fa-search" /> {t("minigames.kinh_te.title")}
-                </h1>
-                <p>{t("minigames.kinh_te.subtitle", { count: TOTAL })}</p>
-            </div>
+    <KhungTroChoi
+      ma="kinh-te"
+      ten={t("minigames.kinh_te.title")}
+      phu={t("minigames.kinh_te.subtitle", { count: TOTAL })}
+      so={[
+        [t("minigames.common.found"), `${correctCount}/${TOTAL}`],
+        [
+          t("minigames.common.attempts"),
+          <button key="luot" type="button" className="oc-luot" onClick={handleRestart} title={t("minigames.kinh_te.dialog_restart_title")}>
+            {getAttempts()}/{MAX_ATTEMPTS} <i className="fas fa-rotate-right" aria-hidden="true"></i>
+          </button>,
+        ],
+      ]}
+      vach={{ ketQua: results, dang: -1 }}
+    >
+      <section className="oc nd-khung">
+        <div
+          className="oc-bang"
+          onPointerLeave={(e) => {
+            // Nhấc ngón tay cũng tính là "rời bảng", nên chỉ hủy khi con trỏ chuột đi ra ngoài
+            if (e.pointerType === "touch") return;
+            setIsDragging(false);
+            setDragStart(null);
+            setDragEnd(null);
+          }}
+        >
+          {grid.map((row, r) =>
+            row.map((letter, c) => {
+              const selected = isCellSelected(r, c);
+              const foundIdx = getFoundColorIndex(r, c);
+              const isStartPivot = isTwoClickMode && dragStart && dragStart.r === r && dragStart.c === c;
+
+              let cls = "oc-chu";
+              if (selected) cls += " oc-dang";
+              if (isStartPivot) cls += " oc-dau-moi";
+              if (!selected && foundIdx !== -1) cls += ` oc-ra oc-ra-${foundIdx % 5}`;
+
+              return (
+                <div
+                  key={`${r}-${c}`}
+                  className={cls}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    // Trên điện thoại, ngón tay bị "giữ" ở ô đầu tiên; thả ra thì mới kéo qua ô khác được
+                    if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+                    handlePointerDown(r, c);
+                  }}
+                  onPointerEnter={() => handlePointerEnter(r, c)}
+                >
+                  {letter}
+                </div>
+              );
+            })
+          )}
         </div>
-        <div className="tk-topbar-right">
-            <div className="tk-chip tk-chip-score">
-                <i className="fa-solid fa-circle-check" /> {correctCount}/{TOTAL}
-            </div>
-            <button className="tk-chip" onClick={handleRestart} style={{cursor: "pointer", border: "1px dashed var(--tk-primary)"}} title={t("minigames.kinh_te.chip_attempts")}>
-                <i className="fa-solid fa-rotate" /> {getAttempts()}/{MAX_ATTEMPTS}
+
+        <div className="oc-tu">
+          <h2>{t("minigames.kinh_te.sidebar_title")}</h2>
+          <ul>
+            {TARGET_WORDS.map((w, i) => {
+              const Hinh = HINH_TU_KHOA[i];
+              return (
+                <li key={i} className={results[i] ? `oc-xong oc-mau-${thuTuTim(w.text) % 5}` : undefined}>
+                  {Hinh ? <Hinh /> : null}
+                  <span>{w.display}</span>
+                  {results[i] ? <i className="fas fa-check" aria-hidden="true"></i> : null}
+                </li>
+              );
+            })}
+          </ul>
+          {correctCount === TOTAL && (
+            <button type="button" className="tg-nut" onClick={handleViewSummary}>
+              {t("minigames.kinh_te.btn_view_result")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
+          )}
         </div>
-      </div>
-
-      <section className="tk-stage tk-play">
-          <div className="tk-game-layout">
-              {/* Board */}
-              <div className="tk-board-container" onPointerLeave={() => { setIsDragging(false); setDragStart(null); setDragEnd(null); }}>
-                  <div className="tk-grid">
-                      {grid.map((row, r) => 
-                          row.map((letter, c) => {
-                              const selected = isCellSelected(r, c);
-                              const foundIdx = getFoundColorIndex(r, c);
-                              const isStartPivot = isTwoClickMode && dragStart && dragStart.r === r && dragStart.c === c;
-
-                              let cls = "tk-cell";
-                              if (selected) cls += " selected";
-                              if (isStartPivot) cls += " start-pivot";
-                              if (!selected && foundIdx !== -1) cls += ` found found-color-${foundIdx % 5}`;
-
-                              return (
-                                  <div 
-                                      key={`${r}-${c}`} 
-                                      className={cls}
-                                      onPointerDown={(e) => { e.preventDefault(); handlePointerDown(r, c); }}
-                                      onPointerEnter={() => handlePointerEnter(r, c)}
-                                  >   
-                                      <span className="tk-letter">{letter}</span>
-                                  </div>
-                              );
-                          })
-                      )}
-                  </div>
-              </div>
-
-              {/* Sidebar Words */}
-              <div className="tk-sidebar">
-                  <h3 className="tk-sidebar-title">{t("minigames.kinh_te.sidebar_title")}</h3>
-                  <ul className="tk-word-list">
-                      {TARGET_WORDS.map((w, i) => (
-                          <li key={i} className={`tk-word-item ${results[i] ? "found" : ""}`}>
-                              {results[i] ? <i className="fa-solid fa-check-circle tk-word-check"></i> : <i className="fa-regular fa-circle tk-word-uncheck"></i>}
-                              <span>{w.display}</span>
-                          </li>
-                      ))}
-                  </ul>
-
-                  {correctCount === TOTAL && (
-                      <div className="tk-play-actions">
-                          <button className="tk-btn primary tk-summary-btn glow" onClick={handleViewSummary}>
-                              <i className="fa-solid fa-star" /> {t("minigames.kinh_te.btn_view_result")}
-                          </button>
-                      </div>
-                  )}
-              </div>
-          </div>
       </section>
 
-      {dialog.open && (
-        <div className="tk-dialog-overlay" onClick={closeDialog}>
-            <div className="tk-dialog" onClick={(e) => e.stopPropagation()}>
-                <h3>{dialog.title}</h3>
-                <p>{dialog.message}</p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
-                    {dialog.type === "confirm" && (
-                        <button className="tk-dlg-btn ghost" onClick={closeDialog}>
-                            {t("minigames.kinh_te.dialog_btn_cancel")}
-                        </button>
-                    )}
-                    <button className="tk-dlg-btn blue" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                        {dialog.type === "confirm" ? t("minigames.kinh_te.dialog_btn_confirm") : t("minigames.kinh_te.dialog_btn_ok")}
-                    </button>
-                </div>
-            </div>
-        </div>
-      )}
-
-    </div>
+      {hopThoai}
+    </KhungTroChoi>
   );
 }

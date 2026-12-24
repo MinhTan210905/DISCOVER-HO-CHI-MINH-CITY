@@ -988,6 +988,26 @@
     }
   },
   "minigames": {
+    "common": {
+      "back": "Review games",
+      "question": "Question",
+      "correct": "Correct",
+      "wrong": "Wrong",
+      "attempts": "Attempts",
+      "found": "Found",
+      "linked": "Matched",
+      "opened": "Opened",
+      "placed": "Placed",
+      "time": "Time",
+      "points": "points",
+      "stars": "{{count}} out of 3 stars",
+      "go_to": "Go to question {{count}}",
+      "next_stop": "Next stop: {{name}}",
+      "lesson": "Review the lesson",
+      "clue_image": "Picture clue for the dish",
+      "empty_box": "Empty box {{count}}",
+      "photo": "Photo {{count}}"
+    },
     "am_thuc": {
       "title": "Guess the Image",
       "subtitle": "Look at the image and guess the Saigon dish",

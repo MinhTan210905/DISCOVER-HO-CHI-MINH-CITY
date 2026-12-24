@@ -1,16 +1,9 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiLeHoi.css";
+import { KhungTroChoi, KetQua, HopThoai } from "./KhungTroChoi";
 import { reportGameResult } from "../../services/scoreService";
-
-function ConfettiOnMount({ amount = 3 }) {
-  useEffect(() => {
-    fireConfetti(amount);
-  }, [amount]);
-  return null;
-}
 
 const AUDIO_MAP = {
   start: "/audio/startLeHoi.mp3",
@@ -38,7 +31,6 @@ const FESTIVALS_IMAGES = [
   { id: 8, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Lái Thiêu mùa trái chín.jpg" },
 ];
 
-const TOTAL_COUNT = 8;
 const STATE_KEY = "tc_le_hoi_state_v2";
 const BT_KEY = "bt_game_progress";
 const GAME_ID = "tro-choi-le-hoi";
@@ -177,11 +169,6 @@ export default function TroChoiLeHoi() {
   const wrongCount = results.filter((r) => r === false).length;
 
   useEffect(() => {
-    document.body.classList.add("page-tro-choi-le-hoi-active");
-    return () => document.body.classList.remove("page-tro-choi-le-hoi-active");
-  }, []);
-
-  useEffect(() => {
     saveState({ currentQ, results, finished, order, selected, checked });
     syncProgress(results, TOTAL);
   }, [currentQ, results, finished, order, selected, checked, TOTAL]);
@@ -299,222 +286,128 @@ export default function TroChoiLeHoi() {
     closeDialog();
   }, [dialog, closeDialog, finished, playBGM, TOTAL, FESTIVALS]);
 
+  const hopThoai = (
+    <HopThoai
+      mo={dialog.open}
+      tieuDe={dialog.title}
+      loi={dialog.message}
+      huy={dialog.type === "confirm" ? t("minigames.le_hoi.dialog_btn_cancel") : null}
+      dongY={
+        dialog.type === "confirm"
+          ? { nhan: t("minigames.le_hoi.dialog_btn_confirm"), lam: confirmDialog }
+          : { nhan: t("minigames.le_hoi.dialog_btn_ok"), lam: closeDialog }
+      }
+      dong={closeDialog}
+    />
+  );
+
   if (finished) {
-    const score = Math.round((correctCount / TOTAL) * 100);
-    const stars = correctCount >= 7 ? 3 : correctCount >= 4 ? 2 : correctCount >= 2 ? 1 : 0;
-    const endIcon = stars === 3 ? "fa-trophy" : stars === 2 ? "fa-medal" : "fa-star";
     const attemptsLeft = MAX_ATTEMPTS - getAttempts();
 
     return (
-      <div className="lh-page">
-        {justFinished && <ConfettiOnMount />}
-        <div className="lh-end">
-          <div className="lh-end-icon">
-            <i className={`fa-solid ${endIcon}`} />
-          </div>
-          <h2 dangerouslySetInnerHTML={{ __html: t("minigames.le_hoi.end_title") }} />
-          <p dangerouslySetInnerHTML={{ __html: t("minigames.le_hoi.end_stat_msg", { correct: correctCount, total: TOTAL }) }} />
-
-          <div className="lh-end-stats">
-            <div className="lh-end-stat">
-              <div className="lh-end-stat-num">{score}</div>
-              <div className="lh-end-stat-label">{t("minigames.le_hoi.end_stat_score_label")}</div>
-            </div>
-            <div className="lh-end-stat">
-              <div className="lh-end-stat-num">{correctCount}/{TOTAL}</div>
-              <div className="lh-end-stat-label">{t("minigames.le_hoi.end_stat_correct_label")}</div>
-            </div>
-            <div className="lh-end-stat">
-              <div className="lh-end-stat-num">{"⭐".repeat(stars) || "—"}</div>
-              <div className="lh-end-stat-label">{t("minigames.le_hoi.end_stat_rating_label")}</div>
-            </div>
-          </div>
-
-          <div className="lh-end-actions">
-            {attemptsLeft > 0 ? (
-              <button className="lh-end-btn primary" onClick={handleRestart}>
-                <i className="fa-solid fa-rotate-right" />
-                {t("minigames.le_hoi.btn_play_again", { count: attemptsLeft })}
-              </button>
-            ) : (
-              <span className="lh-end-btn disabled">
-                <i className="fa-solid fa-lock" />
-                {t("minigames.le_hoi.btn_out_of_attempts")}
-              </span>
-            )}
-            <Link to="/bai-tap" className="lh-end-btn secondary">
-              <i className="fa-solid fa-arrow-left" />
-              {t("minigames.le_hoi.btn_back_learning")}
-            </Link>
-          </div>
-        </div>
-
-        {dialog.open && (
-          <div className="lh-dialog-overlay" onClick={closeDialog}>
-            <div className="lh-dialog" onClick={(e) => e.stopPropagation()}>
-              <h3>{dialog.title}</h3>
-              <p>{dialog.message}</p>
-              <div className="lh-dialog-actions">
-                {dialog.type === "confirm" && (
-                  <button className="lh-dialog-btn ghost" onClick={closeDialog}>
-                    {t("minigames.le_hoi.dialog_btn_cancel")}
-                  </button>
-                )}
-                <button className="lh-dialog-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                  {dialog.type === "confirm" ? t("minigames.le_hoi.dialog_btn_confirm") : t("minigames.le_hoi.dialog_btn_ok")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      <KetQua
+        ma="le-hoi"
+        tieuDe={t("minigames.le_hoi.end_title")}
+        loi={t("minigames.le_hoi.end_stat_msg", { correct: correctCount, total: TOTAL })}
+        diem={Math.round((correctCount / TOTAL) * 100)}
+        sao={correctCount >= 7 ? 3 : correctCount >= 4 ? 2 : correctCount >= 2 ? 1 : 0}
+        phaoHoa={justFinished ? () => fireConfetti(3) : null}
+        choiLai={
+          attemptsLeft > 0
+            ? { nhan: t("minigames.le_hoi.btn_play_again", { count: attemptsLeft }), lam: handleRestart }
+            : { nhan: t("minigames.le_hoi.btn_out_of_attempts") }
+        }
+      >
+        {hopThoai}
+      </KetQua>
     );
   }
 
   const isCorrectRound = checked && results[currentQ] === true;
-  const isWrongRound = checked && results[currentQ] === false;
 
   return (
-    <div className="lh-page">
-      <div className="lh-topbar">
-        <div className="lh-topbar-left">
-          <Link to="/bai-tap" className="lh-back">
-            <i className="fa-solid fa-arrow-left" />
-          </Link>
-          <div>
-            <h1>
-              <i className="fa-solid fa-masks-theater" />
-              {t("minigames.le_hoi.title")}
-            </h1>
-            <p>{t("minigames.le_hoi.subtitle")}</p>
-          </div>
+    <KhungTroChoi
+      ma="le-hoi"
+      ten={t("minigames.le_hoi.title")}
+      phu={t("minigames.le_hoi.subtitle")}
+      so={[
+        [t("minigames.common.question"), `${currentQ + 1}/${TOTAL}`],
+        [t("minigames.common.correct"), correctCount],
+        [t("minigames.common.wrong"), wrongCount],
+      ]}
+      vach={{ ketQua: results, dang: currentQ, chon: handleGoTo }}
+    >
+      <section className="hoi">
+        <div className="hoi-anh">
+          <img key={festival?.imageUrl} src={festival?.imageUrl} alt="" />
+          <DayDen />
+          <h2>{festival?.name}</h2>
         </div>
-        <div className="lh-score-bar">
-          <div className="lh-score-item">
-            <i className="fa-solid fa-circle-question lh-qnum" />
-            {currentQ + 1}/{TOTAL}
-          </div>
-          <div className="lh-score-item">
-            <i className="fa-solid fa-circle-check lh-correct" />
-            {correctCount}
-          </div>
-          <div className="lh-score-item">
-            <i className="fa-solid fa-circle-xmark lh-wrong" />
-            {wrongCount}
-          </div>
-        </div>
-      </div>
 
-      <div className={`lh-game-container ${isWrongRound ? "error-active" : ""}`}>
-        <div className="lh-main-content">
-          <div className="lh-image-section">
-            <div className="lh-image-wrap">
-              <img src={festival?.imageUrl} alt={festival?.name} />
-              <div className="lh-image-number">{currentQ + 1}</div>
-            </div>
-            <div className="lh-festival-name">
-              <i className="fa-solid fa-landmark" />
-              {festival?.name}
-            </div>
-          </div>
+        <div className="hoi-chon">
+          <p>{t("minigames.le_hoi.tags_label")}</p>
+          <div className="hoi-tu">
+            {shuffledOptions.map((opt) => {
+              const isSelected = !!selected[opt.idx];
+              let cls = "";
+              if (!checked) cls = isSelected ? "hoi-dang" : "";
+              else if (isSelected) cls = opt.isCorrect ? "hoi-dung" : "hoi-sai";
+              else cls = opt.isCorrect ? "hoi-sot" : "hoi-mo";
 
-          <div className="lh-interact-section">
-            <div className="lh-tags-label">{t("minigames.le_hoi.tags_label")}</div>
-            <div className="lh-tags-grid">
-              {shuffledOptions.map((opt) => {
-                const isSelected = !!selected[opt.idx];
-                const showResult = checked;
-                let tagClass = "lh-tag";
-
-                if (isSelected && !showResult) tagClass += " selected";
-                if (showResult && isSelected && opt.isCorrect) tagClass += " correct";
-                if (showResult && isSelected && !opt.isCorrect) tagClass += " wrong";
-                if (showResult && !isSelected && opt.isCorrect) tagClass += " missed";
-
-                return (
-                  <button key={opt.idx} className={tagClass} onClick={() => handleTagClick(opt.idx)} disabled={checked}>
-                    {isSelected && !showResult && <i className="fa-solid fa-check lh-tag-check" />}
-                    {showResult && isSelected && opt.isCorrect && <i className="fa-solid fa-check lh-tag-check" />}
-                    {showResult && isSelected && !opt.isCorrect && <i className="fa-solid fa-xmark lh-tag-x" />}
-                    <span>{opt.text}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {checked && (
-              <div className={`lh-feedback ${isCorrectRound ? "success" : "fail"}`}>
-                {isCorrectRound ? (
-                  <>
-                    <i className="fa-solid fa-check-circle" /> {t("minigames.le_hoi.feedback_correct")}
-                  </>
-                ) : (
-                  <>
-                    <i className="fa-solid fa-times-circle" /> {t("minigames.le_hoi.feedback_wrong")}
-                  </>
-                )}
-              </div>
-            )}
-
-            <div className="lh-actions">
-              {!checked ? (
-                <>
-                  <button className="lh-btn lh-btn-check" onClick={handleCheck} disabled={Object.keys(selected).length === 0}>
-                    <i className="fa-solid fa-wand-magic-sparkles" />
-                    {t("minigames.le_hoi.btn_check")}
-                  </button>
-                  <button className="lh-btn lh-btn-clear" onClick={() => setSelected({})}>
-                    <i className="fa-solid fa-eraser" />
-                    {t("minigames.le_hoi.btn_clear")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button className="lh-btn lh-btn-next" onClick={handleNext}>
-                    <i className="fa-solid fa-arrow-right" />
-                    {results.some((r) => r === null) ? t("minigames.le_hoi.btn_next") : t("minigames.le_hoi.btn_summary")}
-                  </button>
-                  <button className="lh-btn lh-btn-clear" onClick={handleRestart}>
-                    <i className="fa-solid fa-rotate-right" />
-                    {t("minigames.le_hoi.btn_restart_game")}
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="lh-dots">
-              {FESTIVALS.map((_, idx) => {
-                let cls = "lh-dot";
-                if (idx === currentQ) cls += " active";
-                if (results[idx] === true) cls += " done-correct";
-                if (results[idx] === false) cls += " done-wrong";
-                return (
-                  <button key={idx} className={cls} onClick={() => handleGoTo(idx)} />
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {dialog.open && (
-        <div className="lh-dialog-overlay" onClick={closeDialog}>
-          <div className="lh-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{dialog.title}</h3>
-            <p>{dialog.message}</p>
-            <div className="lh-dialog-actions">
-              {dialog.type === "confirm" && (
-                <button className="lh-dialog-btn ghost" onClick={closeDialog}>
-                  {t("minigames.le_hoi.dialog_btn_cancel")}
+              return (
+                <button key={opt.idx} type="button" className={cls} aria-pressed={isSelected} onClick={() => handleTagClick(opt.idx)} disabled={checked}>
+                  <i className={checked && isSelected && !opt.isCorrect ? "fas fa-xmark" : isSelected || (checked && opt.isCorrect) ? "fas fa-check" : ""} aria-hidden="true"></i>
+                  <span>{opt.text}</span>
                 </button>
-              )}
-              <button className="lh-dialog-btn primary" onClick={dialog.type === "confirm" ? confirmDialog : closeDialog}>
-                {dialog.type === "confirm" ? t("minigames.le_hoi.dialog_btn_confirm") : t("minigames.le_hoi.dialog_btn_ok")}
-              </button>
-            </div>
+              );
+            })}
+          </div>
+
+          <p className="hoi-loi" aria-live="polite">
+            {checked ? (isCorrectRound ? t("minigames.le_hoi.feedback_correct") : t("minigames.le_hoi.feedback_wrong")) : null}
+          </p>
+
+          <div className="tg-nut-hang">
+            {!checked ? (
+              <>
+                <button type="button" className="tg-nut" onClick={handleCheck} disabled={Object.keys(selected).length === 0}>
+                  {t("minigames.le_hoi.btn_check")}
+                </button>
+                <button type="button" className="tg-nut tg-vien" onClick={() => setSelected({})}>{t("minigames.le_hoi.btn_clear")}</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="tg-nut" onClick={handleNext}>
+                  {results.some((r) => r === null) ? t("minigames.le_hoi.btn_next") : t("minigames.le_hoi.btn_summary")}
+                  <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" className="tg-nut tg-vien" onClick={handleRestart}>{t("minigames.le_hoi.btn_restart_game")}</button>
+              </>
+            )}
           </div>
         </div>
+      </section>
+
+      {hopThoai}
+    </KhungTroChoi>
+  );
+}
+
+/** Dây đèn lồng và cờ hội treo trên đầu ảnh */
+function DayDen() {
+  return (
+    <svg className="hoi-den" viewBox="0 0 720 130" aria-hidden="true">
+      <path d="M-10 8Q175 74 360 26T730 12" stroke="#ffd04d" strokeWidth="4" fill="none" />
+      {[[54, 27, '#e5463b'], [172, 47, '#ffd04d'], [300, 38, '#e5463b'], [430, 14, '#ffd04d'], [552, 9, '#e5463b'], [664, 10, '#ffd04d']].map(([x, y, mau], i) =>
+        i % 2 ? (
+          <path key={x} d={`M${x - 20} ${y}h40v52l-20-14-20 14z`} fill="#3fb4d8" />
+        ) : (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <path d="M0 0v14" stroke="#ffd04d" strokeWidth="4" /><path d="M-11 12h22v8h-22zM-9 58H9v8H-9z" fill="#ffd04d" />
+            <ellipse cy="39" rx="27" ry="21" fill={mau} /><path d="M0 18v42M-13 21q-10 18 0 36M13 21q10 18 0 36" stroke="#a3161a" strokeWidth="2.5" fill="none" /><path d="M0 66v20" stroke="#ffd04d" strokeWidth="5" />
+          </g>
+        )
       )}
-    </div>
+    </svg>
   );
 }
