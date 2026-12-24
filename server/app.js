@@ -14,6 +14,7 @@ import scoreRoutes from './routes/scores.js';
 import classRoutes from './routes/classes.js';
 import examRoutes from './routes/exams.js';
 import chatRoutes from './routes/chat.js';
+import weatherRoutes from './routes/weather.js';
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use('/api', apiLimiter, requireTrustedOrigin, (req, res, next) => {
 });
 
 app.use('/api/chat', chatRoutes); // có giới hạn dung lượng riêng, nên đứng trước express.json chung
+app.use('/api/weather', weatherRoutes); // không liên quan tới ai đăng nhập, nên tự đặt lại Cache-Control
 app.use(express.json({ limit: '50kb' }));
 app.use(cookieParser());
 

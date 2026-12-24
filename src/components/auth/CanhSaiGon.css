@@ -1,4 +1,4 @@
-/* Màu của cảnh Sài Gòn. Mỗi buổi chỉ đổi các biến màu, hình vẽ giữ nguyên. */
+/* Màu của cảnh Sài Gòn. Mỗi buổi, mỗi kiểu trời chỉ đổi các biến màu, hình vẽ giữ nguyên. */
 .sg-canh {
   --sg-sky: linear-gradient(#55b1e8, #a5daf6 46%, #fdeccb 84%);
   --sg-sun: #ffd35c;
@@ -19,6 +19,7 @@
   --sg-water: #1f6f9f;
   --sg-wave: #6db4d6;
   --sg-quay: #e9d8b0;
+  --sg-mist: #93a5b3;
   --sg-height: clamp(260px, 62vh, 700px);
 
   position: absolute;
@@ -70,6 +71,43 @@
   --sg-water: #0b1c42;
   --sg-wave: #3d64a8;
   --sg-quay: #40598f;
+}
+
+/* Nhiều mây: trời xám hơn, mặt trời mờ sau mây */
+.sg-may {
+  --sg-sky: linear-gradient(#86a3b8, #b9cad5 50%, #e6e5dc 86%);
+  --sg-cloud: #e9eef2;
+}
+
+.sg-may.sg-chieu {
+  --sg-sky: linear-gradient(#3a3d65, #79597d 38%, #c27f78 66%, #eabb8c 88%);
+  --sg-cloud: #a67f90;
+  --sg-mist: #6a5674;
+}
+
+.sg-may.sg-dem {
+  --sg-sky: linear-gradient(#0b132a, #1c2a4c 52%, #34466f 88%);
+  --sg-cloud: #2b3b61;
+  --sg-mist: #131c35;
+}
+
+/* Mưa và giông: trời tối, không còn mặt trời */
+.sg-mua {
+  --sg-sky: linear-gradient(#5a6e7e, #8193a0 52%, #aeb9be 88%);
+  --sg-cloud: #465866;
+  --sg-mist: #5e7282;
+}
+
+.sg-mua.sg-chieu {
+  --sg-sky: linear-gradient(#2c2e4d, #524568 44%, #8a677b 86%);
+  --sg-cloud: #2a2744;
+  --sg-mist: #3e3757;
+}
+
+.sg-mua.sg-dem {
+  --sg-sky: linear-gradient(#070c1b, #131d35 55%, #24314e 88%);
+  --sg-cloud: #22304f;
+  --sg-mist: #0a1023;
 }
 
 .sg-canh svg {
@@ -125,6 +163,90 @@
 .sg-dem .sg-dieu { opacity: 0; }
 .sg-rib { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.6; }
 
+/* Các lớp vẽ thêm theo thời tiết, bình thường thì ẩn */
+.sg-cloud-bank,
+.sg-mist,
+.sg-chop { opacity: 0; }
+.sg-mist { fill: var(--sg-mist); }
+.sg-chop { fill: none; stroke: #fff4c2; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+
+.sg-quang .sg-cloud { opacity: 0; }
+
+.sg-may .sg-cloud-bank,
+.sg-mua .sg-cloud-bank { opacity: 1; }
+.sg-may .sg-mist { opacity: 0.22; }
+.sg-mua .sg-mist { opacity: 0.4; }
+.sg-may .sg-sun { opacity: 0.5; }
+.sg-may .sg-glint { opacity: 0.2; }
+.sg-mua .sg-sun,
+.sg-mua .sg-glint,
+.sg-mua .sg-dieu,
+.sg-may .sg-stars,
+.sg-mua .sg-stars { opacity: 0; }
+
+/* Mưa là một ô gạch có vài giọt, lát kín rồi cho trượt xuống đúng một ô. Trình duyệt chỉ dời hình, không phải vẽ lại. */
+.sg-hat-mua {
+  position: absolute;
+  inset: -260px -10%;
+  display: none;
+  transform: rotate(8deg);
+}
+
+.sg-mua .sg-hat-mua { display: block; }
+
+.sg-hat-mua::before,
+.sg-hat-mua::after {
+  content: '';
+  position: absolute;
+  inset: -240px 0 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240' viewBox='0 0 120 240'%3E%3Cpath d='M16 12v26M74 58v30M108 126v24M42 150v30M88 200v26' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 120px 240px;
+  opacity: 0.5;
+  animation: sg-mua-roi 0.7s linear infinite;
+}
+
+.sg-hat-mua::after {
+  background-position: 26px 40px;
+  background-size: 60px 120px;
+  opacity: 0.28;
+  animation-duration: 1.1s;
+}
+
+@keyframes sg-mua-roi {
+  to { transform: translateY(240px); }
+}
+
+/* Tia chớp hiện dần rồi tắt, khoảng 8 giây một lần. Không cho cả màn hình nhấp nháy vì có em nhạy với ánh sáng chớp. */
+.sg-giong .sg-chop { animation: sg-chop-sang 8s ease-out infinite; }
+
+@keyframes sg-chop-sang {
+  0%, 88% { opacity: 0; }
+  92% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Dòng ghi thời tiết và nguồn số liệu */
+.sg-nguon {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  z-index: 1;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--nv-navy);
+  background: #fff;
+  color: var(--nv-ink);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.sg-nguon a {
+  color: var(--nv-navy);
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+
 .sg-canh .sg-tau {
   /* Một đơn vị trong hình vẽ dài bao nhiêu px trên màn hình (cảnh rộng 1440, cao 560, phủ kín khung) */
   --sg-unit: max(100vw / 1440, var(--sg-height) / 560);
@@ -147,6 +269,7 @@
 }
 
 @media (max-width: 600px) {
+  .sg-nguon { font-size: 0.72rem; }
   .sg-cho { transform: translate(352px, 430px); }
   .sg-bitexco { transform: translate(664px, 430px); }
   .sg-landmark { transform: translate(758px, 0); }
@@ -156,5 +279,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-tau { animation: none; }
+  .sg-tau,
+  .sg-hat-mua::before,
+  .sg-hat-mua::after { animation: none; }
+  .sg-giong .sg-chop { animation: none; opacity: 0.8; }
 }

@@ -1,8 +1,11 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { fetchWeather } from '../../services/weatherService';
 import './CanhSaiGon.css';
 
-// Nền của trang đăng nhập: bờ sông Sài Gòn, vẽ bằng SVG nên không phải tải ảnh nào.
-// Trời đổi theo giờ trên máy người xem: ban ngày, hoàng hôn, ban đêm. Màu của từng buổi nằm trong CanhSaiGon.css.
+// Nền của trang đăng nhập và trang quản lí: bờ sông Sài Gòn, vẽ bằng SVG nên không phải tải ảnh nào.
+// Trời đổi theo hai thứ: giờ trên máy người xem (ban ngày, hoàng hôn, ban đêm) và thời tiết thật ở TP.HCM.
+// Màu của từng buổi, từng kiểu trời nằm trong CanhSaiGon.css.
 
 const GROUND = 430; // chân các tòa nhà, phía dưới là mặt sông
 
@@ -49,6 +52,20 @@ const TREES = [[6, 15], [28, 11], [156, 12], [172, 16], [478, 14], [502, 18], [5
 const GLINT = [[92, 14], [70, 24], [100, 34], [54, 46], [80, 57], [38, 69]]
   .map(([w, y]) => `M${1170 - w / 2} ${GROUND + y}h${w}`)
   .join('');
+
+const CLOUD = 'M0 0h136a23 23 0 0 0 2 -46a42 42 0 0 0 -78 -14a30 30 0 0 0 -46 20a20 20 0 0 0 -14 40z';
+// Mây kéo kín trời khi nhiều mây hoặc mưa: [vị trí ngang, vị trí dọc, cỡ]. Ba đám cuối chỉ điện thoại màn hình cao mới thấy.
+const CLOUD_BANK = [
+  [-90, -262, 2.6], [150, -214, 1.9], [420, -270, 2.7], [760, -222, 2.0], [1010, -268, 2.7], [1300, -218, 2.0],
+  [60, -96, 1.4], [470, -118, 1.2], [830, -84, 1.5], [1190, -58, 1.2],
+  [330, -430, 2.6], [700, -500, 2.8], [500, -690, 2.6],
+];
+
+// Kiểu trời server trả về ứng với lớp CSS nào. Ít mây hoặc chưa có số liệu thì giữ cảnh gốc.
+const SKY_CLASS = { clear: ' sg-quang', cloudy: ' sg-may', rain: ' sg-mua', storm: ' sg-mua sg-giong' };
+
+const REFRESH_MS = 10 * 60 * 1000;
+let lastWeather = null; // nhớ lại để lúc chuyển từ trang đăng nhập sang trang quản lí nền không chớp
 
 function buoiTrongNgay(hour = new Date().getHours()) {
   if (hour >= 5 && hour < 16) return 'sang';
@@ -120,9 +137,9 @@ const Dieu = ({ className, x, y }) => (
   </g>
 );
 
-function CanhSaiGon({ buoi = buoiTrongNgay() }) {
+export function Canh({ buoi, condition }) {
   return (
-    <div className={`sg-canh sg-${buoi}`} aria-hidden="true">
+    <div className={`sg-canh sg-${buoi}${SKY_CLASS[condition] ?? ''}`} aria-hidden="true">
       <svg className="sg-bo-song" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" focusable="false">
         <g className="sg-stars">{STARS.map(([x, y]) => <circle key={x} cx={x} cy={y} r={x % 4 ? 1.6 : 2.4} />)}</g>
         <circle className="sg-sun" cx="1170" cy="96" r="66" />
@@ -131,6 +148,10 @@ function CanhSaiGon({ buoi = buoiTrongNgay() }) {
           <path d="M1142 -190h160a22 22 0 0 0 2 -44a38 38 0 0 0 -70 -18a34 34 0 0 0 -58 14a24 24 0 0 0 -34 48z" />
           <path d="M344 26h92a17 17 0 0 0 1 -34a30 30 0 0 0 -56 -9a21 21 0 0 0 -37 43z" />
         </g>
+        <g className="sg-cloud sg-cloud-bank">
+          {CLOUD_BANK.map(([x, y, size]) => <path key={`${x} ${y}`} d={CLOUD} transform={`translate(${x} ${y}) scale(${size})`} />)}
+        </g>
+        <path className="sg-chop" d="M742 -190l-40 96h30l-46 104h32l-66 138" />
         <Dieu className="sg-dieu-1" x={330} y={-150} />
         <Dieu className="sg-dieu-2" x={1064} y={-60} />
 
@@ -161,9 +182,53 @@ function CanhSaiGon({ buoi = buoiTrongNgay() }) {
         <path className="sg-wave" d={wave(GROUND + 36, 90) + wave(GROUND + 66, 130)} />
         <CauBaSon />
         <path className="sg-wave" d={wave(GROUND + 94, 110) + wave(GROUND + 116, 160)} />
+        <rect className="sg-mist" x="-40" y="-1400" width="1520" height="1970" />
       </svg>
       <TauBuyt />
+      <div className="sg-hat-mua" />
     </div>
+  );
+}
+
+function CanhSaiGon() {
+  const { t } = useTranslation();
+  const [buoi, setBuoi] = useState(() => buoiTrongNgay());
+  const [weather, setWeather] = useState(lastWeather);
+
+  useEffect(() => {
+    let active = true;
+    const update = () => {
+      if (document.hidden) return;
+      setBuoi(buoiTrongNgay());
+      fetchWeather()
+        .then((result) => {
+          lastWeather = result;
+          if (active) setWeather(result);
+        })
+        .catch(() => {}); // không hỏi được thời tiết thì nền cứ theo giờ như cũ
+    };
+
+    update();
+    const timer = setInterval(update, REFRESH_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  return (
+    <>
+      <Canh buoi={buoi} condition={weather?.condition} />
+      {weather ? (
+        <p className="sg-nguon">
+          {t('weather.now', { condition: t(`weather.${weather.condition}`), temperature: weather.temperature })}{' '}
+          {t('weather.source')}{' '}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" title="Weather data by Open-Meteo.com (CC BY 4.0)">
+            Open-Meteo.com
+          </a>
+        </p>
+      ) : null}
+    </>
   );
 }
 
