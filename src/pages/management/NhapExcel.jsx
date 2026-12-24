@@ -127,7 +127,7 @@ export default function NhapExcel({ newRole, classes, users, onCreated }) {
   return (
     <div className="ql-import">
       <h3>{say(`title_${newRole}`)}</h3>
-      <p>{say('intro')}</p>
+      <p>{say(`intro_${newRole}`)}</p>
 
       <div className="ql-import-tools">
         {isClass ? (
