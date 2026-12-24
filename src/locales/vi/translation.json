@@ -584,7 +584,8 @@
       "stat3_desc": "Mở rộng tư duy",
       "sec_tag": "Kho Tàng Tri Thức",
       "sec_title": "Danh Sách Tài Liệu",
-      "btn_preview": "Xem Thử",
+      "btn_read": "Đọc sách",
+      "facts": "{{trang}} trang, PDF {{mb}} MB",
       "category_local_education": "Giáo dục địa phương",
       "canvas_title": "Không gian đọc tài liệu",
       "canvas_desc": "Mở rộng trải nghiệm, đọc trực tiếp với đầy đủ công cụ của trình duyệt.",
@@ -625,6 +626,7 @@
       "btn_result": "Xem kết quả",
       "btn_continue": "Tiếp tục",
       "btn_start": "Bắt đầu",
+      "btn_lesson": "Ôn bài trước",
       "empty_msg": "Không có trò chơi nào trong mục này",
       "games": {
         "vi_tri": {

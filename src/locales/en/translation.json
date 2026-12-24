@@ -584,7 +584,8 @@
       "stat3_desc": "Expand thinking",
       "sec_tag": "Knowledge Treasure",
       "sec_title": "Document List",
-      "btn_preview": "Preview",
+      "btn_read": "Read",
+      "facts": "{{trang}} pages, PDF {{mb}} MB",
       "category_local_education": "Local Education",
       "canvas_title": "Document Reading Space",
       "canvas_desc": "Expand the experience, read directly with full browser tools.",
@@ -625,6 +626,7 @@
       "btn_result": "View results",
       "btn_continue": "Continue",
       "btn_start": "Start",
+      "btn_lesson": "Review the lesson first",
       "empty_msg": "No games found in this category",
       "games": {
         "vi_tri": {

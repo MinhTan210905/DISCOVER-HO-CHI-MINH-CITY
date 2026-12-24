@@ -1,217 +1,119 @@
 import './TaiLieuHocTap.css';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TrangNoiDung, DauTrang, DauMuc, itChuyenDong } from '../../components/noidung/NoiDung';
+import { CanhThanhPho, CanhBien, CanhLangNghe, SachMo } from './CanhVung';
 
+// Ba tài liệu giáo dục địa phương lớp 4. Số trang và dung lượng lấy từ chính các file PDF.
+const TAI_LIEU = [
+  { ma: 'hcm', file: '/documents/LOP 4 - TP. HO CHI MINH.pdf', bia: '/images/tailieu_hoctap_3.png', trang: 68, mb: 15.7, Canh: CanhThanhPho },
+  { ma: 'brvt', file: '/documents/LOP 4 - BA RIA - VUNG TAU.pdf', bia: '/images/tailieu_hoctap_4.png', trang: 73, mb: 7.7, Canh: CanhBien },
+  { ma: 'bd', file: '/documents/LOP 4 - BINH DUONG.pdf', bia: '/images/tailieu_hoctap_5.png', trang: 56, mb: 15.9, Canh: CanhLangNghe },
+];
 
 export default function TaiLieuHocTap() {
-  const { t } = useTranslation();
-  const [activeDoc, setActiveDoc] = useState(null);
-  const canvasRef = useRef(null);
+  const { t, i18n } = useTranslation();
+  const [dangDoc, setDangDoc] = useState(null);
+  const phongDoc = useRef(null);
 
-  const DOCUMENTS = useMemo(() => [
-    {
-      id: 1,
-      title: t("learning_page.documents.list.hcm_title"),
-      description: t("learning_page.documents.list.hcm_desc"),
-      fileUrl: "/documents/LOP 4 - TP. HO CHI MINH.pdf",
-      coverImage: "/images/tailieu_hoctap_3.png",
-      tags: [ t("common.regions.hcm"), t("learning_page.documents.category_local_education") ]
-    },
-    {
-      id: 2,
-      title: t("learning_page.documents.list.brvt_title"),
-      description: t("learning_page.documents.list.brvt_desc"),
-      fileUrl: "/documents/LOP 4 - BA RIA - VUNG TAU.pdf",
-      coverImage: "/images/tailieu_hoctap_4.png",
-      tags: [t("common.regions.brvt"), t("header.geography")]
-    },
-    {
-      id: 3,
-      title: t("learning_page.documents.list.bd_title"),
-      description: t("learning_page.documents.list.bd_desc"),
-      fileUrl: "/documents/LOP 4 - BINH DUONG.pdf",
-      coverImage: "/images/tailieu_hoctap_5.png",
-      tags: [t("common.regions.bd"), t("header.history")]
-    }
-  ], [t]);
+  const cacSach = useMemo(
+    () =>
+      TAI_LIEU.map((s) => ({
+        ...s,
+        vung: t(`common.regions.${s.ma}`),
+        ten: t(`learning_page.documents.list.${s.ma}_title`),
+        moTa: t(`learning_page.documents.list.${s.ma}_desc`),
+        thongTin: t('learning_page.documents.facts', { trang: s.trang, mb: s.mb.toLocaleString(i18n.language) }),
+      })),
+    [t, i18n.language]
+  );
+  const sach = cacSach.find((s) => s.ma === dangDoc);
 
-  useEffect(() => {
-    document.body.classList.add('page-tai-lieu-active');
-    return () => {
-      document.body.classList.remove('page-tai-lieu-active');
-    };
-  }, []);
-
-  useEffect(() => {
-    let observer;
-
-    const setupTimer = setTimeout(() => {
-      const sectionWrappers = document.querySelectorAll('.tl-page .section-wrapper');
-
-      if (sectionWrappers.length === 0) return;
-
-      observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('active');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-      );
-
-      sectionWrappers.forEach((el) => observer.observe(el));
-    }, 250);
-
-    return () => {
-      clearTimeout(setupTimer);
-      if (observer) observer.disconnect();
-    };
-  }, []);
-
-  const handleRead = (doc) => {
-    setActiveDoc(doc);
-    // Smooth scroll to the canvas section
-    setTimeout(() => {
-      if (canvasRef.current) {
-        canvasRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 100);
+  const doc = (ma) => {
+    setDangDoc(ma);
+    setTimeout(() => phongDoc.current?.scrollIntoView({ behavior: itChuyenDong() ? 'auto' : 'smooth', block: 'start' }), 60);
   };
 
   return (
-    <div className="tl-page">
-      {/* ── HERO ── */}
-      <section className="tl-hero">
-        <div className="tl-hero-deco tl-deco-circle-1"></div>
-        <div className="tl-hero-deco tl-deco-circle-2"></div>
-        <div className="tl-hero-deco tl-deco-grid"></div>
-        <div className="tl-hero-deco tl-deco-icon tl-pos-1"><i className="fa-solid fa-book-open"></i></div>
-        <div className="tl-hero-deco tl-deco-icon tl-pos-2"><i className="fa-solid fa-graduation-cap"></i></div>
-        <div className="tl-hero-deco tl-deco-icon tl-pos-3"><i className="fa-solid fa-feather-pointed"></i></div>
+    <TrangNoiDung ma="tai-lieu">
+      <DauTrang
+        anh="/images/tailieu_hoctap_1.jpg"
+        canh="50% 60%"
+        veMuc="/hoc-tap"
+        tenMuc={t('learning_page.badge_corner')}
+        tenTrang={t('learning_page.badge_doc')}
+        tieuDe={t('learning_page.documents.hero_title')}
+        nhan={t('learning_page.documents.hero_highlight')}
+        moTa={t('learning_page.documents.hero_desc')}
+        yChinh={[1, 2, 3].map((i) => [t(`learning_page.documents.stat${i}_title`), t(`learning_page.documents.stat${i}_desc`)])}
+      />
 
-        <div className="container section-wrapper tl-hero-inner">
-          <div className="tl-hero-badge reveal fade-up">
-            <span>{t("learning_page.badge_corner")}</span>
-            <span className="tl-dot">·</span>
-            <span className="tl-badge-accent">{t("learning_page.badge_doc")}</span>
-          </div>
-
-          <h1 className="tl-hero-title reveal fade-up delay-100">
-            {t("learning_page.documents.hero_title")} <span className="tl-highlight">{t("learning_page.documents.hero_highlight")}</span>
-          </h1>
-
-          <p className="tl-hero-desc reveal fade-up delay-200">
-            {t("learning_page.documents.hero_desc")}
-          </p>
-
-          <div className="tl-hero-stats reveal fade-up delay-300">
-            <div className="tl-stat">
-              <i className="fas fa-book-open"></i>
-              <div>
-                <strong>{t("learning_page.documents.stat1_title")}</strong>
-                <span>{t("learning_page.documents.stat1_desc")}</span>
-              </div>
-            </div>
-            <div className="tl-stat">
-              <i className="fas fa-graduation-cap"></i>
-              <div>
-                <strong>{t("learning_page.documents.stat2_title")}</strong>
-                <span>{t("learning_page.documents.stat2_desc")}</span>
-              </div>
-            </div>
-            <div className="tl-stat">
-              <i className="fas fa-microscope"></i>
-              <div>
-                <strong>{t("learning_page.documents.stat3_title")}</strong>
-                <span>{t("learning_page.documents.stat3_desc")}</span>
-              </div>
-            </div>
-          </div>
+      <main>
+        <div className="nd-khung tl-mo">
+          <DauMuc tieuDe={t('learning_page.documents.sec_title')} />
         </div>
-      </section>
 
-      {/* ── MAIN CONTENT ── */}
-      <main className="tl-content">
-        <div className="section-wrapper tl-core-group">
-
-          {/* List of Documents */}
-          <section className="tl-documents-section">
-            <div className="container">
-              <div className="tl-section-head reveal fade-up">
-                <span className="tl-tag">{t("learning_page.documents.sec_tag")}</span>
-                <h2 className="tl-section-title">{t("learning_page.documents.sec_title")}</h2>
+        <section className="tl-ke">
+          {cacSach.map(({ ma, bia, vung, ten, moTa, thongTin, Canh }) => (
+            <article key={ma} className={`tl-cuon tl-cuon-${ma}${dangDoc === ma ? ' tl-dang-doc' : ''}`}>
+              <div className="tl-canh">
+                <Canh />
+                <span className="tl-sach">
+                  <img src={bia} alt={ten} />
+                </span>
               </div>
-
-              <div className="tl-grid reveal fade-up delay-200">
-                {DOCUMENTS.map((doc) => (
-                  <div key={doc.id} className={`tl-card ${activeDoc?.id === doc.id ? 'active' : ''}`} onClick={() => handleRead(doc)}>
-                    <div className="tl-card-image-wrap">
-                      <img src={doc.coverImage} alt={doc.title} className="tl-card-img" />
-                      <div className="tl-card-overlay">
-                       <span className="tl-btn-read">
-                          <i className="fa-solid fa-book-open"></i> {t("learning_page.documents.btn_preview")}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="tl-card-info">
-                      <div className="tl-tags">
-                        {doc.tags.map(tag => <span key={tag}>{tag}</span>)}
-                      </div>
-                      <h3>{doc.title}</h3>
-                      <p>{doc.description}</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="tl-chu">
+                <h3>{vung}</h3>
+                <p>{moTa}</p>
+                <p className="tl-thong-tin">{thongTin}</p>
+                <button type="button" onClick={() => doc(ma)} aria-label={`${t('learning_page.documents.btn_read')}: ${ten}`}>
+                  {t('learning_page.documents.btn_read')} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
               </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="tl-phong" ref={phongDoc}>
+          <div className="nd-khung">
+            <DauMuc tieuDe={t('learning_page.documents.canvas_title')} moTa={t('learning_page.documents.canvas_desc')} />
+
+            <div className="tl-chon">
+              {cacSach.map(({ ma, vung }) => (
+                <button key={ma} type="button" aria-pressed={dangDoc === ma} onClick={() => setDangDoc(ma)}>
+                  {vung}
+                </button>
+              ))}
             </div>
-          </section>
 
-          {/* Canvas PDF Viewer */}
-          <section className="tl-canvas" ref={canvasRef}>
-            <div className="container">
-              <div className="tl-canvas-intro reveal fade-up">
-                <h3>{t("learning_page.documents.canvas_title")}</h3>
-                <p>{t("learning_page.documents.canvas_desc")}</p>
-              </div>
-
-              {!activeDoc ? (
-                <div className="tl-canvas-empty reveal fade-up delay-200">
-                  <div className="tl-empty-icon"><i className="fa-solid fa-file-pdf"></i></div>
-                  <h4>{t("learning_page.documents.empty_title")}</h4>
-                  <p>{t("learning_page.documents.empty_desc")}</p>
-                </div>
-              ) : (
-                <div className="tl-canvas-frame reveal fade-up delay-200">
-                  <div className="tl-canvas-toolbar">
-                    <div className="tl-canvas-title">
-                      <i className="fa-solid fa-book-open-reader"></i> {t("learning_page.documents.viewing", { title: activeDoc.title })}
-                    </div>
-                    <div className="tl-canvas-actions">
-                      <a href={activeDoc.fileUrl} target="_blank" rel="noreferrer" className="tl-btn-external" title={t("learning_page.documents.btn_new_tab")}>
-                        <i className="fa-solid fa-arrow-up-right-from-square"></i> {t("learning_page.documents.btn_new_tab")}
-                      </a>
-                      <button className="tl-btn-close" onClick={() => setActiveDoc(null)} title={t("learning_page.documents.btn_close")}>
-                        {t("learning_page.documents.btn_close")}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="tl-canvas-embed">
-                    {/* #toolbar=1 gives the native PDF tools (zoom, print, save) inside the iframe */}
-                    <iframe
-                      loading="lazy"
-                      src={`${activeDoc.fileUrl}#toolbar=1&navpanes=0&view=FitH`}
-                      title={activeDoc.title}
-                    ></iframe>
+            {sach ? (
+              <div className="tl-doc">
+                <div className="tl-doc-dau">
+                  <strong>{t('learning_page.documents.viewing', { title: sach.ten })}</strong>
+                  <div>
+                    <a href={sach.file} target="_blank" rel="noreferrer">
+                      {t('learning_page.documents.btn_new_tab')}
+                    </a>
+                    <button type="button" onClick={() => setDangDoc(null)}>
+                      {t('learning_page.documents.btn_close')}
+                    </button>
                   </div>
                 </div>
-              )}
-            </div>
-          </section>
-
-        </div>
+                {/* #toolbar=1 để có sẵn công cụ phóng to, in và lưu của trình duyệt */}
+                <iframe loading="lazy" src={`${sach.file}#toolbar=1&navpanes=0&view=FitH`} title={sach.ten}></iframe>
+              </div>
+            ) : (
+              <div className="tl-trong">
+                <SachMo />
+                <div>
+                  <h3>{t('learning_page.documents.empty_title')}</h3>
+                  <p>{t('learning_page.documents.empty_desc')}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
       </main>
-    </div>
+    </TrangNoiDung>
   );
 }

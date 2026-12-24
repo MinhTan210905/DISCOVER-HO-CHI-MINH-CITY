@@ -1,7 +1,9 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { GAME_DEFS } from "./gameDefs";
+import { TrangNoiDung, DauMuc } from "../../components/noidung/NoiDung";
+import BanDoTroChoi from "./BanDoTroChoi";
 import "./BaiTap.css";
 
 /* -- Game definitions -- */
@@ -21,10 +23,6 @@ function loadProgress() {
     data[g.id] = { answered: 0, correctCount: 0, score: 0, attempts: 0 };
   });
   return data;
-}
-
-function saveProgress(data) {
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
 function getSessionProgress(def) {
@@ -116,228 +114,162 @@ function getGameStatus(game) {
   return "not-started";
 }
 
+// Ba môn, mỗi môn gồm các trò và bài học tương ứng
+const MON = [
+  { ma: "dia-li", ten: "header.geography", bai: { "tro-choi-vi-tri": "/vi-tri", "tro-choi-kinh-te": "/kinh-te", "tro-choi-dia-li-tu-nhien": "/tu-nhien", "tro-choi-dan-cu": "/dan-cu" } },
+  { ma: "lich-su", ten: "header.history", bai: { "tro-choi-di-tich-lich-su": "/di-tich", "tro-choi-nhan-vat-lich-su": "/nhan-vat" } },
+  { ma: "van-hoa", ten: "header.culture", bai: { "tro-choi-am-thuc": "/am-thuc", "tro-choi-lang-nghe": "/lang-nghe", "tro-choi-le-hoi": "/le-hoi" } },
+];
+
+const NHAN = { completed: "status_done", "in-progress": "status_progress", "not-started": "status_new" };
+const LOC = [["all", "filter_all"], ["not-started", "filter_new"], ["in-progress", "filter_progress"], ["completed", "filter_done"]];
+
+// Hình của mỗi trò gợi đúng cách chơi: bảng ô chữ, túi mù, chữ cái xáo trộn
+const O_CHU = ["CHỢBẾNT", "SÀIGÒNÀ", "THUYỀNU", "KÊNHPHỐ"];
+const TUI_MU = ["xanh", "tim", "cam", "hong"];
+const CHU_XAO = ["Â", "V", "N", "T", "H", "Ậ", "N"];
+
+const HINH = {
+  "tro-choi-vi-tri": (g) => <img className="bt-nhan-vat bt-nhun" src={g.image} alt="" />,
+  "tro-choi-kinh-te": (g) => (
+    <>
+      <img className="bt-anh" src={g.image} alt="" />
+      <div className="bt-o-chu" aria-hidden="true">
+        {O_CHU.map((dong, h) => [...dong].map((chu, c) => <b key={`${h}${c}`} className={h === 1 && c < 6 ? "bt-trung" : undefined}>{chu}</b>))}
+      </div>
+    </>
+  ),
+  "tro-choi-dia-li-tu-nhien": () => TUI_MU.map((mau) => <img key={mau} className={`bt-tui bt-tui-${mau}`} src={`/images/tro_choi/dia_li_tu_nhien/tui_mu_${mau}.png`} alt="" />),
+  "tro-choi-dan-cu": (g) => <img className="bt-nhan-vat bt-dung" src={g.image} alt="" />,
+  "tro-choi-nhan-vat-lich-su": (g) => (
+    <>
+      <img className="bt-anh" src={g.image} alt="" />
+      <div className="bt-xao" aria-hidden="true">{CHU_XAO.map((chu, i) => <b key={i}>{chu}</b>)}</div>
+    </>
+  ),
+};
+
+function OTroChoi({ game, so, bai, t }) {
+  const status = getGameStatus(game);
+  const xong = status === "completed" || game.attempts >= MAX_ATTEMPTS;
+  const daLam = game.displayAnswered ?? game.answered;
+  const nut = xong ? "btn_result" : status === "in-progress" ? "btn_continue" : "btn_start";
+
+  return (
+    <article className={`bt-o bt-o-${game.id.replace("tro-choi-", "")}`}>
+      <div className="bt-hinh">{HINH[game.id]?.(game) ?? <img className="bt-anh" src={game.image} alt="" />}</div>
+      <div className="bt-noi">
+        <p className="bt-tt">
+          <b>{so}</b> {t(`learning_page.quiz.${NHAN[status]}`)}
+        </p>
+        <h3>
+          <Link to={game.route}>{game.title}</Link>
+        </h3>
+        <p className="bt-mo-ta">{game.description}</p>
+
+        <div className="bt-vach" aria-hidden="true">
+          {Array.from({ length: game.totalQuestions }, (_, i) => <i key={i} className={i < daLam ? "bt-xong" : undefined} />)}
+        </div>
+        <p className="bt-diem">
+          <span>{t("learning_page.quiz.progress_label", { current: daLam, total: game.totalQuestions })}</span>
+          <span>{t("learning_page.quiz.score_label", { score: game.hasSession ? game.sessionScore : game.bestScore })}</span>
+          <span>{t("learning_page.quiz.attempts_label", { current: game.attempts, total: MAX_ATTEMPTS })}</span>
+        </p>
+        {game.bestScore > 0 && <p className="bt-cao-nhat">{t("learning_page.quiz.best_score", { score: game.bestScore })}</p>}
+
+        <div className="bt-nut">
+          <Link to={game.route} aria-label={`${t(`learning_page.quiz.${nut}`)}: ${game.title}`}>
+            {t(`learning_page.quiz.${nut}`)} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+          </Link>
+          <Link to={bai} className="bt-on">{t("learning_page.quiz.btn_lesson")}</Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function BaiTap() {
   const { t } = useTranslation();
   const [progress, setProgress] = useState(loadProgress);
   const [filter, setFilter] = useState("all");
-  const [animKey, setAnimKey] = useState(0);
   const games = useMemo(() => buildGames(progress, t), [progress, t]);
 
-  /* White header override + hide chatbot */
-  useEffect(() => {
-    document.body.classList.add("page-bai-tap-active");
-    return () => document.body.classList.remove("page-bai-tap-active");
-  }, []);
-
-  /* Sync from sessionStorage when tab regains focus */
+  /* Quay lại tab này thì đọc lại tiến độ */
   useEffect(() => {
     const onFocus = () => setProgress(loadProgress());
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, []);
 
-  /* Also sync on route navigation back */
-  useEffect(() => {
-    setProgress(loadProgress());
-  }, []);
-
-  /* Trigger re-mount animation when filter changes */
-  const handleFilterChange = useCallback((newFilter) => {
-    setFilter(newFilter);
-    setAnimKey((k) => k + 1);
-  }, []);
-
-
-
-  /* aggregate stats */
+  /* Số liệu chung */
   const stats = useMemo(() => {
-    const totalGames = games.length;
-    const played = games.filter((g) => g.answered > 0).length;
-    const totalCorrect = games.reduce((s, g) => s + g.correctCount, 0);
-    const totalQuestions = games.reduce((s, g) => s + g.totalQuestions, 0);
-    const avgScore =
-      played > 0
-        ? Math.round(games.filter((g) => g.answered > 0).reduce((s, g) => s + g.score, 0) / played)
-        : 0;
-    return { totalGames, played, totalCorrect, totalQuestions, avgScore };
+    const daChoi = games.filter((g) => g.answered > 0);
+    return {
+      played: daChoi.length,
+      totalCorrect: games.reduce((s, g) => s + g.correctCount, 0),
+      totalQuestions: games.reduce((s, g) => s + g.totalQuestions, 0),
+      avgScore: daChoi.length ? Math.round(daChoi.reduce((s, g) => s + g.score, 0) / daChoi.length) : 0,
+    };
   }, [games]);
 
-  /* Status counts */
-  const statusCounts = useMemo(() => {
-    let inProgress = 0,
-      notStarted = 0,
-      completed = 0;
-    games.forEach((g) => {
-      const s = getGameStatus(g);
-      if (s === "in-progress") inProgress++;
-      else if (s === "completed") completed++;
-      else notStarted++;
-    });
-    return { inProgress, notStarted, completed };
-  }, [games]);
-
-  const filteredGames = games.filter((g) => filter === "all" || getGameStatus(g) === filter);
+  const dem = (loai) => (loai === "all" ? games.length : games.filter((g) => getGameStatus(g) === loai).length);
+  const hien = games.filter((g) => filter === "all" || getGameStatus(g) === filter);
 
   return (
-    <div className="bt-page">
-      {/* -- HERO -- */}
-      <section className="bt-hero">
-        <div className="bt-hero-badge">
-          <i className="fa-solid fa-gamepad" />
-          {t("learning_page.quiz.hero_badge")}
-        </div>
-        <h1>
-          {t("learning_page.quiz.hero_title")} <span>{t("learning_page.quiz.hero_highlight")}</span>
-        </h1>
-        <p>
-          {t("learning_page.quiz.hero_desc")}
-        </p>
-
-
-
-        <div className="bt-stats">
-          <div className="bt-stat-card">
-            <div className="bt-stat-number">
-              {stats.played}/{stats.totalGames}
-            </div>
-            <div className="bt-stat-label">{t("learning_page.quiz.stat_played")}</div>
-          </div>
-          <div className="bt-stat-card">
-            <div className="bt-stat-number">
-              {stats.totalCorrect}/{stats.totalQuestions}
-            </div>
-            <div className="bt-stat-label">{t("learning_page.quiz.stat_correct")}</div>
-          </div>
-          <div className="bt-stat-card">
-            <div className="bt-stat-number">{stats.avgScore}</div>
-            <div className="bt-stat-label">{t("learning_page.quiz.stat_avg")}</div>
+    <TrangNoiDung ma="bai-tap">
+      <section className="bt-dau">
+        <div className="nd-khung">
+          <p className="nd-crumb">
+            <Link to="/hoc-tap">{t("learning_page.badge_corner")}</Link>
+            <span aria-hidden="true">/</span>
+            <span>{t("learning_page.badge_quiz")}</span>
+          </p>
+          <h1>{t("learning_page.quiz.hero_highlight")}</h1>
+          <div className="bt-dau-duoi">
+            <p>{t("learning_page.quiz.hero_desc")}</p>
+            <dl className="bt-so-lieu">
+              {[
+                [`${stats.played}/${games.length}`, "stat_played"],
+                [`${stats.totalCorrect}/${stats.totalQuestions}`, "stat_correct"],
+                [stats.avgScore, "stat_avg"],
+              ].map(([so, ten]) => (
+                <div key={ten}>
+                  <dt>{t(`learning_page.quiz.${ten}`)}</dt>
+                  <dd>{so}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
+        <BanDoTroChoi cac={games.map((g) => ({ ...g, status: getGameStatus(g), nhan: t(`learning_page.quiz.${NHAN[getGameStatus(g)]}`) }))} />
       </section>
 
-      {/* -- GAME LIST -- */}
-      <section className="bt-games">
-        <div className="bt-games-header">
-          <h2>
-            <i className="fa-solid fa-list-check" />
-            {t("learning_page.quiz.list_title")}
-          </h2>
-          <div className="bt-filter-pills">
-            <button
-              className={`bt-pill ${filter === "all" ? "active" : ""}`}
-              onClick={() => handleFilterChange("all")}
-            >
-              {t("learning_page.quiz.filter_all")} ({games.length})
-            </button>
-            <button
-              className={`bt-pill ${filter === "not-started" ? "active" : ""}`}
-              onClick={() => handleFilterChange("not-started")}
-            >
-              {t("learning_page.quiz.filter_new")} ({statusCounts.notStarted})
-            </button>
-            <button
-              className={`bt-pill ${filter === "in-progress" ? "active" : ""}`}
-              onClick={() => handleFilterChange("in-progress")}
-            >
-              {t("learning_page.quiz.filter_progress")} ({statusCounts.inProgress})
-            </button>
-            <button
-              className={`bt-pill ${filter === "completed" ? "active" : ""}`}
-              onClick={() => handleFilterChange("completed")}
-            >
-              {t("learning_page.quiz.filter_done")} ({statusCounts.completed})
-            </button>
+      <main className="bt-ds">
+        <div className="nd-khung">
+          <DauMuc tieuDe={t("learning_page.quiz.list_title")} />
+          <div className="bt-loc">
+            {LOC.map(([loai, ten]) => (
+              <button key={loai} type="button" aria-pressed={filter === loai} onClick={() => setFilter(loai)}>
+                {t(`learning_page.quiz.${ten}`)} ({dem(loai)})
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="bt-grid bt-grid-animate" key={animKey}>
-          {filteredGames.map((game) => {
-            const status = getGameStatus(game);
-            const outOfAttempts = game.attempts >= MAX_ATTEMPTS;
-            const displayAnswered = game.displayAnswered ?? game.answered;
-
-            return (
-              <div key={game.id} className="bt-game-card" data-game-id={game.id}>
-                {/* Banner */}
-                <div className="bt-card-banner">
-                  <img src={game.image} alt={game.title} />
-                  <span
-                    className={`bt-card-badge ${status === "completed" ? "completed" : status === "in-progress" ? "progress" : "new"
-                      }`}
-                  >
-                    {status === "completed" ? t("learning_page.quiz.status_done") : status === "in-progress" ? t("learning_page.quiz.status_progress") : t("learning_page.quiz.status_new")}
-                  </span>
-                </div>
-
-                {/* Body */}
-                <div className="bt-card-body">
-                  <div className="bt-card-category">{game.category}</div>
-                  <h3>{game.title}</h3>
-                  <p>{game.description}</p>
-
-                  <div className="bt-card-bottom">
-                    {/* Best score - above progress */}
-                    {game.bestScore > 0 && (
-                      <div className="bt-best-score">
-                        <i className="fa-solid fa-trophy" />
-                        <span>{t("learning_page.quiz.best_score", { score: game.bestScore })}</span>
-                      </div>
-                    )}
-
-                    {/* Progress */}
-                    <div className="bt-progress-wrap">
-                      <div className="bt-progress-info">
-                        <span>
-                          {t("learning_page.quiz.progress_label", { current: displayAnswered, total: game.totalQuestions })}
-                        </span>
-                        <span className="bt-score">{t("learning_page.quiz.score_label", { score: game.sessionScore })}</span>
-                      </div>
-                      <div className="bt-progress-bar">
-                        <div
-                          className="bt-progress-fill"
-                          style={{ width: `${(displayAnswered / game.totalQuestions) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="bt-card-footer">
-                      <span className="bt-attempts">
-                        <i className="fa-solid fa-rotate" />
-                        {t("learning_page.quiz.attempts_label", { current: game.attempts, total: MAX_ATTEMPTS })}
-                      </span>
-                      <div className="bt-card-actions">
-                        {status === "completed" ? (
-                          <Link to={game.route} className="bt-play-btn result">
-                            <i className="fa-solid fa-chart-column" />
-                            {t("learning_page.quiz.btn_result")}
-                          </Link>
-                        ) : outOfAttempts ? (
-                          <Link to={game.route} className="bt-play-btn result">
-                            <i className="fa-solid fa-chart-column" />
-                            {t("learning_page.quiz.btn_result")}
-                          </Link>
-                        ) : (
-                          <Link to={game.route} className="bt-play-btn">
-                            <i className="fa-solid fa-play" />
-                            {status === "in-progress" ? t("learning_page.quiz.btn_continue") : t("learning_page.quiz.btn_start")}
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        {MON.map(({ ma, ten, bai }) => {
+          const cac = hien.filter((g) => bai[g.id]);
+          return cac.length ? (
+            <section key={ma} className={`bt-nhom bt-nhom-${ma}`}>
+              <h2 className="nd-khung">{t(ten)}</h2>
+              <div className="bt-luoi">
+                {cac.map((g) => <OTroChoi key={g.id} game={g} so={games.indexOf(g) + 1} bai={bai[g.id]} t={t} />)}
               </div>
-            );
-          })}
-          {filteredGames.length === 0 && (
-            <div className="bt-empty">
-              <i className="fa-solid fa-filter-circle-xmark" />
-              <p>{t("learning_page.quiz.empty_msg")}</p>
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
+            </section>
+          ) : null;
+        })}
+
+        {hien.length === 0 && <p className="nd-khung bt-trong">{t("learning_page.quiz.empty_msg")}</p>}
+      </main>
+    </TrangNoiDung>
   );
 }
