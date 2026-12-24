@@ -94,7 +94,9 @@
       "suoitien_title": "Suoi Tien Cultural Theme Park",
       "suoitien_desc": "An entertainment paradise",
       "anhsao_title": "Starlight Bridge",
-      "anhsao_desc": "Shimmering colors at night"
+      "anhsao_desc": "Shimmering colors at night",
+      "prev": "Previous photo",
+      "next": "Next photo"
     },
     "about": {
       "exp_badge": "Years of formation<br />and development",
@@ -194,6 +196,11 @@
       "hl3_desc": "Tan Son Nhat Airport, Cat Lai Port, national highway system — one of the important international trade hubs of the South.",
       "hl4_title": "International Gateway",
       "hl4_desc": "Connecting Southeast Asia and the world, it is one of the dynamic urban areas in the region with strongly developing modern infrastructure.",
+      "map_label": "Map of HCMC: bordering Tây Ninh, Đồng Nai, Lâm Đồng, Đồng Tháp and the East Sea, with Côn Đảo to the south",
+      "map_sea": "East Sea",
+      "map_cambodia": "Cambodia",
+      "map_north": "N",
+      "map_east": "E",
       "canvas_intro_desc": "Synthesize information on geographical location, natural characteristics, and administrative units of HCMC."
     },
     "economy": {

@@ -94,7 +94,9 @@
       "suoitien_title": "KDL Văn hóa Suối Tiên",
       "suoitien_desc": "Thiên đường vui chơi giải trí",
       "anhsao_title": "Cầu Ánh Sao",
-      "anhsao_desc": "Lung linh sắc màu về đêm"
+      "anhsao_desc": "Lung linh sắc màu về đêm",
+      "prev": "Ảnh trước",
+      "next": "Ảnh tiếp theo"
     },
     "about": {
       "exp_badge": "Năm hình thành<br />và phát triển",
@@ -194,6 +196,11 @@
       "hl3_desc": "Sân bay Tân Sơn Nhất, cảng Cát Lái, hệ thống quốc lộ — một trong những đầu mối giao thương quốc tế quan trọng của phía Nam.",
       "hl4_title": "Cửa ngõ quốc tế",
       "hl4_desc": "Kết nối Đông Nam Á và thế giới, là một trong những đô thị năng động của khu vực với hạ tầng hiện đại đang phát triển mạnh.",
+      "map_label": "Bản đồ vị trí TP.HCM: giáp Tây Ninh, Đồng Nai, Lâm Đồng, Đồng Tháp và Biển Đông, có Côn Đảo ở phía nam",
+      "map_sea": "Biển Đông",
+      "map_cambodia": "Cam-pu-chia",
+      "map_north": "B",
+      "map_east": "Đ",
       "canvas_intro_desc": "Tổng hợp thông tin vị trí địa lí, đặc điểm tự nhiên và đơn vị hành chính TP.HCM."
     },
     "economy": {

@@ -1,5 +1,5 @@
 /* Trang quản lí: cùng kiểu với trang đăng nhập.
-   Đầu trang là tấm nhãn vở trên bờ sông Sài Gòn, phía dưới là các tờ giấy có lề đỏ đặt trên nền ô li.
+   Đầu trang là tấm nhãn vở trên bờ sông Sài Gòn, phía dưới là các tờ giấy có lề đỏ đặt trên nền xanh nhạt.
    Các biến --nv- dùng chung nằm ở đầu file components/auth/NhanVo.css. */
 .ql-page {
   --ql-rule: #b9cde0;
@@ -8,9 +8,7 @@
 
   min-height: 100vh;
   padding-bottom: 64px;
-  background-color: #f7fbfe;
-  background-image: linear-gradient(#dfeaf4 1px, transparent 1px), linear-gradient(90deg, #dfeaf4 1px, transparent 1px);
-  background-size: 22px 22px;
+  background: #e5eff5;
   color: var(--nv-ink);
 }
 

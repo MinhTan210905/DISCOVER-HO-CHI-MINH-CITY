@@ -31,3 +31,655 @@
 .audio-toggle-btn-bottomleft:active {
   transform: scale(0.95);
 }
+
+/* ═══════ KHUNG CHUNG CỦA TRANG CHỦ ═══════ */
+.tch-page {
+  background: #fff;
+  color: var(--tp-ink);
+}
+
+.tch-page > section {
+  padding: 96px 0;
+}
+
+.tch-page .sub-title {
+  color: var(--tp-red);
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.tch-page .sub-title::first-letter {
+  text-transform: uppercase;
+}
+
+.tch-page .main-title {
+  margin: 6px 0 20px;
+  color: var(--tp-navy-dark);
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Tên thành phố không bị ngắt giữa dòng */
+.tch-lien {
+  white-space: nowrap;
+}
+
+.tch-page .desc-text {
+  max-width: 62ch;
+  margin-bottom: 16px;
+  line-height: 1.75;
+}
+
+.tch-page .btn-primary {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 14px 26px;
+  border: 0;
+  background: var(--tp-navy);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.tch-page .btn-primary i {
+  margin-left: 8px;
+}
+
+.tch-page .btn-primary:hover {
+  background: var(--tp-red);
+}
+
+.tch-page a:focus-visible,
+.tch-page button:focus-visible {
+  outline: 3px solid var(--tp-red);
+  outline-offset: 3px;
+}
+
+/* Ảnh có gắn biển tên đường */
+.tch-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.tch-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.tch-photo:hover img {
+  transform: scale(1.04);
+}
+
+.tch-bien {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  padding: 7px 18px 8px;
+  border: 2px solid #fff;
+  background: var(--tp-navy);
+  box-shadow: 0 0 0 4px var(--tp-navy);
+  color: #fff;
+  font-weight: 800;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tch-photo .tch-bien {
+  margin-left: 4px;
+}
+
+.tch-photo:hover .tch-bien {
+  background: var(--tp-red);
+  box-shadow: 0 0 0 4px var(--tp-red);
+}
+
+/* ═══════ XIN CHÀO ═══════ */
+.tch-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.tch-slider {
+  position: relative;
+}
+
+.tch-slider-window {
+  overflow: hidden;
+}
+
+.tch-slider-track {
+  display: flex;
+}
+
+.tch-slider .slide-item {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.tch-slider .slide-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.tch-slider figcaption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 92px;
+  padding: 14px 140px 14px 24px;
+  background: var(--tp-navy);
+  color: #fff;
+}
+
+.tch-slider figcaption strong {
+  font-size: 1.1rem;
+}
+
+.tch-slider-nav {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 8px;
+}
+
+.tch-slider-nav button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #fff;
+  background: transparent;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tch-slider-nav button:hover {
+  background: #fff;
+  color: var(--tp-navy);
+}
+
+.tch-years {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 16px 22px 18px;
+  background: var(--tp-red);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tch-years strong {
+  display: block;
+  font-size: 2.7rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* ═══════ ĐỊA LÍ ═══════ */
+.tch-geo {
+  background: #e5eff5;
+  scroll-margin-top: 110px;
+}
+
+.tch-geo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.tch-geo-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tch-geo-photos .tch-photo {
+  height: 210px;
+}
+
+.tch-geo-photos .tch-photo:first-child {
+  grid-column: 1 / -1;
+  height: 300px;
+}
+
+/* Góc dưới bên phải của ảnh này bị khuyết */
+.tch-geo-photos .tch-photo:first-child img {
+  object-position: 50% 0;
+}
+
+/* ═══════ LỊCH SỬ ═══════ */
+.tch-history {
+  background: #3b0f12;
+}
+
+.tch-history-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'head phai'
+    'trai phai'
+    'trai more';
+  gap: 0 112px;
+}
+
+.tch-history-line {
+  position: absolute;
+  top: 0;
+  bottom: 22px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #d4a24e;
+}
+
+.tch-history-head {
+  grid-area: head;
+  margin-bottom: 48px;
+}
+
+.tch-page .tch-history .sub-title {
+  color: #e9c37c;
+}
+
+.tch-page .tch-history .main-title {
+  color: #fff;
+}
+
+.tch-history .desc-text {
+  color: #f0dfd6;
+}
+
+.tch-moc {
+  position: relative;
+}
+
+.tch-moc-phai { grid-area: phai; }
+.tch-moc-trai { grid-area: trai; }
+
+.tch-moc-cham {
+  position: absolute;
+  z-index: 1;
+  top: 26px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #3b0f12;
+  border-radius: 50%;
+  background: #d4a24e;
+  color: #3b0f12;
+}
+
+/* Tâm chấm nằm đúng trên đường giữa hai cột (nửa khoảng cách 56px) */
+.tch-moc-phai .tch-moc-cham { left: -80px; }
+.tch-moc-trai .tch-moc-cham { right: -80px; }
+
+.tch-moc-the {
+  position: relative;
+  display: block;
+  background: #fffaf2;
+  color: #2d1010;
+  text-decoration: none;
+}
+
+.tch-moc-phai .tch-moc-the { border-left: 6px solid #d4a24e; }
+.tch-moc-trai .tch-moc-the { border-right: 6px solid #d4a24e; }
+
+.tch-moc-the::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  border: 12px solid transparent;
+}
+
+.tch-moc-phai .tch-moc-the::before {
+  left: -30px;
+  border-right-color: #d4a24e;
+}
+
+.tch-moc-trai .tch-moc-the::before {
+  right: -30px;
+  border-left-color: #d4a24e;
+}
+
+.tch-moc-the img {
+  display: block;
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+}
+
+.tch-moc-phai .tch-moc-the img {
+  height: 380px;
+}
+
+.tch-moc-trai .tch-moc-the img {
+  object-position: 50% 22%;
+}
+
+.tch-moc-the > div {
+  padding: 22px 26px 26px;
+}
+
+.tch-moc-the h3 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.tch-moc-the p {
+  margin-top: 6px;
+  color: #5c3a3a;
+  line-height: 1.65;
+}
+
+.tch-moc-xem {
+  display: inline-block;
+  margin-top: 14px;
+  color: #8f1f24;
+  font-weight: 700;
+}
+
+.tch-moc-the:hover .tch-moc-xem {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Điểm cuối của dòng thời gian */
+.tch-history-more {
+  position: relative;
+  grid-area: more;
+  align-self: end;
+  justify-self: start;
+}
+
+.tch-history-more::before {
+  content: '';
+  position: absolute;
+  bottom: 22px;
+  left: -56px;
+  width: 56px;
+  height: 3px;
+  background: #d4a24e;
+}
+
+.tch-page .tch-history .btn-primary {
+  background: #d4a24e;
+  color: #2d1010;
+}
+
+.tch-page .tch-history .btn-primary:hover {
+  background: #fff;
+}
+
+.tch-page .tch-history a:focus-visible {
+  outline-color: #fff;
+}
+
+/* ═══════ VĂN HÓA ═══════ */
+.tch-culture {
+  background: var(--tp-paper);
+}
+
+.tch-culture-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.tch-culture-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: repeat(2, 230px);
+  gap: 14px;
+}
+
+.tch-culture-photos .tch-photo:first-child {
+  grid-row: 1 / span 2;
+}
+
+/* ═══════ TÀI LIỆU & ÔN TẬP ═══════ */
+.tch-learning-head {
+  max-width: 700px;
+  margin-bottom: 36px;
+}
+
+.tch-vo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+
+/* Cuốn vở: gáy xanh, ảnh bìa, nhãn vở ở giữa */
+.tch-vo {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: 440px;
+  padding: 36px 36px 36px 60px;
+  color: var(--tp-ink);
+  text-decoration: none;
+}
+
+.tch-vo::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 24px;
+  background: var(--tp-navy);
+}
+
+.tch-vo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tch-vo-nhan {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 28px 30px 30px;
+  border: 3px solid var(--tp-navy);
+  outline: 1px solid var(--tp-navy);
+  outline-offset: -9px;
+  background: #fff;
+  text-align: center;
+  transition: transform 0.25s ease;
+}
+
+.tch-vo:hover .tch-vo-nhan {
+  transform: translateY(-6px);
+}
+
+.tch-vo-nhan h3 {
+  color: var(--tp-red);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.tch-vo-nhan p {
+  margin: 10px 0 14px;
+  line-height: 1.6;
+}
+
+.tch-vo-nhan span {
+  color: var(--tp-navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* ═══════ HIỆN DẦN KHI CUỘN ═══════ */
+.tch-page .section-wrapper .fade-up {
+  transform: translateY(24px);
+  transition-duration: 0.6s;
+}
+
+.tch-page .section-wrapper.active .fade-up {
+  transform: none;
+}
+
+/* ═══════ MÀN HÌNH NHỎ ═══════ */
+@media (max-width: 1024px) {
+  .tch-page > section {
+    padding: 56px 0;
+  }
+
+  .tch-about-grid,
+  .tch-geo-grid,
+  .tch-culture-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .tch-culture-text {
+    order: -1;
+  }
+
+  .tch-history-grid {
+    gap: 0 88px;
+  }
+
+  .tch-history-more::before {
+    left: -44px;
+    width: 44px;
+  }
+
+  .tch-moc-phai .tch-moc-cham { left: -68px; }
+  .tch-moc-trai .tch-moc-cham { right: -68px; }
+}
+
+@media (max-width: 760px) {
+  .tch-slider figcaption {
+    min-height: 100px;
+    padding: 12px 122px 12px 16px;
+  }
+
+  .tch-slider-nav {
+    right: 14px;
+    bottom: 28px;
+  }
+
+  .tch-years {
+    padding: 10px 14px 12px;
+    font-size: 0.8rem;
+  }
+
+  .tch-years strong {
+    font-size: 1.9rem;
+  }
+
+  .tch-geo-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tch-geo-photos .tch-photo,
+  .tch-geo-photos .tch-photo:first-child {
+    height: 210px;
+  }
+
+  .tch-culture-photos {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .tch-culture-photos .tch-photo,
+  .tch-culture-photos .tch-photo:first-child {
+    grid-row: auto;
+    height: 220px;
+  }
+
+  /* Dòng thời gian dồn về bên trái */
+  .tch-history-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'phai' 'trai' 'more';
+    gap: 0;
+  }
+
+  .tch-history-line {
+    top: auto;
+    left: 42px;
+    height: calc(100% - 380px);
+  }
+
+  .tch-moc {
+    margin: 0 0 32px 62px;
+  }
+
+  .tch-moc-phai .tch-moc-cham,
+  .tch-moc-trai .tch-moc-cham {
+    right: auto;
+    left: -60px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .tch-moc-trai .tch-moc-the {
+    border-right: 0;
+    border-left: 6px solid #d4a24e;
+  }
+
+  .tch-moc-trai .tch-moc-the::before,
+  .tch-moc-phai .tch-moc-the::before {
+    content: none;
+  }
+
+  .tch-moc-phai .tch-moc-the img,
+  .tch-moc-the img {
+    height: 190px;
+  }
+
+  .tch-history-more {
+    margin-left: 62px;
+  }
+
+  .tch-history-more::before {
+    left: -40px;
+    width: 40px;
+  }
+
+  .tch-vo-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .tch-vo {
+    min-height: 340px;
+    padding: 32px 18px 32px 38px;
+  }
+
+  .tch-vo::before {
+    width: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tch-page *,
+  .tch-page .section-wrapper .fade-up {
+    transition: none !important;
+  }
+}

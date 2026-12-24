@@ -11,4 +11,14 @@
   --spacing-md: 1rem;
   --spacing-lg: 2rem;
   --spacing-xl: 4rem;
+
+  /* Màu lấy từ logo trường, dùng cho trang chủ và trang Vị trí */
+  --tp-navy: #0e4a78;
+  --tp-navy-dark: #0a3557;
+  --tp-red: #c62f35;
+  --tp-gold: #e0a11b;
+  --tp-ink: #1d2b3a;
+  --tp-muted: #55677a;
+  --tp-rule: #c9d6e2;
+  --tp-paper: #f4f0e4;
 }

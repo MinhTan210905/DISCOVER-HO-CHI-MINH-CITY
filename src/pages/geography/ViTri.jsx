@@ -1,10 +1,31 @@
 import './ViTri.css';
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import GameRedirect from '../../components/common/GameRedirect';
+import BanDoViTri from './BanDoViTri';
+
+const LOI_THE = [
+  { khoa: 'hl1', bieuTuong: 'fa-compass' },
+  { khoa: 'hl2', bieuTuong: 'fa-water' },
+  { khoa: 'hl3', bieuTuong: 'fa-plane-departure' },
+  { khoa: 'hl4', bieuTuong: 'fa-globe-asia' },
+];
+
+const LOAI_DON_VI = ['phuong', 'xa', 'dac-khu'];
+
+// "113 phường · 54 xã · 1 đặc khu" thành từng loại kèm số lượng
+const tachDonVi = (chuoi) =>
+  chuoi.split('·').map((phan, i) => ({
+    ten: phan.trim(),
+    so: parseInt(phan, 10) || 0,
+    loai: LOAI_DON_VI[i],
+  }));
 
 export default function ViTri() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const nhan = (khoa) => t(`geography_page.location.${khoa}`);
+
   useEffect(() => {
     document.body.classList.add('page-vi-tri-active');
     return () => {
@@ -12,206 +33,135 @@ export default function ViTri() {
     };
   }, []);
 
-  useEffect(() => {
-    let observer;
-
-    const setupTimer = setTimeout(() => {
-      const sectionWrappers = document.querySelectorAll('.vi-tri-page .section-wrapper');
-
-      if (sectionWrappers.length === 0) return;
-
-      observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('active');
-            obs.unobserve(entry.target);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-      );
-
-      sectionWrappers.forEach((el) => observer.observe(el));
-    }, 250);
-
-    return () => {
-      clearTimeout(setupTimer);
-      if (observer) observer.disconnect();
-    };
-  }, []);
+  const donVi = tachDonVi(nhan('stat_admin_breakdown'));
 
   return (
     <div className="vi-tri-page">
-      {/* ── HERO ── */}
+      {/* ── ĐẦU TRANG: chữ bên trái, bản đồ bên phải ── */}
       <section className="vt-hero">
-        <div className="vt-hero-deco vt-deco-topo"></div>
-        <div className="vt-hero-deco vt-deco-compass"></div>
-        <div className="vt-hero-deco vt-deco-grid"></div>
+        <div className="container vt-hero-inner">
+          <div className="vt-hero-text">
+            <p className="vt-crumb">
+              <Link to="/dia-ly">{nhan('badge_geo')}</Link>
+              <span aria-hidden="true">/</span>
+              <span>{nhan('badge_vt')}</span>
+            </p>
 
-        <div className="container section-wrapper vt-hero-inner">
-          <div className="vt-hero-badge reveal fade-up">
-            <span>{t("geography_page.location.badge_geo")}</span>
-            <span className="vt-dot">·</span>
-            <span className="vt-badge-accent">{t("geography_page.location.badge_vt")}</span>
+            <h1 className="vt-hero-title">
+              {nhan('hero_title')} <span className="vt-highlight">{nhan('highlight')}</span>
+            </h1>
+
+            <p className="vt-hero-desc">{nhan('hero_desc')}</p>
+
+            <dl className="vt-facts">
+              {['pill1', 'pill2', 'pill3'].map((khoa) => (
+                <div key={khoa}>
+                  <dt>{nhan(`${khoa}_title`)}</dt>
+                  <dd>{nhan(`${khoa}_desc`)}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <h1 className="vt-hero-title reveal fade-up delay-100">
-            {t("geography_page.location.hero_title")} <span className="vt-highlight">{t("geography_page.location.highlight")}</span>
-          </h1>
-
-          <p className="vt-hero-desc reveal fade-up delay-200">
-            {t("geography_page.location.hero_desc")}
-          </p>
-
-          <div className="vt-hero-pills reveal fade-up delay-300">
-            <div className="vt-pill">
-              <i className="fas fa-expand-arrows-alt"></i>
-              <div>
-                <strong>{t("geography_page.location.pill1_title")}</strong>
-                <span>{t("geography_page.location.pill1_desc")}</span>
-              </div>
-            </div>
-            <div className="vt-pill">
-              <i className="fas fa-users"></i>
-              <div>
-                <strong>{t("geography_page.location.pill2_title")}</strong>
-                <span>{t("geography_page.location.pill2_desc")}</span>
-              </div>
-            </div>
-            <div className="vt-pill">
-              <i className="fas fa-map-marker-alt"></i>
-              <div>
-                <strong>{t("geography_page.location.pill3_title")}</strong>
-                <span>{t("geography_page.location.pill3_desc")}</span>
-              </div>
-            </div>
+          <div className="vt-map">
+            <BanDoViTri />
           </div>
         </div>
       </section>
 
-      {/* ── MAIN CONTENT ── */}
+      {/* ── NỘI DUNG ── */}
       <main className="vt-geo-content">
-        <div className="section-wrapper vt-core-group">
-          {/* Stats Dashboard */}
-          <section className="vt-geo-stats">
-            <div className="container">
-              <div className="vt-stats-head reveal fade-up">
-                <span className="vt-tag">{t("geography_page.location.stat_tag")}</span>
-                <h2 className="vt-section-title">{t("geography_page.location.stat_title")}</h2>
-                <p className="vt-stats-subtitle">
-                  {t("geography_page.location.stat_desc")}
+        {/* Quy mô */}
+        <section className="vt-geo-stats">
+          <div className="container">
+            <div className="vt-stats-head">
+              <span className="vt-tag">{nhan('stat_tag')}</span>
+              <h2 className="vt-section-title">{nhan('stat_title')}</h2>
+              <p className="vt-stats-subtitle">{nhan('stat_desc')}</p>
+            </div>
+
+            <div className="vt-stats-grid">
+              <div className="vt-stat-big">
+                <p>
+                  <strong>{(6772).toLocaleString(i18n.resolvedLanguage)}</strong> <span>km²</span>
                 </p>
+                <p className="vt-stat-label">{nhan('stat_area_label')}</p>
               </div>
 
-              <div className="vt-stats-grid reveal fade-up delay-200">
-                <div className="vt-stat-card vt-stat-main">
-                  <div className="vt-stat-icon">
-                    <i className="fas fa-ruler-combined"></i>
-                  </div>
-                  <div className="vt-stat-number">6.772</div>
-                  <div className="vt-stat-unit">km²</div>
-                  <div className="vt-stat-label">{t("geography_page.location.stat_area_label")}</div>
-                  <div className="vt-stat-glow" aria-hidden="true"></div>
-                </div>
+              <div className="vt-stat-big">
+                <p>
+                  <strong>14+</strong> <span>{nhan('stat_pop_unit')}</span>
+                </p>
+                <p className="vt-stat-label">{nhan('stat_pop_label')}</p>
+              </div>
 
-                <div className="vt-stat-card">
-                  <div className="vt-stat-icon">
-                    <i className="fas fa-city"></i>
-                  </div>
-                  <div className="vt-stat-number">168</div>
-                  <div className="vt-stat-unit">{t("geography_page.location.stat_admin_unit")}</div>
-                  <div className="vt-stat-label">{t("geography_page.location.stat_admin_label")}</div>
-                  <div className="vt-stat-breakdown">{t("geography_page.location.stat_admin_breakdown")}</div>
+              {/* Mỗi chấm là một đơn vị cấp xã */}
+              <div className="vt-stat-units">
+                <p>
+                  <strong>168</strong> <span>{nhan('stat_admin_unit')}</span>
+                </p>
+                <div className="vt-dots" role="img" aria-label={nhan('stat_admin_breakdown')}>
+                  {donVi.flatMap(({ loai, so }) =>
+                    Array.from({ length: so }, (_, i) => <i key={`${loai}-${i}`} className={`vt-dot-${loai}`}></i>)
+                  )}
                 </div>
-
-                <div className="vt-stat-card vt-stat-accent">
-                  <div className="vt-stat-icon">
-                    <i className="fas fa-user-friends"></i>
-                  </div>
-                  <div className="vt-stat-number">14+</div>
-                  <div className="vt-stat-unit">{t("geography_page.location.stat_pop_unit")}</div>
-                  <div className="vt-stat-label">{t("geography_page.location.stat_pop_label")}</div>
-                </div>
+                <ul className="vt-legend">
+                  {donVi.map(({ loai, ten }) => (
+                    <li key={loai}>
+                      <i className={`vt-dot-${loai}`} aria-hidden="true"></i>
+                      {ten}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Geographic Highlights */}
-          <section className="vt-highlights">
-            <div className="container">
-              <div className="vt-highlights-head reveal fade-up">
-                <span className="vt-tag">{t("geography_page.location.hl_tag")}</span>
-                <h2 className="vt-section-title">{t("geography_page.location.hl_title")}</h2>
-              </div>
+        {/* Đặc điểm nổi bật */}
+        <section className="vt-highlights">
+          <div className="container vt-highlights-grid">
+            <img className="vt-hl-photo" src="/images/dia_ly_1.jfif" alt="" loading="lazy" />
+            <div>
+              <span className="vt-tag">{nhan('hl_tag')}</span>
+              <h2 className="vt-section-title">{nhan('hl_title')}</h2>
+              <ul className="vt-hl-list">
+                {LOI_THE.map(({ khoa, bieuTuong }) => (
+                  <li key={khoa}>
+                    <i className={`fas ${bieuTuong}`} aria-hidden="true"></i>
+                    <div>
+                      <h3>{nhan(`${khoa}_title`)}</h3>
+                      <p>{nhan(`${khoa}_desc`)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
 
-              <div className="vt-highlights-grid reveal fade-up delay-200">
-                <div className="vt-hl-card">
-                  <div className="vt-hl-icon">
-                    <i className="fas fa-compass"></i>
-                  </div>
-                  <h3>{t("geography_page.location.hl1_title")}</h3>
-                  <p>
-                    {t("geography_page.location.hl1_desc")}
-                  </p>
-                </div>
-
-                <div className="vt-hl-card">
-                  <div className="vt-hl-icon">
-                    <i className="fas fa-water"></i>
-                  </div>
-                  <h3>{t("geography_page.location.hl2_title")}</h3>
-                  <p>
-                    {t("geography_page.location.hl2_desc")}
-                  </p>
-                </div>
-
-                <div className="vt-hl-card">
-                  <div className="vt-hl-icon">
-                    <i className="fas fa-plane-departure"></i>
-                  </div>
-                  <h3>{t("geography_page.location.hl3_title")}</h3>
-                  <p>
-                    {t("geography_page.location.hl3_desc")}
-                  </p>
-                </div>
-
-                <div className="vt-hl-card vt-hl-accent">
-                  <div className="vt-hl-icon">
-                    <i className="fas fa-globe-asia"></i>
-                  </div>
-                  <h3>{t("geography_page.location.hl4_title")}</h3>
-                  <p>
-                    {t("geography_page.location.hl4_desc")}
-                  </p>
-                </div>
+        {/* Bản trình bày trên Canva */}
+        <section className="vt-canvas">
+          <div className="container">
+            <div className="vt-canvas-intro">
+              <h3>{t('geography_page.canvas_intro_title')}</h3>
+              <p>{nhan('canvas_intro_desc')}</p>
+            </div>
+            <div className="vt-canvas-frame">
+              <div className="vt-canvas-embed">
+                <iframe
+                  loading="lazy"
+                  src="https://www.canva.com/design/DAG6jKSZUe0/DCjgreIvm-qjpmn5JVA_lw/view?embed"
+                  allowFullScreen
+                  allow="fullscreen"
+                  title="VỊ TRÍ ĐỊA LÍ TPHCM"
+                ></iframe>
               </div>
             </div>
-          </section>
+          </div>
 
-          {/* Canva Embed */}
-          <section className="vt-canvas">
-            <div className="container">
-              <div className="vt-canvas-intro reveal fade-up">
-                <h3>{t("geography_page.canvas_intro_title")}</h3>
-                <p>{t("geography_page.location.canvas_intro_desc")}</p>
-              </div>
-              <div className="vt-canvas-frame reveal fade-up delay-200">
-                <div className="vt-canvas-embed">
-                  <iframe
-                    loading="lazy"
-                    src="https://www.canva.com/design/DAG6jKSZUe0/DCjgreIvm-qjpmn5JVA_lw/view?embed"
-                    allowFullScreen
-                    allow="fullscreen"
-                    title="VỊ TRÍ ĐỊA LÍ TPHCM"
-                  ></iframe>
-                </div>
-              </div>
-            </div>
-
-            <GameRedirect to="/tro-choi-vi-tri" gameName={t("learning_page.quiz.games.vi_tri.title")} />
-          </section>
-        </div>
+          <GameRedirect to="/tro-choi-vi-tri" gameName={t('learning_page.quiz.games.vi_tri.title')} />
+        </section>
       </main>
     </div>
   );
