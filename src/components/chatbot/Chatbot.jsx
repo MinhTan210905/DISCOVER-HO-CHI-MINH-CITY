@@ -288,7 +288,7 @@ export default function Chatbot() {
         <div className="chat-box" ref={chatBoxRef}>
           {messages.map((msg, index) => (
             <div key={index} className={`message-wrapper ${msg.type}-wrapper`}>
-              <div className={`message ${msg.type}-msg`}>
+              <div className={`message ${msg.type}-msg`} data-ten={t("chatbot.name")}>
                 {typeof msg.content === "string" ? <MessageText text={msg.content} /> : msg.content}
                 {msg.muc ? (
                   <ul className="chat-muc">
@@ -306,7 +306,7 @@ export default function Chatbot() {
           ))}
           {isLoading && (
             <div className="message-wrapper bot-wrapper">
-              <div className="message bot-msg typing-dots">
+              <div className="message bot-msg typing-dots" data-ten={t("chatbot.name")}>
                 <span></span>
                 <span></span>
                 <span></span>

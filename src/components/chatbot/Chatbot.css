@@ -109,6 +109,8 @@
     bottom: 115px;
     width: 380px;
     height: 550px;
+    /* màn hình laptop thấp thì khung ngắn lại, không chui dưới thanh đầu trang */
+    max-height: calc(100vh - 250px);
     background: #fff;
     border-radius: 24px;
     overflow: hidden;
@@ -181,7 +183,7 @@
     font-size: 17px;
     margin: 0;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 .chat-header p {
@@ -272,7 +274,7 @@
 .message {
     padding: 12px 16px;
     border-radius: 18px;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
     word-wrap: break-word;
     position: relative;
@@ -294,8 +296,8 @@
 }
 
 .msg-time {
-    font-size: 10px;
-    color: #94a3b8;
+    font-size: 11px;
+    color: #64748b;
     margin-top: 5px;
     margin-left: 5px;
 }
@@ -313,7 +315,7 @@
 }
 
 .bot-msg::before {
-    content: "Thành phố kể em nghe";
+    content: attr(data-ten);
     font-size: 11px;
     color: #0072ff;
     font-weight: bold;
@@ -328,7 +330,7 @@
 }
 
 .user-msg {
-    background: linear-gradient(135deg, #00d9e9, #80deea);
+    background: linear-gradient(135deg, #00809a, #00a0b8);
     color: #fff;
     border-bottom-right-radius: 4px;
     box-shadow: 0 4px 12px rgba(0, 217, 233, 0.3);
@@ -431,6 +433,7 @@
     .chatbot-window {
         width: 100%;
         height: 100%;
+        max-height: none;
         bottom: 0;
         right: 0;
         border-radius: 0;
