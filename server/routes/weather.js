@@ -2,49 +2,61 @@ import { Router } from 'express';
 
 const router = Router();
 
-// Số liệu của Open-Meteo: miễn phí cho web phi thương mại và không cần khóa.
-// Giấy phép CC BY 4.0 yêu cầu ghi nguồn cạnh chỗ hiện số liệu, phần đó nằm trong CanhSaiGon.jsx.
-const WEATHER_URL =
-  'https://api.open-meteo.com/v1/forecast?latitude=10.7769&longitude=106.7009&current=temperature_2m,weather_code&timezone=Asia%2FHo_Chi_Minh';
+// Bản tin METAR của sân bay Tân Sơn Nhất (mã VVTS), nửa tiếng một lần: người ở đài quan trắc nhìn trời thật rồi ghi lại.
+// Dùng bản tin này thay cho các trang dự báo, vì dự báo là máy tính đoán, hay báo mưa trong lúc trời đang nắng.
+// Cơ quan khí tượng hàng không Mỹ (NOAA) phát miễn phí, không cần khóa.
+const METAR_URL = 'https://aviationweather.gov/api/data/metar?ids=VVTS&format=json';
 const TIMEOUT_MS = 5 * 1000;
 const FRESH_MS = 10 * 60 * 1000;
-const USABLE_MS = 2 * 60 * 60 * 1000; // Open-Meteo bận thì dùng tạm số liệu cũ, nhưng không cũ quá 2 giờ
+const USABLE_MS = 2 * 60 * 60 * 1000; // bản tin cũ quá 2 giờ thì không còn là "lúc này" nữa
 
-/** Đổi mã thời tiết của Tổ chức Khí tượng Thế giới (WMO) thành năm kiểu trời mà web có hình vẽ */
-export function conditionOf(code) {
-  if (code >= 95) return 'storm';
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
-  if (code <= 1) return 'clear';
-  if (code === 2) return 'partly';
-  return 'cloudy';
+/**
+ * Đổi bản tin thành năm kiểu trời mà web có hình vẽ.
+ * wxString là hiện tượng đang xảy ra: TS là giông, RA là mưa, DZ là mưa phùn.
+ * clouds là các lớp mây: FEW, SCT là vài đám, BKN, OVC là gần kín hoặc kín trời.
+ */
+export function conditionOf({ wxString, clouds }) {
+  // VC đứng đầu nghĩa là ở vùng lân cận, còn ngay chỗ đo thì chưa có
+  const here = (wxString ?? '').split(/\s+/).filter((code) => !code.startsWith('VC'));
+  if (here.some((code) => code.includes('TS'))) return 'storm';
+  if (here.some((code) => /RA|DZ/.test(code))) return 'rain';
+
+  const covers = (clouds ?? []).map((layer) => layer.cover);
+  if (covers.some((cover) => ['BKN', 'OVC', 'OVX'].includes(cover))) return 'cloudy';
+  if (covers.some((cover) => ['FEW', 'SCT'].includes(cover))) return 'partly';
+  return 'clear';
 }
 
-async function askOpenMeteo() {
-  const response = await fetch(WEATHER_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`Open-Meteo trả về ${response.status}`);
+async function readMetar() {
+  const response = await fetch(METAR_URL, {
+    headers: { 'User-Agent': 'school-learning-site/1.0' }, // họ yêu cầu chương trình tự xưng tên
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (response.status !== 200) throw new Error(`Trang METAR trả về ${response.status}`);
 
-  const { current } = await response.json();
-  if (!Number.isFinite(current?.weather_code) || !Number.isFinite(current?.temperature_2m)) {
-    throw new Error('Open-Meteo trả về thiếu số liệu');
-  }
-  return { condition: conditionOf(current.weather_code), temperature: Math.round(current.temperature_2m) };
+  const [report] = await response.json();
+  const measuredAt = typeof report?.obsTime === 'number' ? report.obsTime * 1000 : Date.parse(report?.obsTime);
+  if (!Number.isFinite(measuredAt) || !Number.isFinite(report.temp)) throw new Error('Bản tin METAR thiếu số liệu');
+  return { measuredAt, weather: { condition: conditionOf(report), temperature: Math.round(report.temp) } };
 }
 
-let latest = null; // { at, weather }
+let latest = null; // { measuredAt, weather }
+let askedAt = 0;
 
 // GET /api/weather - Trời ở TP.HCM lúc này, để vẽ nền trang đăng nhập và trang quản lí.
-// Trình duyệt hỏi server của mình chứ không hỏi thẳng Open-Meteo, nên địa chỉ mạng của học sinh không bị gửi ra ngoài.
+// Trình duyệt chỉ hỏi server của mình, nên địa chỉ mạng của học sinh không bị gửi ra ngoài.
 router.get('/', async (req, res) => {
-  if (!latest || Date.now() - latest.at > FRESH_MS) {
+  if (Date.now() - askedAt > FRESH_MS) {
     try {
-      latest = { at: Date.now(), weather: await askOpenMeteo() };
+      latest = await readMetar();
+      askedAt = Date.now();
     } catch (err) {
       console.warn('[Thời tiết]', err.message);
     }
   }
 
   // Không có số liệu thì trả về null chứ không báo lỗi: web vẫn chạy, chỉ là nền không theo thời tiết
-  const weather = latest && Date.now() - latest.at < USABLE_MS ? latest.weather : null;
+  const weather = latest && Date.now() - latest.measuredAt < USABLE_MS ? latest.weather : null;
   // Ai cũng nhận cùng một câu trả lời, nên để Vercel giữ sẵn và trả lời thay server trong 10 phút
   res.set('Cache-Control', weather ? 'public, max-age=300, s-maxage=600' : 'public, max-age=60, s-maxage=60');
   res.json({ weather });

@@ -225,7 +225,7 @@
   100% { opacity: 0; }
 }
 
-/* Dòng ghi thời tiết và nguồn số liệu */
+/* Dòng ghi thời tiết và nơi đo */
 .sg-nguon {
   position: absolute;
   right: 12px;
@@ -239,12 +239,6 @@
   font-size: 0.78rem;
   line-height: 1.5;
   white-space: nowrap;
-}
-
-.sg-nguon a {
-  color: var(--nv-navy);
-  font-weight: 600;
-  text-underline-offset: 2px;
 }
 
 .sg-canh .sg-tau {

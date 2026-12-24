@@ -655,8 +655,7 @@
     "error_load": "Không tải được kết quả, em thử lại nhé."
   },
   "weather": {
-    "now": "Trời TP.HCM: {{condition}}, {{temperature}}°C.",
-    "source": "Nguồn:",
+    "now": "Trời TP.HCM: {{condition}}, {{temperature}}°C (đo ở Tân Sơn Nhất)",
     "clear": "trời quang",
     "partly": "ít mây",
     "cloudy": "nhiều mây",

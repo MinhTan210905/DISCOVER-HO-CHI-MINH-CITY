@@ -46,7 +46,7 @@ Dự án được thiết kế theo mô hình **Client-Server** chặt chẽ, đ
 - 📚 **Tri thức số hóa đa chiều**: Phân loại kiến thức khoa học thành các Hub bài bản: **Địa lí** (Vị trí, Kinh tế, Tự nhiên, Dân cư), **Lịch sử** (Di tích, Nhân vật), **Văn hóa** (Ẩm thực, Làng nghề, Lễ hội).
 - 🤖 **Trợ lý ảo AI (Gemini Agent)**: Chatbot tích hợp API của Google Gemini, được tinh chỉnh (prompt engineering) với Cơ sở tri thức (Knowledge Base) chuyên sâu về TP.HCM, hoạt động như một chuyên gia bản địa giải đáp thắc mắc 24/7.
 - 👨‍🏫 **Hệ thống Quản lý Học tập (LMS)**: Quản lý, thống kê và theo dõi tiến độ học tập (Learning Analytics) với hệ thống phân quyền 4 cấp độ (Quản trị viên, Nhà trường, Giáo viên, Học sinh).
-- 🌦️ **Nền theo giờ và thời tiết thật**: Trang đăng nhập và trang quản lí vẽ sông Sài Gòn theo giờ trên máy và thời tiết ở TP.HCM lúc đó. Số liệu thời tiết của [Open-Meteo.com](https://open-meteo.com/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã đổi mã thời tiết thành năm kiểu trời.
+- 🌦️ **Nền theo giờ và thời tiết thật**: Trang đăng nhập và trang quản lí vẽ sông Sài Gòn theo giờ trên máy và thời tiết ở TP.HCM lúc đó. Thời tiết lấy từ bản tin quan trắc METAR của sân bay Tân Sơn Nhất, do [Aviation Weather Center (NOAA)](https://aviationweather.gov/) phát.
 
 ### 4. Hệ sinh thái Trò chơi (Gamification)
 Tích hợp **9 Mini-games** giáo dục được lập trình mô phỏng các tương tác vật lý và logic:
@@ -141,7 +141,7 @@ The project follows a strict **Client-Server** model, ensuring high security, pe
 - 📚 **Multidimensional Digital Knowledge Hub**: Scientifically categorizes knowledge into structured Hubs: **Geography** (Location, Economy, Nature, Population), **History** (Relics, Historical Figures), and **Culture** (Cuisine, Traditional Crafts, Festivals).
 - 🤖 **AI Assistant (Gemini Agent)**: A Chatbot integrated with Google's Gemini API, customized via prompt engineering with a specialized Knowledge Base about HCMC. It acts as a local expert answering questions 24/7.
 - 👨‍🏫 **Learning Management System (LMS)**: Tracks and manages learning progress (Learning Analytics) with a robust 4-tier Role-Based Access Control system (Admin, School, Teacher, Student).
-- 🌦️ **Backdrop that follows real time and weather**: The login and management pages draw the Saigon riverside for the time on the visitor's device and the current weather in Ho Chi Minh City. Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); weather codes are grouped into five kinds of sky.
+- 🌦️ **Backdrop that follows real time and weather**: The login and management pages draw the Saigon riverside for the time on the visitor's device and the current weather in Ho Chi Minh City. The weather comes from the METAR observations of Tan Son Nhat airport, distributed by the [Aviation Weather Center (NOAA)](https://aviationweather.gov/).
 
 ### 4. Gamification Ecosystem
 Features **9 educational Mini-games** programmed to simulate various logical and physical interactions:

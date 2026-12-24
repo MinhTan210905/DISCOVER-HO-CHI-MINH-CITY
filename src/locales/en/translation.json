@@ -655,8 +655,7 @@
     "error_load": "Could not load your results. Please try again."
   },
   "weather": {
-    "now": "Ho Chi Minh City: {{condition}}, {{temperature}}°C.",
-    "source": "Data:",
+    "now": "HCMC: {{condition}}, {{temperature}}°C (at Tan Son Nhat airport)",
     "clear": "clear sky",
     "partly": "partly cloudy",
     "cloudy": "cloudy",

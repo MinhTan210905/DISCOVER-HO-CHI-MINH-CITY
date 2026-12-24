@@ -221,11 +221,7 @@ function CanhSaiGon() {
       <Canh buoi={buoi} condition={weather?.condition} />
       {weather ? (
         <p className="sg-nguon">
-          {t('weather.now', { condition: t(`weather.${weather.condition}`), temperature: weather.temperature })}{' '}
-          {t('weather.source')}{' '}
-          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" title="Weather data by Open-Meteo.com (CC BY 4.0)">
-            Open-Meteo.com
-          </a>
+          {t('weather.now', { condition: t(`weather.${weather.condition}`), temperature: weather.temperature })}
         </p>
       ) : null}
     </>
