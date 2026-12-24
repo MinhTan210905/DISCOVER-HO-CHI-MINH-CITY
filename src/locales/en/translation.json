@@ -24,6 +24,28 @@
     "search": "Search..."
   },
   "search_page": {
+    "ask": "What are you looking for?",
+    "try": "Try",
+    "suggestions": ["Vo Thi Sau", "Giong Ca Vo", "Nghinh Co", "Hoa", "word search"],
+    "all": "All",
+    "count_label": "results",
+    "none": "Nothing on this site matches “{{query}}”",
+    "none_desc": "Try fewer words, or pick a topic below.",
+    "kinds": {
+      "page": "Page",
+      "fact": "Figures",
+      "place": "Location",
+      "economy": "Economy",
+      "nature": "Nature",
+      "people": "Ethnic group",
+      "person": "Historical figure",
+      "relic": "Relic",
+      "era": "Period",
+      "festival": "Festival",
+      "craft": "Craft",
+      "book": "Document",
+      "game": "Game"
+    },
     "breadcrumb": "Search",
     "submit_aria": "Run search",
     "open_search_aria": "Open search page",
@@ -1782,6 +1804,12 @@
       ]
     }
   },
+  "not_found": {
+    "title": "You took a wrong turn!",
+    "desc": "There is no page at this address. Follow the signs, or head back to the home page.",
+    "home": "Back to home",
+    "signs": "Site sections"
+  },
   "chatbot": {
     "name": "City's Voice",
     "status_online": "Ready to help",
@@ -1791,6 +1819,11 @@
     "close_tooltip": "Close chat",
     "file_sent_prefix": "📄 Document sent: ",
     "error_msg": "The AI assistant is temporarily overloaded, please try again in a few minutes!",
+    "from_site": "The AI is resting, but this site already covers:",
+    "from_site_none": "The AI is resting, and I could not find that on this site. Try the name of a person, a relic or a festival!",
+    "questions": ["Who is Vo Thi Sau?", "How many wards and communes are there?", "Tell me about the Nghinh Co festival"],
+    "open": "Open the assistant",
+    "remove_file": "Remove file",
     "error_config": "The assistant is not set up on the server yet.",
     "error_rate_limit": "That was fast! Wait a few minutes, then ask again.",
     "error_process": "I couldn't process this request. Please try again or check your internet connection.",

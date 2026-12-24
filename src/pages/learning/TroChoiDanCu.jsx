@@ -22,17 +22,17 @@ const playAudio = (type) => {
 };
 
 const ASSETS = {
-  chef1: "/images/tro_choi/dan_cu/dau_bep_1.png",
-  chef2: "/images/tro_choi/dan_cu/dau_bep_2.png",
-  chef3: "/images/tro_choi/dan_cu/dau_bep_3.png",
-  chef4: "/images/tro_choi/dan_cu/dau_bep_4.png",
+  chef1: "/images/tro_choi/dan_cu/dau_bep_1.webp",
+  chef2: "/images/tro_choi/dan_cu/dau_bep_2.webp",
+  chef3: "/images/tro_choi/dan_cu/dau_bep_3.webp",
+  chef4: "/images/tro_choi/dan_cu/dau_bep_4.webp",
   tray: "/images/tro_choi/dan_cu/khay_dung.png",
   dishes: [
-    "/images/tro_choi/dan_cu/mon_1.png",
+    "/images/tro_choi/dan_cu/mon_1.webp",
     "/images/tro_choi/dan_cu/mon_2.png",
     "/images/tro_choi/dan_cu/mon_3.png",
     "/images/tro_choi/dan_cu/mon_4.png",
-    "/images/tro_choi/dan_cu/mon_5.png",
+    "/images/tro_choi/dan_cu/mon_5.webp",
   ],
 };
 

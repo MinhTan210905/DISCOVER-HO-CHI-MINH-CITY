@@ -9,7 +9,7 @@ const ANH = {
   2: 'Lễ hội Nghinh Cô.jpg',
   5: 'Lễ hội đường hoa Nguyễn Huệ.jpg',
   7: 'Lễ hội Chùa Bà Thiên Hậu.jpg',
-  1: 'Lễ hội Yang Va.jpg',
+  1: 'Lễ hội Yang Va.webp',
   4: 'Lễ hội chùa Ông.webp',
   3: 'Lễ hội Đình Thắng Tam.jpg',
   8: 'Lễ hội Lái Thiêu mùa trái chín.jpg',
@@ -52,7 +52,7 @@ export default function LeHoi() {
           </div>
           <ul ref={daiAnh} tabIndex={0} aria-label={nhan('sec_title')}>
             {THU_TU.map((id) => (
-              <li key={id}>
+              <li key={id} data-den={id}>
                 <img src={`/images/tro_choi/le_hoi/${ANH[id]}`} alt="" loading="lazy" />
                 <h3>{tenLeHoi[id]}</h3>
               </li>

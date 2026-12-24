@@ -70,6 +70,16 @@ body.page-noi-dung-active header .search-box input::placeholder {
   margin: 0 auto;
 }
 
+/* Mục vừa được trang tìm kiếm dẫn tới */
+.nd-toi-noi {
+  outline: 0 solid var(--nd-vang);
+  animation: nd-toi-noi 2.6s ease-out;
+}
+
+@keyframes nd-toi-noi {
+  0%, 60% { outline-width: 8px; }
+}
+
 /* ═══════ ĐẦU TRANG ═══════ */
 .nd-hero {
   position: relative;

@@ -21,7 +21,7 @@ const playAudio = (type) => {
 };
 
 const FESTIVALS_IMAGES = [
-  { id: 1, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Yang Va.jpg" },
+  { id: 1, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Yang Va.webp" },
   { id: 2, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Nghinh Cô.jpg" },
   { id: 3, imageUrl: "/images/tro_choi/le_hoi/Lễ hội Đình Thắng Tam.jpg" },
   { id: 4, imageUrl: "/images/tro_choi/le_hoi/Lễ hội chùa Ông.webp" },

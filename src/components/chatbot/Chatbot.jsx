@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import mammoth from "mammoth";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { sendMessage } from "../../services/chatbotService";
+import { taoChiMuc, timTheoCauHoi } from "../../utils/timKiem";
 import "./Chatbot.css";
 
 const MAX_WORD_EXTRACT_CHARS = 50000;
@@ -55,20 +56,30 @@ export default function Chatbot() {
   const [fileData, setFileData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const chiMuc = useMemo(() => taoChiMuc(t), [t]);
+
+  // AI chưa bật hoặc đang lỗi thì tìm câu trả lời trong chính nội dung của web
+  function traLoiTuWeb(cau) {
+    const muc = timTheoCauHoi(chiMuc, cau);
+    return muc.length ? { content: t("chatbot.from_site"), muc } : { content: t("chatbot.from_site_none") };
+  }
+
   // Hỏi qua server của mình. Phần hướng dẫn cho AI và khóa API đều nằm ở server.
-  async function fetchAIResponse(userText) {
+  async function fetchAIResponse(userText, cau) {
     try {
       const answer = await sendMessage(userText, currentLang);
       if (answer.out_of_scope) {
-        return rejections[Math.floor(Math.random() * rejections.length)] || t("chatbot.error_msg");
+        return { content: rejections[Math.floor(Math.random() * rejections.length)] || t("chatbot.error_msg") };
       }
-      return answer.reply || t("chatbot.no_response");
+      return { content: answer.reply || t("chatbot.no_response") };
     } catch (error) {
-      if (error.code === "CHAT_NOT_CONFIGURED") return t("chatbot.error_config");
-      if (error.code === "TOO_MANY_REQUESTS") return t("chatbot.error_rate_limit");
-      return t("chatbot.error_msg");
+      if (error.code === "TOO_MANY_REQUESTS") return { content: t("chatbot.error_rate_limit") };
+      if (cau) return traLoiTuWeb(cau);
+      return { content: t(error.code === "CHAT_NOT_CONFIGURED" ? "chatbot.error_config" : "chatbot.error_msg") };
     }
   }
+
+  const noi = (content) => setMessages((prev) => [...prev, { type: "bot", content, time: getCurrentTime() }]);
 
   useEffect(() => {
     if (chatBoxRef.current) {
@@ -103,7 +114,7 @@ export default function Chatbot() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      alert(t("chatbot.limit_file_size"));
+      noi(t("chatbot.limit_file_size"));
       return;
     }
 
@@ -114,18 +125,20 @@ export default function Chatbot() {
     const isLegacyDoc = file.type === "application/msword" || fileName.endsWith(".doc");
 
     if (isLegacyDoc && !isDocx) {
-      alert(t("chatbot.limit_doc_format"));
+      noi(t("chatbot.limit_doc_format"));
       return;
     }
 
     if (isDocx) {
       try {
         const arrayBuffer = await file.arrayBuffer();
+        // thư viện đọc file Word khá nặng nên chỉ tải khi có người gửi file
+        const { default: mammoth } = await import("mammoth");
         const result = await mammoth.extractRawText({ arrayBuffer });
         const extractedText = result.value?.trim();
 
         if (!extractedText) {
-          alert(t("chatbot.limit_word_parse"));
+          noi(t("chatbot.limit_word_parse"));
           return;
         }
 
@@ -138,7 +151,7 @@ export default function Chatbot() {
         });
       } catch (error) {
         console.error("DOCX parse error:", error);
-        alert(t("chatbot.limit_word_error"));
+        noi(t("chatbot.limit_word_error"));
       }
 
       return;
@@ -164,8 +177,8 @@ export default function Chatbot() {
     }
   }
 
-  async function handleSendMessage() {
-    const text = userInput.trim();
+  async function handleSendMessage(cauSan) {
+    const text = (cauSan ?? userInput).trim();
     if (!text && !fileData) return;
 
     let userDisplayContent = text;
@@ -174,30 +187,14 @@ export default function Chatbot() {
       if (fileData.isImage) {
         userDisplayContent = (
           <>
-            <img
-              src={`data:${fileData.mimeType};base64,${fileData.base64}`}
-              style={{ maxWidth: "100%", borderRadius: "10px", marginBottom: "5px" }}
-              alt="uploaded"
-            />
-            <br />
+            <img src={`data:${fileData.mimeType};base64,${fileData.base64}`} alt={fileData.name} />
             {text}
           </>
         );
       } else {
         userDisplayContent = (
           <>
-            <div
-              style={{
-                background: "rgba(255,255,255,0.2)",
-                padding: "5px 10px",
-                borderRadius: "5px",
-                display: "inline-block",
-                marginBottom: "5px",
-              }}
-            >
-              {t("chatbot.file_sent_prefix")} {fileData.name}
-            </div>
-            <br />
+            <span className="chat-tep">{t("chatbot.file_sent_prefix")} {fileData.name}</span>
             {text}
           </>
         );
@@ -227,13 +224,13 @@ export default function Chatbot() {
         userQuestion += `\n\n${t("chatbot.attached_file_label")}: ${fileDataToSend.name}. ${t("chatbot.attached_file_instruction")}`;
       }
 
-      const aiText = await fetchAIResponse(userQuestion);
+      const traLoi = await fetchAIResponse(userQuestion, text);
 
       setMessages((prev) => [
         ...prev,
         {
           type: "bot",
-          content: aiText,
+          ...traLoi,
           time: getCurrentTime(),
         },
       ]);
@@ -258,51 +255,62 @@ export default function Chatbot() {
     }
   }
 
+  const dongLai = () => document.body.classList.remove("show-chatbot");
+  const cauMau = t("chatbot.questions", { returnObjects: true }) || [];
+
   return (
     <>
-      <div
-        className="chatbot-toggler-wrapper"
-        onClick={() => document.body.classList.toggle("show-chatbot")}
-      >
-        <button className="chatbot-toggler">
-          <img src="/images/chat_bot.svg" alt={t("chatbot.name")} />
+      <div className="chatbot-toggler-wrapper">
+        <button
+          type="button"
+          className="chatbot-toggler"
+          aria-label={t("chatbot.open")}
+          onClick={() => document.body.classList.toggle("show-chatbot")}
+        >
+          <img src="/images/tro_li_nut.webp" alt="" />
         </button>
       </div>
 
       <div className="chatbot-window">
         <div className="chat-header">
-          <div className="bot-avatar">
-            <img src="/images/chat_bot.svg" alt={t("chatbot.name")} />
-          </div>
+          <img src="/images/tro_li.webp" alt="" loading="lazy" />
           <div>
             <h3>{t("chatbot.name")}</h3>
-            <p className="chat-status">
-              <span className="status-dot"></span>
-              <span className="status-text">{t("chatbot.status_online")}</span>
-            </p>
+            <p>{t("chatbot.status_online")}</p>
           </div>
-          <div
-            className="close-chat"
-            onClick={() => document.body.classList.remove("show-chatbot")}
-            title={t("chatbot.close_tooltip")}
-          >
-            <i className="fas fa-times"></i>
-          </div>
+          <button type="button" className="close-chat" onClick={dongLai} aria-label={t("chatbot.close_tooltip")}>
+            <i className="fas fa-xmark" aria-hidden="true"></i>
+          </button>
         </div>
 
-        <div className="chat-box" ref={chatBoxRef}>
+        <div className="chat-box" ref={chatBoxRef} aria-live="polite">
           {messages.map((msg, index) => (
             <div key={index} className={`message-wrapper ${msg.type}-wrapper`}>
               <div className={`message ${msg.type}-msg`}>
-                {typeof msg.content === "string" ? (
-                  <MessageText text={msg.content} />
-                ) : (
-                  msg.content
-                )}
+                {typeof msg.content === "string" ? <MessageText text={msg.content} /> : msg.content}
               </div>
+              {msg.muc ? (
+                <ul className="chat-muc">
+                  {msg.muc.map(({ ma, to, ten, moTa }) => (
+                    <li key={ma}>
+                      <Link to={to} onClick={() => window.matchMedia?.("(max-width: 640px)").matches && dongLai()}>
+                        <strong>{ten}</strong>
+                        {moTa}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <div className="msg-time">{msg.time}</div>
             </div>
           ))}
+          {messages.length === 1 && !isLoading ? (
+            <div className="chat-hoi-nhanh">
+              {cauMau.map((cau) => (
+                <button key={cau} type="button" onClick={() => handleSendMessage(cau)}>{cau}</button>
+              ))}
+            </div>
+          ) : null}
           {isLoading && (
             <div className="message-wrapper bot-wrapper">
               <div className="message bot-msg typing-dots">
@@ -315,52 +323,12 @@ export default function Chatbot() {
         </div>
 
         {fileData && (
-          <div
-            style={{
-              padding: "10px 15px",
-              background: "#f1f5f9",
-              borderTop: "1px solid #e2e8f0",
-              fontSize: "13px",
-              color: "#555",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                background: "#fff",
-                padding: "5px 10px",
-                borderRadius: "8px",
-                border: "1px solid #ddd",
-                width: "fit-content",
-              }}
-            >
-              <span>{fileData.isImage ? "🖼️" : "📄"}</span>
-              <span
-                style={{
-                  maxWidth: "150px",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {fileData.name}
-              </span>
-              <button
-                onClick={removeFile}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#999",
-                  cursor: "pointer",
-                  fontSize: "16px",
-                  marginLeft: "5px",
-                }}
-              >
-                ×
-              </button>
-            </div>
+          <div className="chat-dinh-kem">
+            <i className={fileData.isImage ? "fas fa-image" : "fas fa-file-lines"} aria-hidden="true"></i>
+            <span>{fileData.name}</span>
+            <button type="button" onClick={removeFile} aria-label={t("chatbot.remove_file")}>
+              <i className="fas fa-xmark" aria-hidden="true"></i>
+            </button>
           </div>
         )}
 
@@ -372,12 +340,8 @@ export default function Chatbot() {
             accept="image/*, application/pdf, text/plain, .docx, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={handleFileSelect}
           />
-          <button
-            className="attach-btn"
-            onClick={() => fileInputRef.current?.click()}
-            title={t("chatbot.attach_tooltip")}
-          >
-            <i className="fas fa-paperclip"></i>
+          <button type="button" className="attach-btn" onClick={() => fileInputRef.current?.click()} aria-label={t("chatbot.attach_tooltip")}>
+            <i className="fas fa-paperclip" aria-hidden="true"></i>
           </button>
           <input
             type="text"
@@ -387,12 +351,8 @@ export default function Chatbot() {
             placeholder={t("chatbot.input_placeholder")}
             disabled={isLoading}
           />
-          <button
-            onClick={handleSendMessage}
-            disabled={isLoading}
-            title={t("chatbot.send_tooltip")}
-          >
-            <i className="fas fa-paper-plane"></i>
+          <button type="button" className="chat-gui" onClick={() => handleSendMessage()} disabled={isLoading} aria-label={t("chatbot.send_tooltip")}>
+            <i className="fas fa-arrow-up" aria-hidden="true"></i>
           </button>
         </div>
       </div>

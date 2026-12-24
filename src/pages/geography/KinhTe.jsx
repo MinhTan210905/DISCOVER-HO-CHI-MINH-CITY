@@ -11,7 +11,7 @@ export default function KinhTe() {
   return (
     <TrangNoiDung ma="kinh-te">
       <DauTrang
-        anh="/images/dia_ly_3.jpg"
+        anh="/images/dia_ly_3.webp"
         canh="50% 45%"
         veMuc="/dia-ly"
         tenMuc={nhan('badge_geo')}
@@ -43,7 +43,7 @@ export default function KinhTe() {
         </section>
 
         <section className="kt-tam-nhin">
-          <img src="/images/trang_chu_7.png" alt="" loading="lazy" />
+          <img src="/images/trang_chu_7.webp" alt="" loading="lazy" />
           <div className="nd-khung">
             <h2>{nhan('outlook_title')}</h2>
             <p>{nhan('outlook_desc')}</p>

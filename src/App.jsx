@@ -31,6 +31,7 @@ import TroChoiViTri from "./pages/learning/TroChoiViTri";
 import Chatbot from "./components/chatbot/Chatbot";
 import TaiLieuHocTap from "./pages/learning/TaiLieuHocTap";
 import Search from "./pages/search/Search";
+import KhongTimThay from "./pages/search/KhongTimThay";
 import Login from "./pages/auth/Login";
 import DoiMatKhau from "./pages/auth/DoiMatKhau";
 import Unauthorized from "./pages/auth/Unauthorized";
@@ -136,6 +137,7 @@ function App() {
             <Route path="/tro-choi-nhan-vat-lich-su" element={<TroChoiNhanVatLichSu />} />
             <Route path="/tro-choi-kinh-te" element={<TroChoiKinhTe />} />
             <Route path="/tro-choi-vi-tri" element={<TroChoiViTri />} />
+            <Route path="*" element={<KhongTimThay />} />
           </Route>
         </Routes>
         <ChatbotGate />

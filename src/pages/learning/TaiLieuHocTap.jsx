@@ -6,7 +6,7 @@ import { CanhThanhPho, CanhBien, CanhLangNghe, SachMo } from './CanhVung';
 
 // Ba tài liệu giáo dục địa phương lớp 4. Số trang và dung lượng lấy từ chính các file PDF.
 const TAI_LIEU = [
-  { ma: 'hcm', file: '/documents/LOP 4 - TP. HO CHI MINH.pdf', bia: '/images/tailieu_hoctap_3.png', trang: 68, mb: 15.7, Canh: CanhThanhPho },
+  { ma: 'hcm', file: '/documents/LOP 4 - TP. HO CHI MINH.pdf', bia: '/images/tailieu_hoctap_3.webp', trang: 68, mb: 15.7, Canh: CanhThanhPho },
   { ma: 'brvt', file: '/documents/LOP 4 - BA RIA - VUNG TAU.pdf', bia: '/images/tailieu_hoctap_4.png', trang: 73, mb: 7.7, Canh: CanhBien },
   { ma: 'bd', file: '/documents/LOP 4 - BINH DUONG.pdf', bia: '/images/tailieu_hoctap_5.png', trang: 56, mb: 15.9, Canh: CanhLangNghe },
 ];
@@ -37,7 +37,7 @@ export default function TaiLieuHocTap() {
   return (
     <TrangNoiDung ma="tai-lieu">
       <DauTrang
-        anh="/images/tailieu_hoctap_1.jpg"
+        anh="/images/tailieu_hoctap_1.webp"
         canh="50% 60%"
         veMuc="/hoc-tap"
         tenMuc={t('learning_page.badge_corner')}

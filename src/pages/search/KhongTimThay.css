@@ -1,0 +1,142 @@
+/* ── ĐỊA CHỈ KHÔNG CÓ ── */
+.lac {
+  position: relative;
+  display: flex;
+  min-height: calc(100vh - 120px);
+  margin-top: 120px;
+  overflow: hidden;
+  background: #ffd04d;
+}
+
+/* bãi cỏ và con đường */
+.lac::before,
+.lac::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 104px;
+  background: #8fcf74;
+}
+
+.lac::after {
+  height: 42px;
+  background: #e8c98a;
+}
+
+.lac > .nd-khung {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+}
+
+.lac-chu {
+  padding: clamp(40px, 7vw, 100px) 0 140px;
+  color: #04122a;
+}
+
+.lac h1 {
+  font-size: clamp(3rem, 8vw, 7.6rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+}
+
+.lac-chu p {
+  max-width: 30em;
+  margin: 22px 0 30px;
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.lac-chu a {
+  display: inline-block;
+  padding: 18px 28px;
+  background: #04122a;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Cột chỉ đường: tấm này quay trái, tấm kia quay phải */
+.lac-cot {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 14px;
+  padding-bottom: 230px;
+}
+
+.lac-cot::before {
+  content: '';
+  position: absolute;
+  top: 40px;
+  bottom: 36px;
+  left: calc(50% - 12px);
+  width: 24px;
+  background: #7a4a24;
+}
+
+.lac-cot a {
+  position: relative;
+  width: min(100%, 390px);
+  padding: 18px 60px 20px 28px;
+  color: #fff;
+  font-size: clamp(1.2rem, 1.9vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 50%, calc(100% - 40px) 100%, 0 100%);
+  transform: rotate(-2deg) translateX(22px);
+  transition: transform 0.25s;
+}
+
+.lac-cot a:nth-child(even) {
+  padding: 18px 28px 20px 60px;
+  clip-path: polygon(40px 0, 100% 0, 100% 100%, 40px 100%, 0 50%);
+  transform: rotate(2deg) translateX(-22px);
+}
+
+.lac-cot a:hover {
+  transform: rotate(0) translateX(34px);
+}
+
+.lac-cot a:nth-child(even):hover {
+  transform: rotate(0) translateX(-34px);
+}
+
+.lac img {
+  position: absolute;
+  right: calc(50% - 130px);
+  bottom: 14px;
+  width: 210px;
+}
+
+@media (max-width: 860px) {
+  .lac > .nd-khung {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .lac-chu {
+    padding: 36px 0 20px;
+  }
+
+  .lac-cot {
+    padding: 0 20px 200px;
+  }
+
+  .lac-cot::before {
+    top: 0;
+  }
+
+  .lac img {
+    right: 0;
+    width: 170px;
+  }
+}

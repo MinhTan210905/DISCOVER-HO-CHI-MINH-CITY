@@ -1,5 +1,6 @@
 import './NhanVat.css';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DauMuc, DauTrang, MoiChoi, TrangNoiDung, TrinhBay } from '../../components/noidung/NoiDung';
 import CanhNhanVat, { TrongDong } from './CanhNhanVat';
@@ -13,7 +14,8 @@ const NHOM = [
 
 /** Tranh một bên, tên chữ lớn một bên; bấm vào tên thì mở câu chuyện của người đó */
 function NhomNhanVat({ so, nguoi, nhan }) {
-  const [dang, setDang] = useState(nguoi[0]);
+  const den = useSearchParams()[0].get('den');
+  const [dang, setDang] = useState(nguoi.includes(den) ? den : nguoi[0]);
 
   return (
     <section className={`nv-nhom nv-nhom-${so + 1}`}>
@@ -23,7 +25,7 @@ function NhomNhanVat({ so, nguoi, nhan }) {
         <p>{nhan(`card${so + 1}_desc`)}</p>
         <ul>
           {nguoi.map((ma) => (
-            <li key={ma} className={dang === ma ? 'nv-dang-mo' : undefined}>
+            <li key={ma} data-den={ma} className={dang === ma ? 'nv-dang-mo' : undefined}>
               <h4>
                 <button type="button" aria-expanded={dang === ma} onClick={() => setDang(dang === ma ? null : ma)}>
                   {nhan(`people.${ma}.name`)}
@@ -45,7 +47,7 @@ export default function NhanVat() {
   return (
     <TrangNoiDung ma="nhan-vat">
       <DauTrang
-        anh="/images/lich_su_3.jpg"
+        anh="/images/lich_su_3.webp"
         canh="50% 24%"
         veMuc="/lich-su"
         tenMuc={nhan('badge_his')}
@@ -58,7 +60,7 @@ export default function NhanVat() {
 
       <main>
         <section className="nv-loi-bac">
-          <img src="/images/dia_ly_4.jpg" alt="" loading="lazy" />
+          <img src="/images/dia_ly_4.webp" alt="" loading="lazy" />
           <figure>
             <TrongDong />
             <blockquote>

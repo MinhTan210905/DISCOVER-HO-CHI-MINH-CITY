@@ -9,15 +9,15 @@ const THOI_KI = [1, 2, 3, 4];
 // Tên và nhóm thời kì dùng chung với trò chơi Phân Loại Di Tích
 const NHOM = ['oc_eo', 'khai_pha', 'chong_phap_my'];
 const DI_TICH = [
-  ['dinh_thang_tam', 'khai_pha', 'ĐÌNH THẦN THẮNG TAM.jpg'],
-  ['chua_hoi_son', 'oc_eo', 'Di tích khảo cổ học chùa Hội Sơn.png'],
-  ['giong_ca_vo', 'oc_eo', 'Di tích khảo cổ học Giồng Cá Vồ.png'],
-  ['nha_luu_niem', 'chong_phap_my', 'NHÀ LƯU NIỆM CHỦ TỊCH HỒ CHÍ MINH.png'],
-  ['dia_dao', 'chong_phap_my', 'ĐỊA ĐẠO KIM LONG.png'],
-  ['chua_long_ban', 'khai_pha', 'CHÙA LONG BÀN.png'],
-  ['can_cu', 'chong_phap_my', 'CĂN CỨ MINH ĐẠM.png'],
-  ['bung_bac', 'oc_eo', 'Di tích khảo cổ học Bưng Bạc.png'],
-  ['chien_khu', 'chong_phap_my', 'DI TÍCH LỊCH SỬ CHIẾN KHU THUẬN AN HÒA.png'],
+  ['dinh_thang_tam', 'khai_pha', 'ĐÌNH THẦN THẮNG TAM.webp'],
+  ['chua_hoi_son', 'oc_eo', 'Di tích khảo cổ học chùa Hội Sơn.webp'],
+  ['giong_ca_vo', 'oc_eo', 'Di tích khảo cổ học Giồng Cá Vồ.webp'],
+  ['nha_luu_niem', 'chong_phap_my', 'NHÀ LƯU NIỆM CHỦ TỊCH HỒ CHÍ MINH.webp'],
+  ['dia_dao', 'chong_phap_my', 'ĐỊA ĐẠO KIM LONG.webp'],
+  ['chua_long_ban', 'khai_pha', 'CHÙA LONG BÀN.webp'],
+  ['can_cu', 'chong_phap_my', 'CĂN CỨ MINH ĐẠM.webp'],
+  ['bung_bac', 'oc_eo', 'Di tích khảo cổ học Bưng Bạc.webp'],
+  ['chien_khu', 'chong_phap_my', 'DI TÍCH LỊCH SỬ CHIẾN KHU THUẬN AN HÒA.webp'],
 ];
 
 export default function DiTich() {
@@ -69,7 +69,7 @@ export default function DiTich() {
           </div>
           <div className="dt-chuong">
             {THOI_KI.map((so, i) => (
-              <article key={so} ref={(muc) => { chuong.current[i] = muc; }}>
+              <article key={so} data-den={`era${so}`} ref={(muc) => { chuong.current[i] = muc; }}>
                 <div className="nd-khung">
                   <p className="dt-nam">
                     <span>{nhan(`era${so}_unit`)}</span> {nhan(`era${so}_years`)}
@@ -102,7 +102,7 @@ export default function DiTich() {
             </div>
             <ul>
               {DI_TICH.map(([ma, cua, anh]) => (
-                <li key={ma} className={`dt-${ma.replaceAll('_', '-')}${nhom && nhom !== cua ? ' dt-mo-di' : ''}`}>
+                <li key={ma} data-den={ma} className={`dt-${ma.replaceAll('_', '-')}${nhom && nhom !== cua ? ' dt-mo-di' : ''}`}>
                   <img src={`/images/tro_choi/di_tich_lich_su/${anh}`} alt="" loading="lazy" />
                   <div>
                     <span>{t(`minigames.di_tich.eras.${cua}.name`)}</span>

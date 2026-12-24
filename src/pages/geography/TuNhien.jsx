@@ -45,6 +45,7 @@ export default function TuNhien() {
           <article
             key={tang}
             id={`tang-${tang}`}
+            data-den={`mo${so}`}
             className={`tn-tang${tang === 'khi' || tang === 'dia' ? ' tn-tang-sang' : ''}`}
             style={{ background: MAU[tang] }}
           >

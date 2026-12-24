@@ -37,8 +37,8 @@ const ASSETS = {
     "/images/tro_choi/vi_tri/chuong_ngai_1.png",
     "/images/tro_choi/vi_tri/chuong_ngai_2.png",
     "/images/tro_choi/vi_tri/chuong_ngai_3.png",
-    "/images/tro_choi/vi_tri/chuong_ngai_4.png",
-    "/images/tro_choi/vi_tri/chuong_ngai_5.png",
+    "/images/tro_choi/vi_tri/chuong_ngai_4.webp",
+    "/images/tro_choi/vi_tri/chuong_ngai_5.webp",
   ]
 };
 

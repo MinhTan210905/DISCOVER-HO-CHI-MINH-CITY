@@ -19,11 +19,11 @@ const playAudio = (type) => {
 };
 
 const PAIRS_DATA = [
-  { id: "lang_nghe_01", image: "/images/tro_choi/lang_nghe/lang_nghe_01.jpg" },
-  { id: "lang_nghe_02", image: "/images/tro_choi/lang_nghe/lang_nghe_02.jpg" },
-  { id: "lang_nghe_03", image: "/images/tro_choi/lang_nghe/lang_nghe_03.jpg" },
-  { id: "lang_nghe_04", image: "/images/tro_choi/lang_nghe/lang_nghe_04.jpg" },
-  { id: "lang_nghe_05", image: "/images/tro_choi/lang_nghe/lang_nghe_05.jpg" },
+  { id: "lang_nghe_01", image: "/images/tro_choi/lang_nghe/lang_nghe_01.webp" },
+  { id: "lang_nghe_02", image: "/images/tro_choi/lang_nghe/lang_nghe_02.webp" },
+  { id: "lang_nghe_03", image: "/images/tro_choi/lang_nghe/lang_nghe_03.webp" },
+  { id: "lang_nghe_04", image: "/images/tro_choi/lang_nghe/lang_nghe_04.webp" },
+  { id: "lang_nghe_05", image: "/images/tro_choi/lang_nghe/lang_nghe_05.webp" },
 ];
 
 const STATE_KEY = "tc_lang_nghe_state_v3";

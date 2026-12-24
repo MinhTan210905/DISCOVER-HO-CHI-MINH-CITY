@@ -100,15 +100,15 @@ export default function TroChoiLichSu() {
   ], [t]);
 
   const SITES = useMemo(() => [
-    { id: "chua-hoi-son", name: t("minigames.di_tich.sites.chua_hoi_son"), era: "oc-eo", image: "/images/tro_choi/di_tich_lich_su/Di tích khảo cổ học chùa Hội Sơn.png" },
-    { id: "giong-ca-vo", name: t("minigames.di_tich.sites.giong_ca_vo"), era: "oc-eo", image: "/images/tro_choi/di_tich_lich_su/Di tích khảo cổ học Giồng Cá Vồ.png" },
-    { id: "bung-bac", name: t("minigames.di_tich.sites.bung_bac"), era: "oc-eo", image: "/images/tro_choi/di_tich_lich_su/Di tích khảo cổ học Bưng Bạc.png" },
-    { id: "dinh-thang-tam", name: t("minigames.di_tich.sites.dinh_thang_tam"), era: "khai-pha", image: "/images/tro_choi/di_tich_lich_su/ĐÌNH THẦN THẮNG TAM.jpg" },
-    { id: "chua-long-ban", name: t("minigames.di_tich.sites.chua_long_ban"), era: "khai-pha", image: "/images/tro_choi/di_tich_lich_su/CHÙA LONG BÀN.png" },
-    { id: "nha-luu-niem", name: t("minigames.di_tich.sites.nha_luu_niem"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/NHÀ LƯU NIỆM CHỦ TỊCH HỒ CHÍ MINH.png" },
-    { id: "chien-khu", name: t("minigames.di_tich.sites.chien_khu"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/DI TÍCH LỊCH SỬ CHIẾN KHU THUẬN AN HÒA.png" },
-    { id: "dia-dao", name: t("minigames.di_tich.sites.dia_dao"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/ĐỊA ĐẠO KIM LONG.png" },
-    { id: "can-cu", name: t("minigames.di_tich.sites.can_cu"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/CĂN CỨ MINH ĐẠM.png" },
+    { id: "chua-hoi-son", name: t("minigames.di_tich.sites.chua_hoi_son"), era: "oc-eo", image: "/images/tro_choi/di_tich_lich_su/Di tích khảo cổ học chùa Hội Sơn.webp" },
+    { id: "giong-ca-vo", name: t("minigames.di_tich.sites.giong_ca_vo"), era: "oc-eo", image: "/images/tro_choi/di_tich_lich_su/Di tích khảo cổ học Giồng Cá Vồ.webp" },
+    { id: "bung-bac", name: t("minigames.di_tich.sites.bung_bac"), era: "oc-eo", image: "/images/tro_choi/di_tich_lich_su/Di tích khảo cổ học Bưng Bạc.webp" },
+    { id: "dinh-thang-tam", name: t("minigames.di_tich.sites.dinh_thang_tam"), era: "khai-pha", image: "/images/tro_choi/di_tich_lich_su/ĐÌNH THẦN THẮNG TAM.webp" },
+    { id: "chua-long-ban", name: t("minigames.di_tich.sites.chua_long_ban"), era: "khai-pha", image: "/images/tro_choi/di_tich_lich_su/CHÙA LONG BÀN.webp" },
+    { id: "nha-luu-niem", name: t("minigames.di_tich.sites.nha_luu_niem"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/NHÀ LƯU NIỆM CHỦ TỊCH HỒ CHÍ MINH.webp" },
+    { id: "chien-khu", name: t("minigames.di_tich.sites.chien_khu"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/DI TÍCH LỊCH SỬ CHIẾN KHU THUẬN AN HÒA.webp" },
+    { id: "dia-dao", name: t("minigames.di_tich.sites.dia_dao"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/ĐỊA ĐẠO KIM LONG.webp" },
+    { id: "can-cu", name: t("minigames.di_tich.sites.can_cu"), era: "chong-phap-my", image: "/images/tro_choi/di_tich_lich_su/CĂN CỨ MINH ĐẠM.webp" },
   ], [t]);
   const saved = useRef(loadState()).current;
 

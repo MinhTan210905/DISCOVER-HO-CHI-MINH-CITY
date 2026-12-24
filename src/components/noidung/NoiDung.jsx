@@ -2,7 +2,7 @@
 // Mỗi trang chỉ còn phải lo phần nội dung riêng ở giữa.
 import './NoiDung.css';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import GameRedirect from '../common/GameRedirect';
 
 export const itChuyenDong = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -54,6 +54,24 @@ export function SoChay({ den, chay, ngonNgu }) {
   return so.toLocaleString(ngonNgu);
 }
 
+/** Địa chỉ có ?den=... (bấm từ trang tìm kiếm) thì cuộn tới phần có data-den đó và nháy lên một cái */
+function useNhayToi() {
+  const den = useSearchParams()[0].get('den');
+
+  useEffect(() => {
+    if (!den || !/^[\w-]+$/.test(den)) return undefined;
+    // lần sau để chỉnh lại khi ảnh phía trên tải xong làm trang dài ra
+    const hen = [80, 500].map((cho) =>
+      setTimeout(() => {
+        const muc = document.querySelector(`[data-den="${den}"]`);
+        muc?.scrollIntoView({ block: 'center', inline: 'center' });
+        muc?.classList.add('nd-toi-noi');
+      }, cho)
+    );
+    return () => hen.forEach(clearTimeout);
+  }, [den]);
+}
+
 /** Vỏ ngoài. `ma` là tên ngắn của trang, ví dụ "kinh-te" */
 export function TrangNoiDung({ ma, children }) {
   useEffect(() => {
@@ -61,6 +79,8 @@ export function TrangNoiDung({ ma, children }) {
     document.body.classList.add(...lop);
     return () => document.body.classList.remove(...lop);
   }, [ma]);
+
+  useNhayToi();
 
   return <div className={`nd-trang ${ma}-page`}>{children}</div>;
 }

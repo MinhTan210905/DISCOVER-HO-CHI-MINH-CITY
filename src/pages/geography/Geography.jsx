@@ -19,14 +19,14 @@ export default function Geography() {
   const heroImages = [
     {
       id: 1,
-      image: "/images/dia_ly_1.jfif",
+      image: "/images/dia_ly_1.webp",
       title: t("geography_page.overview.item1_title"),
       description: t("geography_page.overview.item1_desc"),
       route: "/vi-tri"
     },
     {
       id: 2,
-      image: "/images/dia_ly_3.jpg",
+      image: "/images/dia_ly_3.webp",
       title: t("geography_page.overview.item2_title"),
       description: t("geography_page.overview.item2_desc"),
       route: "/kinh-te"
@@ -40,7 +40,7 @@ export default function Geography() {
     },
     {
       id: 4,
-      image: "/images/dia_ly_4.jpg",
+      image: "/images/dia_ly_4.webp",
       title: t("geography_page.overview.item4_title"),
       description: t("geography_page.overview.item4_desc"),
       route: "/dan-cu"

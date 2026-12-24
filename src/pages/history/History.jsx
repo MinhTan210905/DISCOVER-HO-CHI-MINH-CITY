@@ -25,7 +25,7 @@ export default function History() {
     },
     {
       id: 2,
-      image: "/images/lich_su_3.jpg",
+      image: "/images/lich_su_3.webp",
       title: t("history_page.overview.item2_title"),
       description: t("history_page.overview.item2_desc")
     }

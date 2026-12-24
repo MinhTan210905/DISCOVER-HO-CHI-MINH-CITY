@@ -323,7 +323,7 @@ export default function Home() {
                     <div className="slider-window">
                       <div className="slider-track" id="sliderTrack" ref={sliderTrackRef}>
                         <div className="slide-item">
-                          <img src="/images/trang_chu_1.png" alt={t("home.slider.bitexco_title")} />
+                          <img src="/images/trang_chu_1.webp" alt={t("home.slider.bitexco_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.bitexco_title")}</h3>
                             <p>{t("home.slider.bitexco_desc")}</p>
@@ -331,7 +331,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_2.jpg" alt={t("home.slider.benthanh_title")} />
+                          <img src="/images/trang_chu_2.webp" alt={t("home.slider.benthanh_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.benthanh_title")}</h3>
                             <p>{t("home.slider.benthanh_desc")}</p>
@@ -339,7 +339,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_3.png" alt={t("home.slider.hungking_title")} />
+                          <img src="/images/trang_chu_3.webp" alt={t("home.slider.hungking_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.hungking_title")}</h3>
                             <p>{t("home.slider.hungking_desc")}</p>
@@ -347,7 +347,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_4.jpg" alt={t("home.slider.notredame_title")} />
+                          <img src="/images/trang_chu_4.webp" alt={t("home.slider.notredame_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.notredame_title")}</h3>
                             <p>{t("home.slider.notredame_desc")}</p>
@@ -355,7 +355,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_5.jpg" alt={t("home.slider.museum_title")} />
+                          <img src="/images/trang_chu_5.webp" alt={t("home.slider.museum_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.museum_title")}</h3>
                             <p>{t("home.slider.museum_desc")}</p>
@@ -363,7 +363,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_6.jpg" alt={t("home.slider.independence_title")} />
+                          <img src="/images/trang_chu_6.webp" alt={t("home.slider.independence_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.independence_title")}</h3>
                             <p>{t("home.slider.independence_desc")}</p>
@@ -371,7 +371,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_7.png" alt={t("home.slider.starlight_title")} />
+                          <img src="/images/trang_chu_7.webp" alt={t("home.slider.starlight_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.starlight_title")}</h3>
                             <p>{t("home.slider.starlight_desc")}</p>
@@ -380,7 +380,7 @@ export default function Home() {
 
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_8.jpg" alt={t("home.slider.postoffice_title")} />
+                          <img src="/images/trang_chu_8.webp" alt={t("home.slider.postoffice_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.postoffice_title")}</h3>
                             <p>{t("home.slider.postoffice_desc")}</p>
@@ -388,7 +388,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_9.jpg" alt={t("home.slider.tandinh_title")} />
+                          <img src="/images/trang_chu_9.webp" alt={t("home.slider.tandinh_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.tandinh_title")}</h3>
                             <p>{t("home.slider.tandinh_desc")}</p>
@@ -396,7 +396,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_10.jpg" alt={t("home.slider.suoitien_title")} />
+                          <img src="/images/trang_chu_10.webp" alt={t("home.slider.suoitien_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.suoitien_title")}</h3>
                             <p>{t("home.slider.suoitien_desc")}</p>
@@ -404,7 +404,7 @@ export default function Home() {
                         </div>
 
                         <div className="slide-item">
-                          <img src="/images/trang_chu_11.jpg" alt={t("home.slider.anhsao_title")} />
+                          <img src="/images/trang_chu_11.webp" alt={t("home.slider.anhsao_title")} />
                           <div className="slide-caption">
                             <h3>{t("home.slider.anhsao_title")}</h3>
                             <p>{t("home.slider.anhsao_desc")}</p>
@@ -475,7 +475,7 @@ export default function Home() {
 
                 <div className="geo-grid">
                   <Link to="/vi-tri" className="geo-card fade-up delay-600">
-                    <img src="/images/dia_ly_1.jfif" alt="Vị trí địa lí" />
+                    <img src="/images/dia_ly_1.webp" alt="Vị trí địa lí" />
                     <div className="geo-tag">
                       <i className="fas fa-map-marked-alt"></i>
                       <span>{t("home.geo.tag_location")}</span>
@@ -491,7 +491,7 @@ export default function Home() {
                   </Link>
 
                   <Link to="/kinh-te" className="geo-card fade-up delay-800">
-                    <img src="/images/dia_ly_3.jpg" alt="Kinh tế phát triển" />
+                    <img src="/images/dia_ly_3.webp" alt="Kinh tế phát triển" />
                     <div className="geo-tag">
                       <i className="fas fa-chart-line"></i>
                       <span>{t("home.geo.tag_economy")}</span>
@@ -499,7 +499,7 @@ export default function Home() {
                   </Link>
 
                   <Link to="/dan-cu" className="geo-card fade-up delay-900">
-                    <img src="/images/dia_ly_4.jpg" alt="Dân cư" />
+                    <img src="/images/dia_ly_4.webp" alt="Dân cư" />
                     <div className="geo-tag">
                       <i className="fas fa-users"></i>
                       <span>{t("home.geo.tag_population")}</span>
@@ -541,7 +541,7 @@ export default function Home() {
 
                 <div className="history-card reveal fade-up delay-1000">
                   <Link to="/nhan-vat" className="history-link">
-                    <img src="/images/lich_su_3.jpg" alt="Nhân vật lịch sử" />
+                    <img src="/images/lich_su_3.webp" alt="Nhân vật lịch sử" />
                     <div className="history-overlay">
                       <h3 dangerouslySetInnerHTML={{ __html: t("home.history.figure_title") }}></h3>
                       <p>{t("home.history.figure_desc")}</p>
@@ -617,7 +617,7 @@ export default function Home() {
 
               <div className="learning-grid">
                 <div className="learning-card fade-up delay-600">
-                  <img src="/images/tailieu_hoctap_1.jpg" className="card-bg-img" alt="Thư viện tài liệu" />
+                  <img src="/images/tailieu_hoctap_1.webp" className="card-bg-img" alt="Thư viện tài liệu" />
                   <div className="overlay-dark"></div>
                   <div className="card-content">
                     <div className="icon-small"><i className="fas fa-book-reader"></i></div>

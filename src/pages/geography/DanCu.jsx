@@ -44,7 +44,7 @@ export default function DanCu() {
             <DauMuc tieuDe={nhan('eth_title')} />
             <ul>
               {DAN_TOC.map((ten, i) => (
-                <li key={ten}>
+                <li key={ten} data-den={`eth${i + 1}`}>
                   <TrangPhuc ten={ten} />
                   <div>
                     <h3>{nhan(`eth${i + 1}_title`)}</h3>

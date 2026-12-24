@@ -27,64 +27,23 @@ class AppErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      // Trang đang lỗi nên không dùng file CSS hay bản dịch nào, chữ và kiểu nằm hết ở đây
       return (
-        <div
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "24px",
-            background: "#f8fafc",
-            color: "#0f172a",
-            fontFamily: "Montserrat, sans-serif",
-          }}
-        >
-          <div
-            style={{
-              width: "min(680px, 100%)",
-              background: "#ffffff",
-              border: "1px solid #e2e8f0",
-              borderRadius: "12px",
-              padding: "20px",
-              boxShadow: "0 10px 30px rgba(2, 6, 23, 0.08)",
-            }}
+        <div style={{ minHeight: "100vh", padding: "clamp(40px, 9vw, 130px) clamp(20px, 7vw, 110px)", background: "#ffd04d", color: "#04122a", fontFamily: "Montserrat, sans-serif", lineHeight: 1.6 }}>
+          <h1 style={{ margin: 0, fontSize: "clamp(2.6rem, 8vw, 6.4rem)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.05em" }}>Trang bị trục trặc</h1>
+          <p style={{ maxWidth: "34em", margin: "22px 0 28px", fontSize: "1.2rem" }}>
+            Bạn tải lại trang giúp mình nhé. Nếu vẫn bị, gửi dòng chữ bên dưới cho thầy cô hoặc người quản lí web.
+            <br />
+            Something went wrong. Please reload the page.
+          </p>
+          <button
+            type="button"
+            onClick={this.handleReload}
+            style={{ padding: "18px 28px", border: 0, background: "#04122a", color: "#fff", font: "inherit", fontSize: "1.1rem", fontWeight: 700, cursor: "pointer" }}
           >
-            <h1 style={{ margin: "0 0 8px", fontSize: "1.25rem" }}>
-              Ứng dụng vừa gặp lỗi runtime
-            </h1>
-            <p style={{ margin: "0 0 12px", lineHeight: 1.5 }}>
-              Đã chặn crash để tránh màn hình trắng. Bạn có thể bấm tải lại hoặc gửi nội dung lỗi bên dưới để mình sửa dứt điểm.
-            </p>
-            <pre
-              style={{
-                margin: "0 0 16px",
-                background: "#0b1220",
-                color: "#e2e8f0",
-                padding: "12px",
-                borderRadius: "8px",
-                overflowX: "auto",
-                fontSize: "0.85rem",
-              }}
-            >
-{this.state.errorMessage}
-            </pre>
-            <button
-              type="button"
-              onClick={this.handleReload}
-              style={{
-                border: "none",
-                borderRadius: "8px",
-                background: "#0ea5e9",
-                color: "#fff",
-                padding: "10px 14px",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              Tải lại trang
-            </button>
-          </div>
+            Tải lại trang
+          </button>
+          <p style={{ marginTop: "36px", fontSize: "0.95rem", overflowWrap: "anywhere" }}>{this.state.errorMessage}</p>
         </div>
       );
     }

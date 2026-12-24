@@ -24,6 +24,28 @@
     "search": "Tìm kiếm..."
   },
   "search_page": {
+    "ask": "Bạn muốn tìm gì?",
+    "try": "Thử tìm",
+    "suggestions": ["Võ Thị Sáu", "Giồng Cá Vồ", "Nghinh Cô", "Người Hoa", "ô chữ"],
+    "all": "Tất cả",
+    "count_label": "kết quả",
+    "none": "Chưa thấy “{{query}}” trong web",
+    "none_desc": "Bạn thử viết ngắn lại, hoặc chọn một mục bên dưới.",
+    "kinds": {
+      "page": "Trang",
+      "fact": "Số liệu",
+      "place": "Vị trí",
+      "economy": "Kinh tế",
+      "nature": "Tự nhiên",
+      "people": "Dân tộc",
+      "person": "Nhân vật",
+      "relic": "Di tích",
+      "era": "Thời kì",
+      "festival": "Lễ hội",
+      "craft": "Làng nghề",
+      "book": "Tài liệu",
+      "game": "Trò chơi"
+    },
     "breadcrumb": "Tìm kiếm",
     "submit_aria": "Thực hiện tìm kiếm",
     "open_search_aria": "Mở trang tìm kiếm",
@@ -1651,6 +1673,12 @@
       ]
     }
   },
+  "not_found": {
+    "title": "Lạc đường rồi!",
+    "desc": "Địa chỉ này không có trên web. Bạn đi theo biển chỉ đường, hoặc quay về trang chủ nhé.",
+    "home": "Về trang chủ",
+    "signs": "Các mục của web"
+  },
   "chatbot": {
     "name": "Thành phố kể em nghe",
     "status_online": "Sẵn sàng hỗ trợ",
@@ -1660,6 +1688,11 @@
     "close_tooltip": "Đóng đoạn chat",
     "file_sent_prefix": "📄 Đã gửi tài liệu: ",
     "error_msg": "Hệ thống trợ lí ảo đang tạm thời quá tải lượt truy cập, bạn vui lòng thử lại sau ít phút nhé!",
+    "from_site": "Phần AI đang nghỉ, nhưng trong web có sẵn mấy mục này:",
+    "from_site_none": "Phần AI đang nghỉ, và mình chưa thấy câu này trong nội dung web. Bạn thử hỏi tên một nhân vật, di tích hoặc lễ hội nha!",
+    "questions": ["Võ Thị Sáu là ai?", "TP.HCM có bao nhiêu phường, xã?", "Kể mình nghe về lễ hội Nghinh Cô"],
+    "open": "Mở trợ lí ảo",
+    "remove_file": "Bỏ tệp",
     "error_config": "Trợ lí ảo chưa được cấu hình trên máy chủ.",
     "error_rate_limit": "Bạn hỏi nhanh quá, chờ vài phút rồi hỏi tiếp nha!",
     "error_process": "Mình chưa xử lí được yêu cầu này. Bạn thử lại hoặc kiểm tra kết nối mạng nhé.",

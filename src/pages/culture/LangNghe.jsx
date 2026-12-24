@@ -38,7 +38,7 @@ export default function LangNghe() {
         <section className="ln-xep">
           {GIA_TRI.map(([anh, mau], i) => (
             <article key={anh} className="ln-tam" style={{ background: mau }}>
-              <img src={`/images/tro_choi/lang_nghe/${anh}.jpg`} alt="" loading="lazy" />
+              <img src={`/images/tro_choi/lang_nghe/${anh}.webp`} alt="" loading="lazy" />
               <div>
                 <strong>{nhan(`rib${i + 1}_badge`)}</strong>
                 <h3>{nhan(`rib${i + 1}_title`)}</h3>

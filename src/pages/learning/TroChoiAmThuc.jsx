@@ -28,11 +28,11 @@ const QUESTIONS_BASE = [
   { image: "/images/tro_choi/am_thuc/p03_r2v8x.jpg" },
   { image: "/images/tro_choi/am_thuc/p04_j6w1c.jpg" },
   { image: "/images/tro_choi/am_thuc/p05_m3p7d.jpg" },
-  { image: "/images/tro_choi/am_thuc/p06_h8s2l.jpg" },
+  { image: "/images/tro_choi/am_thuc/p06_h8s2l.webp" },
   { image: "/images/tro_choi/am_thuc/p07_t5n9b.jpg" },
-  { image: "/images/tro_choi/am_thuc/p08_q4y6f.jpg" },
-  { image: "/images/tro_choi/am_thuc/p09_u1k3e.jpg" },
-  { image: "/images/tro_choi/am_thuc/p10_z7c5r.jpg" },
+  { image: "/images/tro_choi/am_thuc/p08_q4y6f.webp" },
+  { image: "/images/tro_choi/am_thuc/p09_u1k3e.webp" },
+  { image: "/images/tro_choi/am_thuc/p10_z7c5r.webp" },
 ];
 
 const EXTRA_LETTERS = "ÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸĐBCDGHKLMNPQRSTVX"

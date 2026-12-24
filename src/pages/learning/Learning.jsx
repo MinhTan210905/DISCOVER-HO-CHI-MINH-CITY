@@ -13,7 +13,7 @@ export default function Learning() {
   const heroImages = [
     {
       id: 1,
-      image: "/images/tailieu_hoctap_1.jpg",
+      image: "/images/tailieu_hoctap_1.webp",
       title: t("learning_page.overview.item1_title"),
       description: t("learning_page.overview.item1_desc"),
       route: "/tai-lieu",

@@ -1,5 +1,6 @@
 import './ViTri.css';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   DauMuc, DauTrang, itChuyenDong, MoiChoi, SoChay, TrangNoiDung, TrinhBay, useDaXem, useTrongManHinh,
@@ -21,8 +22,9 @@ export default function ViTri() {
   const nhan = (khoa) => t(`geography_page.location.${khoa}`);
   const ngonNgu = i18n.resolvedLanguage;
 
-  const [chon, setChon] = useState('hl1');
-  const [tuChay, setTuChay] = useState(true);
+  const den = useSearchParams()[0].get('den'); // tới từ trang tìm kiếm thì mở sẵn đúng mục
+  const [chon, setChon] = useState(LOI_THE.includes(den) ? den : 'hl1');
+  const [tuChay, setTuChay] = useState(!den);
   const [loiTheRef, dangXemLoiThe] = useTrongManHinh();
   const [soLieuRef, daXemSoLieu] = useDaXem();
 
@@ -45,7 +47,7 @@ export default function ViTri() {
   return (
     <TrangNoiDung ma="vi-tri">
       <DauTrang
-        anh="/images/dia_ly_1.jfif"
+        anh="/images/dia_ly_1.webp"
         veMuc="/dia-ly"
         tenMuc={nhan('badge_geo')}
         tenTrang={nhan('badge_vt')}
@@ -103,7 +105,7 @@ export default function ViTri() {
               <h2>{nhan('hl_title')}</h2>
               <ul className={tuChay && dangXemLoiThe ? 'vt-tu-chay' : undefined}>
                 {LOI_THE.map((khoa) => (
-                  <li key={khoa} className={khoa === chon ? 'vt-dang-chon' : undefined}>
+                  <li key={khoa} data-den={khoa} className={khoa === chon ? 'vt-dang-chon' : undefined}>
                     <h3>
                       <button type="button" aria-expanded={khoa === chon} aria-controls={`vt-${khoa}`} onClick={() => bamChon(khoa)}>
                         {nhan(`${khoa}_title`)}

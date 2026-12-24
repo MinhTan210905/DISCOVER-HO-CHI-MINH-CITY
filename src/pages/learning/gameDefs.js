@@ -19,7 +19,7 @@ export const GAME_DEFS = [
     category: "Địa lí",
     description:
       "Tìm 5 từ khóa về địa lí kinh tế được ẩn giấu trong bảng chữ cái.",
-    image: "/images/dia_ly_3.jpg",
+    image: "/images/dia_ly_3.webp",
     totalQuestions: 5,
     route: "/tro-choi-kinh-te",
     lesson: "/kinh-te",
@@ -45,7 +45,7 @@ export const GAME_DEFS = [
     category: "Địa lí",
     description:
       "Chọn món ăn và trả lời 5 câu hỏi về dân cư TP.HCM. Đúng thì hoàn thiện món, sai thì… khay vỡ!",
-    image: "/images/tro_choi/dan_cu/dau_bep_1.png",
+    image: "/images/tro_choi/dan_cu/dau_bep_1.webp",
     totalQuestions: 5,
     route: "/tro-choi-dan-cu",
     lesson: "/dan-cu",
@@ -60,7 +60,7 @@ export const GAME_DEFS = [
     category: "Lịch sử",
     description:
       "Phân loại 9 di tích lịch sử vào đúng thời kì. Rèn luyện kiến thức lịch sử qua trò chơi tương tác!",
-    image: "/images/tro_choi/di_tich_lich_su/ĐÌNH THẦN THẮNG TAM.jpg",
+    image: "/images/tro_choi/di_tich_lich_su/ĐÌNH THẦN THẮNG TAM.webp",
     totalQuestions: 9,
     route: "/tro-choi-di-tich-lich-su",
     lesson: "/di-tich",
@@ -73,7 +73,7 @@ export const GAME_DEFS = [
     category: "Lịch sử",
     description:
       "Đọc các gợi ý gợi nhớ lịch sử hào hùng và sắp xếp lại các chữ cái bị xáo trộn để tìm ra tên nhân vật.",
-    image: "/images/lich_su_3.jpg",
+    image: "/images/lich_su_3.webp",
     totalQuestions: 14,
     route: "/tro-choi-nhan-vat-lich-su",
     lesson: "/nhan-vat",
@@ -101,7 +101,7 @@ export const GAME_DEFS = [
     category: "Văn hóa",
     description:
       "Ghép hình ảnh làng nghề và tên nghề truyền thống. Càng nhiều cặp đúng, điểm càng cao!",
-    image: "/images/tro_choi/lang_nghe/lang_nghe_01.jpg",
+    image: "/images/tro_choi/lang_nghe/lang_nghe_01.webp",
     totalQuestions: 5,
     route: "/tro-choi-lang-nghe",
     lesson: "/lang-nghe",
@@ -114,7 +114,7 @@ export const GAME_DEFS = [
     category: "Văn hóa",
     description:
       "Chọn từ khóa đúng cho 8 lễ hội truyền thống. Ôn tập kiến thức văn hóa lễ hội Việt Nam!",
-    image: "/images/tro_choi/le_hoi/Lễ hội Yang Va.jpg",
+    image: "/images/tro_choi/le_hoi/Lễ hội Yang Va.webp",
     totalQuestions: 8,
     route: "/tro-choi-le-hoi",
     lesson: "/le-hoi",
