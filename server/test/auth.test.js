@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import jwt from 'jsonwebtoken';
-import { addUser, ids, loginAs, newClient, PASSWORD, pool, stop } from './helpers.js';
+import { addUser, BASE, ids, loginAs, newClient, PASSWORD, pool, stop } from './helpers.js';
+import { DatabaseStore } from '../lib/rateLimitStore.js';
 
 after(stop);
 
@@ -131,6 +132,25 @@ test('trang web lạ không mượn được cookie để thay đổi dữ liệ
 
   const read = await evil('GET', '/api/users'); // trình duyệt sẽ không cho trang lạ đọc vì thiếu header này
   assert.equal(read.headers.get('access-control-allow-origin'), null);
+});
+
+test('web và API chung địa chỉ thì được phép mà không cần khai báo', async () => {
+  const client = newClient({ origin: BASE });
+  assert.equal((await client('POST', '/api/auth/login', { username: 'co_an', password: PASSWORD })).status, 200);
+  assert.equal((await client('POST', '/api/auth/logout')).status, 200);
+});
+
+test('nhiều bản server dùng chung một bộ đếm, hết giờ thì đếm lại từ đầu', async () => {
+  const [first, second] = [new DatabaseStore('thu'), new DatabaseStore('thu')];
+  first.init({ windowMs: 60000 });
+  second.init({ windowMs: 60000 });
+
+  const hits = await Promise.all([first, second, first, second].map((store) => store.increment('may-a')));
+  assert.equal(Math.max(...hits.map((hit) => hit.totalHits)), 4);
+  assert.equal((await second.increment('may-b')).totalHits, 1);
+
+  await pool.execute('UPDATE rate_limits SET expires_at = NOW() - INTERVAL 1 SECOND');
+  assert.equal((await first.increment('may-a')).totalHits, 1);
 });
 
 test('dữ liệu hỏng trả 4xx và không lộ chi tiết bên trong', async () => {

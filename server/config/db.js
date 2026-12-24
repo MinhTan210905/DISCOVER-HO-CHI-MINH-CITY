@@ -40,7 +40,10 @@ if (!dbConfig.ssl && !LOCAL_HOSTS.includes(dbConfig.host)) {
 const pool = mysql.createPool({
   ...dbConfig,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: Number(process.env.DB_POOL_SIZE || 10),
+  maxIdle: 1,
+  connectTimeout: 5000,
+  idleTimeout: 5000, // trả lại kết nối không dùng, vì gói MySQL miễn phí giới hạn số kết nối
   queueLimit: 0,
 });
 

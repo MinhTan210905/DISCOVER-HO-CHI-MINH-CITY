@@ -13,7 +13,8 @@ function readJwtSecret() {
 
   if (secret.length < MIN_SECRET_LENGTH || PUBLIC_SECRETS.includes(secret)) {
     throw new Error(
-      `JWT_SECRET trong server/.env đang thiếu, quá ngắn hoặc là chuỗi mẫu. Cần ít nhất ${MIN_SECRET_LENGTH} kí tự ngẫu nhiên.\n` +
+      `JWT_SECRET đang thiếu, quá ngắn hoặc là chuỗi mẫu. Cần ít nhất ${MIN_SECRET_LENGTH} kí tự ngẫu nhiên.\n` +
+        'Chạy trên máy: đặt trong server/.env. Chạy trên Vercel: Settings > Environment Variables.\n' +
         'Tạo chuỗi mới bằng lệnh:\n' +
         '  node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'base64url\'))"'
     );
@@ -44,7 +45,8 @@ export const env = {
   isProduction,
   port: Number(process.env.PORT || 5000),
   jwtSecret: readJwtSecret(),
-  allowedOrigins: (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  // Các trang ở địa chỉ khác với API. Web và API chung một địa chỉ thì để trống.
+  allowedOrigins: (process.env.CORS_ORIGIN ?? (isProduction ? '' : 'http://localhost:5173'))
     .split(',')
     .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean),

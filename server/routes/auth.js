@@ -5,7 +5,7 @@ import { assertStrongPassword, hashPassword, verifyPassword } from '../lib/passw
 import { endSession, startSession } from '../lib/session.js';
 import { writeAudit } from '../lib/audit.js';
 import { verifyToken } from '../middleware/auth.js';
-import { changePasswordLimiter, loginLimiters } from '../middleware/rateLimit.js';
+import { changePasswordLimiter, forgiveLogin, loginLimiters } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -51,7 +51,10 @@ router.post('/login', loginLimiters, async (req, res) => {
     throw forbidden('Tài khoản này đang bị khóa. Bạn liên hệ người quản lí tài khoản nhé.', 'ACCOUNT_DISABLED');
   }
 
-  await pool.execute('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
+  await Promise.all([
+    forgiveLogin(req),
+    pool.execute('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]),
+  ]);
   startSession(res, user);
   res.json({ message: 'Đăng nhập thành công!', user: toPublicUser(user) });
 });

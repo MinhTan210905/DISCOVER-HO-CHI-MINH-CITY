@@ -104,13 +104,22 @@ npm run dev
 ```
 Truy cập ứng dụng tại: `http://localhost:5173`
 
-**Đưa lên mạng (web ở Vercel, API ở nơi khác)**
+**Đưa lên mạng (web và server cùng nằm trên Vercel, MySQL ở Aiven)**
 
-Cookie đăng nhập hoạt động tốt nhất khi web và API chung một tên miền. Thêm dòng này vào **đầu** mục `rewrites` trong `vercel.json`, thay địa chỉ API của bạn:
-```json
-{ "source": "/api/(.*)", "destination": "https://ten-server-cua-ban.onrender.com/api/$1" }
-```
-Sau đó xóa biến `VITE_API_BASE_URL` trên Vercel. Trên server đặt `NODE_ENV=production`, `CORS_ORIGIN` là địa chỉ web, `DB_SSL=true`, một `JWT_SECRET` riêng, và `TRUST_PROXY` bằng số lớp proxy đứng trước server.
+Vercel chạy server trong thư mục `server/` qua file `api/index.js`. Trong trang quản trị Vercel, vào **Settings > Environment Variables**, thêm các biến sau và chỉ chọn môi trường **Production**:
+
+| Biến | Lấy ở đâu |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | Trang tổng quan của dịch vụ MySQL trên Aiven |
+| `DB_SSL_CA` | Toàn bộ nội dung file `ca.pem` tải trên Aiven |
+| `JWT_SECRET` | Tạo bằng lệnh ở Bước 2, khác với chuỗi dùng trên máy |
+| `GEMINI_API_KEY` | Google AI Studio (tùy chọn, để dùng trợ lí ảo) |
+
+Không cần đặt `NODE_ENV`, `CORS_ORIGIN` hay biến nào bắt đầu bằng `VITE_`.
+
+Mỗi lần nhánh `main` có code mới, Vercel tự nâng cấp database rồi mới đưa web lên. Nếu thiếu biến hoặc database không trả lời, lần đưa lên bị hủy và web cũ vẫn chạy. Lý do nằm trong Build Logs.
+
+Muốn web nhanh hơn thì vào **Settings > Functions** và chọn vùng gần nơi đặt database.
 
 ---
 
@@ -187,6 +196,12 @@ cd KhamPhaTPHCM
 npm run dev
 ```
 Access the application at: `http://localhost:5173`
+
+**Deploying (web and server both on Vercel, MySQL on Aiven)**
+
+Vercel runs the code in `server/` through `api/index.js`. In **Settings > Environment Variables**, add these for the **Production** environment only: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_SSL_CA` (the full text of Aiven's `ca.pem`), `JWT_SECRET`, and optionally `GEMINI_API_KEY`. Do not set `NODE_ENV`.
+
+Each deployment of `main` upgrades the database first. If a variable is missing or the database does not answer, the deployment is cancelled and the previous version stays online. The reason is in the Build Logs.
 
 ---
 *Designed & Developed for Educational Research Purposes.*
