@@ -25,6 +25,7 @@ async function deploy() {
   const { connectAsAdmin, runScript } = await import('./lib.js');
   const { migrate } = await import('./migration.js');
   const { resetAdminOnce, secureAccounts } = await import('./accounts.js');
+  const { applyDemoData } = await import('./demo.js');
 
   runScript(async () => {
     await waitForDatabase(connectAsAdmin);
@@ -35,6 +36,7 @@ async function deploy() {
     await secureAccounts(db);
     const resetCode = process.env.ADMIN_RESET?.trim();
     if (resetCode) await resetAdminOnce(db, resetCode);
+    if (process.env.DEMO_DATA?.trim()) await applyDemoData(db, process.env.DEMO_DATA);
     await db.end();
   });
 }

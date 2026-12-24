@@ -145,6 +145,8 @@ Cũng trong bước đó, tài khoản nào còn dùng mật khẩu mẫu của 
 
 Quên mật khẩu quản trị thì thêm biến `ADMIN_RESET` (môi trường **Production**) với một giá trị chưa dùng, ví dụ ngày hôm đó, rồi đưa web lên lại. Mật khẩu tạm mới nằm trong Build Logs. Mỗi giá trị chỉ có tác dụng một lần.
 
+Muốn có sẵn trường, lớp và điểm ảo để xem thử trên web thật thì thêm biến `DEMO_DATA` = `them` (môi trường **Production**) rồi đưa web lên lại. Mật khẩu chung của các tài khoản ảo nằm trong Build Logs. Đổi thành `xoa` rồi đưa lên lần nữa thì trường ảo và mọi thứ trong đó được xóa, trường thật không bị đụng tới.
+
 ---
 
 ## 🇬🇧 English
@@ -232,6 +234,8 @@ Vercel runs the code in `server/` through `api/index.js`. Create a free Starter 
 Each deployment of `main` upgrades the database first. If a variable is missing or the database does not answer, the deployment is cancelled and the previous version stays online. The reason is in the Build Logs. The same step changes the password of any account that still uses the old sample password, and prints a one-time password for the admin account in the Build Logs.
 
 If the admin password is lost, add an `ADMIN_RESET` variable (Production) with a value you have not used before, such as today's date, and redeploy. The new temporary password is in the Build Logs. Each value works only once.
+
+To fill the live site with a made-up school, classes and scores, set `DEMO_DATA` to `them` (Production) and redeploy. The shared password of the made-up accounts is in the Build Logs. Set it to `xoa` and redeploy to delete that school and everything in it. Real schools are never touched.
 
 ---
 *Designed & Developed for Educational Research Purposes.*
