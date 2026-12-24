@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { errorText } from '../../services/api';
+import SoDiem from './SoDiem';
 import './QuanLyHeThong.css';
 
 const NEXT_ROLE = {
@@ -44,12 +46,12 @@ function getLastName(fullName) {
   return parts[parts.length - 1];
 }
 
-function createInitialForm(childRole, role = '') {
+function createInitialForm() {
   return {
     username: '',
     password: '',
     full_name: '',
-    class_name: childRole === 'student' || role === 'admin' ? '' : '',
+    class_id: '',
     target_role: 'school',
     target_school_id: '',
     target_parent_id: '',
@@ -73,13 +75,13 @@ export default function QuanLyHeThong() {
   const [scoreRows, setScoreRows] = useState([]);
   const [studentRows, setStudentRows] = useState([]);
 
-  const [createForm, setCreateForm] = useState(() => createInitialForm(childRole, role));
+  const [createForm, setCreateForm] = useState(createInitialForm);
   const [classForm, setClassForm] = useState({ class_name: '', teacher_id: '' });
+  const [openClassId, setOpenClassId] = useState(null); // lớp đang mở sổ điểm
   const [transferDraft, setTransferDraft] = useState({ classId: null, targetTeacherId: '' });
   const [editUserId, setEditUserId] = useState(null);
   const [editForm, setEditForm] = useState({
     full_name: '',
-    class_name: '',
     password: '',
   });
 
@@ -152,6 +154,12 @@ export default function QuanLyHeThong() {
     });
   }, []);
 
+  // Lớp có thể chọn khi tạo học sinh: đã duyệt và do giáo viên phụ trách em đó dạy
+  const classChoices = useMemo(() => {
+    const teacherId = role === 'admin' ? Number(createForm.target_parent_id) : user?.id;
+    return classRows.filter((row) => row.approval_status === 'approved' && row.teacher_id === teacherId);
+  }, [classRows, createForm.target_parent_id, role, user?.id]);
+
   const clearAlerts = () => {
     setMessage('');
     setError('');
@@ -174,11 +182,11 @@ export default function QuanLyHeThong() {
       const payload = await authRequest('/api/users');
       setUsers(payload.users || []);
     } catch (err) {
-      setError(err.message || t("management_page.alerts.load_users_error"));
+      setError(errorText(t, err, t("management_page.alerts.load_users_error")));
     } finally {
       setLoadingUsers(false);
     }
-  }, [authRequest, canManageUsers]);
+  }, [authRequest, canManageUsers, t]);
 
   const loadScores = useCallback(async () => {
     setLoadingScores(true);
@@ -201,22 +209,22 @@ export default function QuanLyHeThong() {
       setScoreRows(payload.scores || []);
       setStudentRows([]);
     } catch (err) {
-      setError(err.message || t("management_page.alerts.load_scores_error"));
+      setError(errorText(t, err, t("management_page.alerts.load_scores_error")));
     } finally {
       setLoadingScores(false);
     }
   }, [authRequest, role]);
 
   const loadClasses = useCallback(async () => {
-    if (role !== 'school' && role !== 'teacher') {
-      setClassRows([]);
-      setClassRequests([]);
-      setTeachersInSchool([]);
-      return;
-    }
-
     setLoadingClasses(true);
     try {
+      // Admin chỉ xem danh sách lớp, việc duyệt và chuyển lớp là của trường
+      if (role === 'admin') {
+        const payload = await authRequest('/api/classes');
+        setClassRows(payload.classes || []);
+        return;
+      }
+
       const [classesPayload, requestsPayload, teachersPayload] = await Promise.all([
         authRequest('/api/classes'),
         authRequest('/api/classes/transfer-requests'),
@@ -227,24 +235,30 @@ export default function QuanLyHeThong() {
       setClassRequests(requestsPayload.requests || []);
       setTeachersInSchool(teachersPayload.teachers || []);
     } catch (err) {
-      setError(err.message || t("management_page.alerts.load_classes_error"));
+      setError(errorText(t, err, t("management_page.alerts.load_classes_error")));
     } finally {
       setLoadingClasses(false);
     }
   }, [authRequest, role]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!role) return;
 
-    setCreateForm(createInitialForm(childRole, role));
+    setCreateForm(createInitialForm());
     loadScores();
     loadUsers();
     loadClasses();
-  }, [childRole, loadScores, loadUsers, loadClasses, user]);
+  }, [loadScores, loadUsers, loadClasses, role]);
 
   const handleCreateInput = (event) => {
     const { name, value } = event.target;
-    setCreateForm((prev) => ({ ...prev, [name]: value }));
+    setCreateForm((prev) => ({
+      ...prev,
+      [name]: value,
+      // Đổi trường hoặc giáo viên thì lựa chọn phía sau không còn đúng nữa
+      ...(name === 'target_school_id' ? { target_parent_id: '', class_id: '' } : {}),
+      ...(name === 'target_parent_id' ? { class_id: '' } : {}),
+    }));
   };
 
   const handleEditInput = (event) => {
@@ -287,23 +301,19 @@ export default function QuanLyHeThong() {
         payload.target_role = createForm.target_role;
         payload.target_school_id = createForm.target_school_id ? Number(createForm.target_school_id) : null;
         payload.target_parent_id = createForm.target_parent_id ? Number(createForm.target_parent_id) : null;
-        if (createForm.target_role === 'student') {
-          payload.class_name = createForm.class_name.trim();
-        }
-      } else if (childRole === 'student') {
-        payload.class_name = createForm.class_name.trim();
       }
+      if (createForm.class_id) payload.class_id = Number(createForm.class_id);
 
-      const response = await authRequest('/api/users', {
+      await authRequest('/api/users', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       });
 
-      setMessage(response.message || t("management_page.alerts.create_user_success"));
-      setCreateForm(createInitialForm(childRole, role));
-      await loadUsers();
+      setMessage(t("management_page.alerts.create_user_success"));
+      setCreateForm(createInitialForm());
+      await Promise.all([loadUsers(), loadClasses()]);
     } catch (err) {
-      setError(err.message || t("management_page.alerts.create_user_error"));
+      setError(errorText(t, err, t("management_page.alerts.create_user_error")));
     } finally {
       setSubmitting(false);
     }
@@ -314,14 +324,13 @@ export default function QuanLyHeThong() {
     setEditUserId(managedUser.id);
     setEditForm({
       full_name: managedUser.full_name || '',
-      class_name: managedUser.class_name || '',
       password: '',
     });
   };
 
   const cancelEdit = () => {
     setEditUserId(null);
-    setEditForm({ full_name: '', class_name: '', password: '' });
+    setEditForm({ full_name: '', password: '' });
   };
 
   const handleSaveEdit = async (userId) => {
@@ -333,24 +342,37 @@ export default function QuanLyHeThong() {
         full_name: editForm.full_name.trim(),
       };
 
-      if (childRole === 'student') {
-        payload.class_name = editForm.class_name.trim();
-      }
-
       if (editForm.password.trim()) {
         payload.password = editForm.password;
       }
 
-      const response = await authRequest(`/api/users/${userId}`, {
+      await authRequest(`/api/users/${userId}`, {
         method: 'PUT',
-        body: JSON.stringify(payload),
+        body: payload,
       });
 
-      setMessage(response.message || t("management_page.alerts.update_user_success"));
+      setMessage(t("management_page.alerts.update_user_success"));
       cancelEdit();
       await loadUsers();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.update_user_error"));
+      setError(errorText(t, err, t("management_page.alerts.update_user_error")));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleToggleLock = async (managedUser) => {
+    const willLock = Boolean(managedUser.is_active);
+    if (willLock && !window.confirm(t("management_page.alerts.lock_confirm", { name: managedUser.full_name }))) return;
+
+    clearAlerts();
+    setSubmitting(true);
+    try {
+      await authRequest(`/api/users/${managedUser.id}`, { method: 'PUT', body: { is_active: !willLock } });
+      setMessage(t(willLock ? "management_page.alerts.lock_success" : "management_page.alerts.unlock_success"));
+      await loadUsers();
+    } catch (err) {
+      setError(errorText(t, err, t("management_page.alerts.update_user_error")));
     } finally {
       setSubmitting(false);
     }
@@ -363,13 +385,13 @@ export default function QuanLyHeThong() {
 
     setSubmitting(true);
     try {
-      const response = await authRequest(`/api/users/${userId}`, {
+      await authRequest(`/api/users/${userId}`, {
         method: 'DELETE',
       });
-      setMessage(response.message || t("management_page.alerts.delete_success"));
+      setMessage(t("management_page.alerts.delete_success"));
       await loadUsers();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.delete_error"));
+      setError(errorText(t, err, t("management_page.alerts.delete_error")));
     } finally {
       setSubmitting(false);
     }
@@ -390,34 +412,41 @@ export default function QuanLyHeThong() {
         payload.teacher_id = Number(classForm.teacher_id);
       }
 
-      const response = await authRequest('/api/classes', {
+      await authRequest('/api/classes', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       });
 
-      setMessage(response.message || t("management_page.alerts.create_class_success"));
+      setMessage(t(role === 'teacher' ? "management_page.alerts.request_class_success" : "management_page.alerts.create_class_success"));
       setClassForm({ class_name: '', teacher_id: '' });
       await loadClasses();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.create_class_error"));
+      setError(errorText(t, err, t("management_page.alerts.create_class_error")));
     } finally {
       setSubmitting(false);
     }
   };
+
+  // Sổ điểm vừa thêm bớt học sinh: cập nhật sĩ số và danh sách tài khoản bên ngoài
+  const handleClassChanged = () => {
+    loadClasses();
+    loadUsers();
+  };
+
   const handleReviewClass = async (classId, status) => {
     if (role !== 'school') return;
 
     clearAlerts();
     setSubmitting(true);
     try {
-      const response = await authRequest(`/api/classes/${classId}/approval`, {
+      await authRequest(`/api/classes/${classId}/approval`, {
         method: 'PATCH',
-        body: JSON.stringify({ status }),
+        body: { status },
       });
-      setMessage(response.message || t("management_page.alerts.approve_class_success"));
+      setMessage(t("management_page.alerts.approve_class_success"));
       await loadClasses();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.approve_class_error"));
+      setError(errorText(t, err, t("management_page.alerts.approve_class_error")));
     } finally {
       setSubmitting(false);
     }
@@ -429,14 +458,14 @@ export default function QuanLyHeThong() {
     clearAlerts();
     setSubmitting(true);
     try {
-      const response = await authRequest(`/api/classes/${classId}/transfer-requests`, {
+      await authRequest(`/api/classes/${classId}/transfer-requests`, {
         method: 'POST',
-        body: JSON.stringify({ action: 'unassign' }),
+        body: { action: 'unassign' },
       });
-      setMessage(response.message || t("management_page.alerts.request_unassign_success"));
+      setMessage(t("management_page.alerts.request_unassign_success"));
       await loadClasses();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.request_unassign_error"));
+      setError(errorText(t, err, t("management_page.alerts.request_unassign_error")));
     } finally {
       setSubmitting(false);
     }
@@ -452,18 +481,18 @@ export default function QuanLyHeThong() {
     clearAlerts();
     setSubmitting(true);
     try {
-      const response = await authRequest(`/api/classes/${transferDraft.classId}/transfer-requests`, {
+      await authRequest(`/api/classes/${transferDraft.classId}/transfer-requests`, {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           action: 'transfer',
           target_teacher_id: Number(transferDraft.targetTeacherId),
-        }),
+        },
       });
-      setMessage(response.message || t("management_page.alerts.request_transfer_success"));
+      setMessage(t("management_page.alerts.request_transfer_success"));
       closeTransferModal();
       await loadClasses();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.request_transfer_error"));
+      setError(errorText(t, err, t("management_page.alerts.request_transfer_error")));
     } finally {
       setSubmitting(false);
     }
@@ -477,13 +506,13 @@ export default function QuanLyHeThong() {
     clearAlerts();
     setSubmitting(true);
     try {
-      const response = await authRequest(`/api/classes/transfer-requests/${requestId}`, {
+      await authRequest(`/api/classes/transfer-requests/${requestId}`, {
         method: 'DELETE',
       });
-      setMessage(response.message || t("management_page.alerts.cancel_request_success"));
+      setMessage(t("management_page.alerts.cancel_request_success"));
       await loadClasses();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.cancel_request_error"));
+      setError(errorText(t, err, t("management_page.alerts.cancel_request_error")));
     } finally {
       setSubmitting(false);
     }
@@ -495,14 +524,14 @@ export default function QuanLyHeThong() {
     clearAlerts();
     setSubmitting(true);
     try {
-      const response = await authRequest(`/api/classes/transfer-requests/${requestId}/review`, {
+      await authRequest(`/api/classes/transfer-requests/${requestId}/review`, {
         method: 'PATCH',
-        body: JSON.stringify({ status }),
+        body: { status },
       });
-      setMessage(response.message || t("management_page.alerts.review_transfer_success"));
+      setMessage(t("management_page.alerts.review_transfer_success"));
       await loadClasses();
     } catch (err) {
-      setError(err.message || t("management_page.alerts.review_transfer_error"));
+      setError(errorText(t, err, t("management_page.alerts.review_transfer_error")));
     } finally {
       setSubmitting(false);
     }
@@ -526,6 +555,9 @@ export default function QuanLyHeThong() {
             </button>
             <button type="button" className="ql-btn-refresh" onClick={() => { clearAlerts(); loadScores(); loadUsers(); loadClasses(); }}>
               <i className="fa-solid fa-rotate-right"></i> {t("management_page.btn_refresh")}
+            </button>
+            <button type="button" className="ql-btn-home" onClick={() => navigate('/doi-mat-khau')}>
+              <i className="fa-solid fa-key"></i> {t("header.change_password")}
             </button>
             <button type="button" className="ql-btn-logout" onClick={handleLogout}>
               <i className="fa-solid fa-arrow-right-from-bracket"></i> {t("management_page.btn_logout")}
@@ -594,7 +626,7 @@ export default function QuanLyHeThong() {
                   name="full_name"
                   value={createForm.full_name}
                   onChange={handleCreateInput}
-                  placeholder={(childRole === 'school' || createForm.target_role === 'school') ? t("management_page.users.placeholder_school_name") : t("management_page.users.placeholder_full_name")}
+                  placeholder={role === 'admin' && createForm.target_role === 'school' ? t("management_page.users.placeholder_school_name") : t("management_page.users.placeholder_full_name")}
                   required
                 />
                 <input
@@ -623,12 +655,12 @@ export default function QuanLyHeThong() {
                   </button>
                 </div>
                 {childRole === 'student' || (role === 'admin' && createForm.target_role === 'student') ? (
-                  <input
-                    name="class_name"
-                    value={createForm.class_name}
-                    onChange={handleCreateInput}
-                    placeholder={t("management_page.users.placeholder_class")}
-                  />
+                  <select name="class_id" value={createForm.class_id} onChange={handleCreateInput} aria-label={t("management_page.users.table_head_class")}>
+                    <option value="">{t("management_page.users.no_class_yet")}</option>
+                    {classChoices.map((row) => (
+                      <option key={row.id} value={row.id}>{t("management_page.gradebook.title", { name: row.class_name })}</option>
+                    ))}
+                  </select>
                 ) : null}
 
                 <button type="submit" disabled={submitting}>
@@ -669,7 +701,7 @@ export default function QuanLyHeThong() {
                     </tr>
                   </thead>
                   <tbody>
-                    {loadingUsers ? (
+                    {loadingUsers && users.length === 0 ? (
                       <tr>
                         <td colSpan="6">{t("management_page.users.loading_users")}</td>
                       </tr>
@@ -681,7 +713,7 @@ export default function QuanLyHeThong() {
                       </tr>
                     ) : null}
 
-                    {!loadingUsers
+                    {users.length > 0
                       ? users
                         .filter(u => !adminRoleFilter || u.role === adminRoleFilter)
                         .filter(u => !adminSchoolFilter || u.school_id === Number(adminSchoolFilter) || u.id === Number(adminSchoolFilter))
@@ -700,19 +732,16 @@ export default function QuanLyHeThong() {
                                 managedUser.full_name || '-'
                               )}
                             </td>
-                            <td>{managedUser.username}</td>
+                            <td>
+                              {managedUser.username}
+                              {!managedUser.is_active ? <span className="badge-status badge-status-rejected">{t("management_page.users.locked")}</span> : null}
+                            </td>
                             <td><span className={`badge-role badge-${managedUser.role}`}>{t(`common.roles.${managedUser.role}`)}</span></td>
                             {role === 'admin' && <td>{managedUser.role === 'school' ? '-' : (users.find(u => u.id === managedUser.school_id)?.full_name || '-')}</td>}
                             <td>
-                              {isEditing && (childRole === 'student' || (role === 'admin' && managedUser.role === 'student')) ? (
-                                <input
-                                  name="class_name"
-                                  value={editForm.class_name}
-                                  onChange={handleEditInput}
-                                />
-                              ) : (
-                                managedUser.class_name || '-'
-                              )}
+                              {managedUser.class_name || (managedUser.old_class_name
+                                ? t("management_page.gradebook.old_class", { name: managedUser.old_class_name })
+                                : '-')}
                             </td>
                             <td>{formatDate(managedUser.created_at, i18n)}</td>
                             <td className="ql-actions-cell">
@@ -737,6 +766,9 @@ export default function QuanLyHeThong() {
                                   <button type="button" onClick={() => beginEdit(managedUser)}>
                                     {t("management_page.users.btn_edit")}
                                   </button>
+                                  <button type="button" className="ghost" onClick={() => handleToggleLock(managedUser)} disabled={submitting}>
+                                    {managedUser.is_active ? t("management_page.users.btn_lock") : t("management_page.users.btn_unlock")}
+                                  </button>
                                   <button
                                     type="button"
                                     className="danger"
@@ -757,11 +789,11 @@ export default function QuanLyHeThong() {
             </article>
           ) : null}
 
-          {(role === 'school' || role === 'teacher') ? (
+          {role ? (
             <article className="ql-card ql-card-wide">
               <h2>{t("management_page.classes.title")}</h2>
 
-              <form className="ql-create-form" onSubmit={handleCreateClass}>
+              {role !== 'admin' ? <form className="ql-create-form" onSubmit={handleCreateClass}>
                 <input
                   name="class_name"
                   value={classForm.class_name}
@@ -786,39 +818,46 @@ export default function QuanLyHeThong() {
                 <button type="submit" disabled={submitting}>
                   {role === 'school' ? t("management_page.classes.btn_create_class") : t("management_page.classes.btn_request_class")}
                 </button>
-              </form>
+              </form> : null}
 
               <div className="ql-table-wrap">
                 <table>
                   <thead>
                     <tr>
                       <th>{t("management_page.classes.table_head_class")}</th>
+                      {role === 'admin' ? <th>{t("management_page.users.table_head_school")}</th> : null}
                       <th>{t("management_page.classes.table_head_teacher")}</th>
+                      <th>{t("management_page.classes.table_head_size")}</th>
                       <th>{t("management_page.classes.table_head_status")}</th>
                       <th>{t("management_page.classes.table_head_creator")}</th>
                       <th>{t("management_page.classes.table_head_actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {loadingClasses ? (
+                    {loadingClasses && classRows.length === 0 ? (
                       <tr>
-                        <td colSpan="5">{t("management_page.classes.loading_classes")}</td>
+                        <td colSpan="7">{t("management_page.classes.loading_classes")}</td>
                       </tr>
                     ) : null}
 
                     {!loadingClasses && classRows.length === 0 ? (
                       <tr>
-                        <td colSpan="5">{t("management_page.classes.empty_classes")}</td>
+                        <td colSpan="7">{t("management_page.classes.empty_classes")}</td>
                       </tr>
                     ) : null}
 
-                    {!loadingClasses ? classRows.map((classRow) => (
-                      <tr key={classRow.id}>
+                    {classRows.length > 0 ? classRows.map((classRow) => (
+                      <tr key={classRow.id} className={openClassId === classRow.id ? 'sd-open-row' : ''}>
                         <td>{classRow.class_name}</td>
+                        {role === 'admin' ? <td>{users.find((u) => u.id === classRow.school_id)?.full_name || '-'}</td> : null}
                         <td>{classRow.teacher_name || '-'}</td>
+                        <td>{classRow.student_count}</td>
                         <td><span className={`badge-status badge-status-${classRow.approval_status}`}>{classRow.approval_status === 'pending' ? t("management_page.classes.status_pending") : classRow.approval_status === 'approved' ? t("management_page.classes.status_approved") : classRow.approval_status === 'rejected' ? t("management_page.classes.status_rejected") : classRow.approval_status}</span></td>
                         <td>{classRow.created_by_name || '-'}</td>
                         <td className="ql-actions-cell">
+                          {classRow.approval_status === 'approved' && (role !== 'teacher' || classRow.teacher_id === user?.id) ? (
+                            <button type="button" onClick={() => setOpenClassId(classRow.id)}>{t("management_page.classes.btn_open")}</button>
+                          ) : null}
                           {role === 'school' && classRow.approval_status === 'pending' ? (
                             <>
                               <button type="button" onClick={() => handleReviewClass(classRow.id, 'approved')}>{t("management_page.classes.btn_approve")}</button>
@@ -839,6 +878,16 @@ export default function QuanLyHeThong() {
                 </table>
               </div>
 
+              {openClassId && classRows.some((row) => row.id === openClassId) ? (
+                <SoDiem
+                  classId={openClassId}
+                  otherClasses={classRows.filter((row) => row.id !== openClassId && row.approval_status === 'approved')}
+                  onClose={() => setOpenClassId(null)}
+                  onChanged={handleClassChanged}
+                />
+              ) : null}
+
+              {role !== 'admin' ? <>
               <h2 style={{ marginTop: '24px' }}>{t("management_page.requests.title")}</h2>
               <div className="ql-table-wrap">
                 <table>
@@ -853,7 +902,7 @@ export default function QuanLyHeThong() {
                     </tr>
                   </thead>
                   <tbody>
-                    {loadingClasses ? (
+                    {loadingClasses && classRequests.length === 0 ? (
                       <tr>
                         <td colSpan="6">{t("management_page.requests.loading_requests")}</td>
                       </tr>
@@ -865,7 +914,7 @@ export default function QuanLyHeThong() {
                       </tr>
                     ) : null}
 
-                    {!loadingClasses ? classRequests.map((request) => (
+                    {classRequests.length > 0 ? classRequests.map((request) => (
                       <tr key={request.id}>
                         <td>{request.class_name}</td>
                         <td>{request.action === 'transfer' ? t("management_page.requests.action_transfer") : t("management_page.requests.action_unassign")}</td>
@@ -888,6 +937,7 @@ export default function QuanLyHeThong() {
                   </tbody>
                 </table>
               </div>
+              </> : null}
             </article>
           ) : null}
 
@@ -991,11 +1041,12 @@ export default function QuanLyHeThong() {
                                     </div>
                                     {g.played ? (
                                       <div className="ql-game-item-stats">
-                                        <span dangerouslySetInnerHTML={{ __html: t("management_page.scores.game_stats", { 
-                                          score: g.bestScore, 
-                                          attempts: g.totalAttempts, 
-                                          time: formatDate(g.lastPlayed, i18n) 
-                                        }) }} />
+                                        <span>
+                                          <strong>{g.bestScore}</strong> {t("management_page.scores.game_stats", {
+                                            attempts: g.totalAttempts,
+                                            time: formatDate(g.lastPlayed, i18n),
+                                          })}
+                                        </span>
                                       </div>
                                     ) : (
                                       <div className="ql-game-item-stats muted">{t("management_page.scores.game_no_data")}</div>

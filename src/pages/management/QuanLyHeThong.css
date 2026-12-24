@@ -179,6 +179,7 @@
 /* ── Grid ── */
 .ql-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* bảng rộng tự cuộn trong khung, không đẩy cả trang */
   gap: 24px;
 }
 

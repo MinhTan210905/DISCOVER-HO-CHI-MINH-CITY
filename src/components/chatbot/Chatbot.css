@@ -446,3 +446,16 @@
         right: 20px;
     }
 }
+
+/* Từng dòng trong tin nhắn (thay cho thẻ <br> chèn bằng HTML trước đây) */
+.chat-line,
+.chat-heading {
+    display: block;
+    min-height: 0.6em;
+}
+
+.chat-heading {
+    margin-top: 6px;
+    font-size: 16px;
+    color: #e65100;
+}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fireConfetti } from "./confettiEffect";
 import "./TroChoiLeHoi.css";
+import { reportGameResult } from "../../services/scoreService";
 
 function ConfettiOnMount({ amount = 3 }) {
   useEffect(() => {
@@ -241,6 +242,7 @@ export default function TroChoiLeHoi() {
         setCurrentQ(beforeUnanswered);
       } else {
         incrementAttempts();
+        reportGameResult("le_hoi", results.filter((r) => r === true).length);
         stopBGM();
         playAudio("finish");
         setFinished(true);

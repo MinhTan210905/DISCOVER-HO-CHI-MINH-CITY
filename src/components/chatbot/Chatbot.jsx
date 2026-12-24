@@ -1,44 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import mammoth from "mammoth";
 import { useTranslation } from "react-i18next";
-import { CHATBOT_KNOWLEDGE_BASE as KB_VI } from "../../constants/chatbotKnowledge";
-import { CHATBOT_KNOWLEDGE_BASE as KB_EN } from "../../constants/chatbotKnowledgeEn";
+import { sendMessage } from "../../services/chatbotService";
 import "./Chatbot.css";
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
-const MODEL_FALLBACKS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 const MAX_WORD_EXTRACT_CHARS = 50000;
-const OUT_OF_KB_MARKER = "__OUT_OF_KB__";
 
 function getCurrentTime() {
   const now = new Date();
   return `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
-function formatBotMessage(text) {
-  if (!text) {
-    return text;
-  }
+// Tin nhắn luôn được vẽ dưới dạng chữ, không bao giờ chèn thẳng vào HTML của trang.
+// Nhờ vậy câu trả lời của AI hay nội dung file có chứa mã độc thì cũng chỉ hiện ra như chữ thường.
+function renderInline(text) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, index) => (index % 2 === 1 ? <b key={index}>{part}</b> : part));
+}
 
-  let formattedText = text.replace(/### (.*)/g, "<br><b style='font-size: 16px; color: #e65100;'>$1</b>");
-  formattedText = formattedText.replace(/## (.*)/g, "<br><b style='font-size: 18px; color: #e65100;'>$1</b>");
-  formattedText = formattedText.replace(/(?:^|\n)[*-] (.*)/g, "<br>&bull; $1");
-  formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
-  formattedText = formattedText.replace(/\n/g, "<br>");
-  formattedText = formattedText.replace(/^(<br>)+/, "");
-
-  return formattedText;
+function MessageText({ text }) {
+  return text.trim().split("\n").map((line, index) => {
+    const heading = line.match(/^#{1,4}\s+(.*)$/);
+    if (heading) {
+      return <b key={index} className="chat-heading">{renderInline(heading[1])}</b>;
+    }
+    const bullet = line.match(/^\s*[*-]\s+(.*)$/);
+    return (
+      <span key={index} className="chat-line">
+        {bullet ? <>&bull; {renderInline(bullet[1])}</> : renderInline(line)}
+      </span>
+    );
+  });
 }
 
 export default function Chatbot() {
   const { t, i18n } = useTranslation();
   const currentLang = (i18n.resolvedLanguage || i18n.language || "vi").split("-")[0];
-  const knowledgeBase = currentLang === "en" ? KB_EN : KB_VI;
   const greetings = t("chatbot.greetings", { returnObjects: true }) || [];
   const rejections = t("chatbot.rejections", { returnObjects: true }) || [];
-  const systemPrompt = t("chatbot.system_prompt");
   const previousLangRef = useRef(currentLang);
   const chatBoxRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -57,51 +55,19 @@ export default function Chatbot() {
   const [fileData, setFileData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  function isQuotaOrRateLimitError(error) {
-    const status = error?.status;
-    const message = (error?.message || "").toLowerCase();
-
-    return (
-      status === 429 ||
-      message.includes("429") ||
-      message.includes("quota") ||
-      message.includes("rate limit")
-    );
-  }
-
+  // Hỏi qua server của mình. Phần hướng dẫn cho AI và khóa API đều nằm ở server.
   async function fetchAIResponse(userText) {
-    if (!genAI) {
-      return t("chatbot.error_config");
-    }
-
-    const fullPrompt =
-      `${systemPrompt}\n\n` +
-      `${t("chatbot.prompt_knowledge_label")}:\n${knowledgeBase}\n\n` +
-      `${t("chatbot.prompt_user_request_label")}: ${userText}\n\n` +
-      `${t("chatbot.prompt_reminder")} ${OUT_OF_KB_MARKER}`;
-
-    for (const modelName of MODEL_FALLBACKS) {
-      try {
-        const model = genAI.getGenerativeModel({ model: modelName });
-        const result = await model.generateContent(fullPrompt);
-        const responseText = result?.response?.text?.();
-
-        if (responseText && responseText.trim()) {
-          return responseText;
-        }
-
-        throw new Error("Model returned empty response");
-      } catch (error) {
-        if (isQuotaOrRateLimitError(error)) {
-          console.warn(`[Fallback] ${modelName} rate limited, switching...`, error);
-          continue;
-        }
-
-        console.warn(`[Fallback] ${modelName} error, switching...`, error);
+    try {
+      const answer = await sendMessage(userText, currentLang);
+      if (answer.out_of_scope) {
+        return rejections[Math.floor(Math.random() * rejections.length)] || t("chatbot.error_msg");
       }
+      return answer.reply || t("chatbot.no_response");
+    } catch (error) {
+      if (error.code === "CHAT_NOT_CONFIGURED") return t("chatbot.error_config");
+      if (error.code === "TOO_MANY_REQUESTS") return t("chatbot.error_rate_limit");
+      return t("chatbot.error_msg");
     }
-
-    return t("chatbot.error_msg");
   }
 
   useEffect(() => {
@@ -261,20 +227,13 @@ export default function Chatbot() {
         userQuestion += `\n\n${t("chatbot.attached_file_label")}: ${fileDataToSend.name}. ${t("chatbot.attached_file_instruction")}`;
       }
 
-      let aiText = await fetchAIResponse(userQuestion);
-
-      if (typeof aiText === "string" && aiText.includes(OUT_OF_KB_MARKER)) {
-        aiText = rejections[Math.floor(Math.random() * rejections.length)] || t("chatbot.error_msg");
-      }
-
-      const fallbackText = t("chatbot.no_response");
-      const formattedText = aiText ? formatBotMessage(aiText) : fallbackText;
+      const aiText = await fetchAIResponse(userQuestion);
 
       setMessages((prev) => [
         ...prev,
         {
           type: "bot",
-          content: formattedText || fallbackText,
+          content: aiText,
           time: getCurrentTime(),
         },
       ]);
@@ -336,7 +295,7 @@ export default function Chatbot() {
             <div key={index} className={`message-wrapper ${msg.type}-wrapper`}>
               <div className={`message ${msg.type}-msg`}>
                 {typeof msg.content === "string" ? (
-                  <div dangerouslySetInnerHTML={{ __html: msg.content }} />
+                  <MessageText text={msg.content} />
                 ) : (
                   msg.content
                 )}

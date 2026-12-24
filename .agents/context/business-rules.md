@@ -42,7 +42,7 @@
 - Search box (tìm kiếm nội dung)
 
 ## Chatbot AI
-- Sử dụng Google Gemini API
-- Knowledge base hardcoded trong `constants/chatbotKnowledge.js`
+- Sử dụng Google Gemini API qua `POST /api/chat` của server, khóa API không nằm ở trình duyệt
+- Knowledge base hardcoded trong `server/knowledge/`
 - Trả lời câu hỏi về TP.HCM dựa trên knowledge base
 - Ẩn khi user đang chơi game (tránh che giao diện)

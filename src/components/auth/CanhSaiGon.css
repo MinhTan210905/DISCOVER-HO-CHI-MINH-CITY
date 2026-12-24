@@ -1,0 +1,160 @@
+/* Màu của cảnh Sài Gòn. Mỗi buổi chỉ đổi các biến màu, hình vẽ giữ nguyên. */
+.sg-canh {
+  --sg-sky: linear-gradient(#55b1e8, #a5daf6 46%, #fdeccb 84%);
+  --sg-sun: #ffd35c;
+  --sg-cloud: #ffffff;
+  --sg-far: #a9d0ea;
+  --sg-middle: #74a9d3;
+  --sg-lit: #d8ecf8;
+  --sg-tower: #3f7fb3;
+  --sg-tower-edge: #2f6a9b;
+  --sg-wall: #fbe6b2;
+  --sg-roof: #c9472f;
+  --sg-brick: #cf6a4c;
+  --sg-spire: #5f7485;
+  --sg-dark: #7a3a2c;
+  --sg-cable: #ffffff;
+  --sg-pylon: #fff8e8;
+  --sg-tree: #3f8f55;
+  --sg-water: #1f6f9f;
+  --sg-wave: #6db4d6;
+  --sg-quay: #e9d8b0;
+  --sg-height: clamp(260px, 62vh, 700px);
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--sg-sky);
+}
+
+.sg-chieu {
+  --sg-sky: linear-gradient(#33407f, #8f4f86 34%, #ee7b5c 62%, #ffcf7d 86%);
+  --sg-sun: #fff0b0;
+  --sg-cloud: #f39a83;
+  --sg-far: #c0668a;
+  --sg-middle: #854a80;
+  --sg-lit: #ffd98a;
+  --sg-tower: #53376f;
+  --sg-tower-edge: #402a5c;
+  --sg-wall: #f3bd86;
+  --sg-roof: #9c2f35;
+  --sg-brick: #a5473f;
+  --sg-spire: #4c3a63;
+  --sg-dark: #55233a;
+  --sg-cable: #ffd9b0;
+  --sg-pylon: #ffe3c2;
+  --sg-tree: #46395f;
+  --sg-water: #4b2f62;
+  --sg-wave: #ec8a6b;
+  --sg-quay: #d89a74;
+}
+
+.sg-dem {
+  --sg-sky: linear-gradient(#081231, #142a63 52%, #35579b 88%);
+  --sg-sun: #fbf3d3;
+  --sg-cloud: #24407c;
+  --sg-far: #274680;
+  --sg-middle: #1a3163;
+  --sg-lit: #ffd45c;
+  --sg-tower: #102349;
+  --sg-tower-edge: #0b1a39;
+  --sg-wall: #c9a868;
+  --sg-roof: #7c2a2b;
+  --sg-brick: #7f3f3a;
+  --sg-spire: #2b3d63;
+  --sg-dark: #ffcf5e;
+  --sg-cable: #9fc0ee;
+  --sg-pylon: #dfe9fb;
+  --sg-tree: #123a3a;
+  --sg-water: #0b1c42;
+  --sg-wave: #3d64a8;
+  --sg-quay: #40598f;
+}
+
+.sg-canh svg {
+  position: absolute;
+  overflow: visible;
+}
+
+.sg-canh .sg-bo-song {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--sg-height);
+}
+
+.sg-sun { fill: var(--sg-sun); }
+.sg-stars { fill: #fff; opacity: 0; }
+.sg-dem .sg-stars { opacity: 0.85; }
+.sg-cloud { fill: var(--sg-cloud); }
+.sg-far { fill: var(--sg-far); }
+.sg-middle { fill: var(--sg-middle); }
+.sg-windows { fill: var(--sg-lit); }
+.sg-tower { fill: var(--sg-tower); }
+.sg-tower-edge { fill: var(--sg-tower-edge); }
+.sg-floor { fill: none; stroke: var(--sg-lit); stroke-width: 1.5; opacity: 0.55; }
+.sg-wall { fill: var(--sg-wall); }
+.sg-roof { fill: var(--sg-roof); }
+.sg-brick { fill: var(--sg-brick); }
+.sg-spire { fill: var(--sg-spire); }
+.sg-door { fill: var(--sg-dark); }
+.sg-line { fill: none; stroke: var(--sg-roof); stroke-width: 3; }
+.sg-clock { fill: #fff; stroke: var(--sg-roof); stroke-width: 3; }
+.sg-hand { fill: none; stroke: #1d2b3a; stroke-width: 2; stroke-linecap: round; }
+.sg-cable { fill: none; stroke: var(--sg-cable); stroke-width: 1.4; opacity: 0.85; }
+.sg-pylon { fill: var(--sg-pylon); }
+.sg-trunk { fill: var(--sg-spire); }
+.sg-tree { fill: var(--sg-tree); }
+.sg-water { fill: var(--sg-water); }
+.sg-quay { fill: var(--sg-quay); }
+.sg-wave { fill: none; stroke: var(--sg-wave); stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; }
+
+.sg-pier { fill: var(--sg-quay); }
+.sg-glint { fill: none; stroke: var(--sg-sun); stroke-width: 4; stroke-linecap: round; opacity: 0.55; }
+
+.sg-boat { fill: #fff; }
+.sg-cabin { fill: #ffc93c; }
+.sg-glass { fill: #1f5f8b; }
+.sg-stripe { fill: #c62f35; }
+.sg-dem .sg-glass { fill: #fff2b8; }
+
+.sg-dieu-1 { fill: #e2473f; }
+.sg-dieu-2 { fill: #ffc93c; }
+.sg-string { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.8; }
+.sg-dem .sg-dieu { opacity: 0; }
+.sg-rib { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.6; }
+
+.sg-canh .sg-tau {
+  /* Một đơn vị trong hình vẽ dài bao nhiêu px trên màn hình (cảnh rộng 1440, cao 560, phủ kín khung) */
+  --sg-unit: max(100vw / 1440, var(--sg-height) / 560);
+
+  bottom: calc(var(--sg-unit) * 46);
+  left: 0;
+  width: calc(var(--sg-unit) * 150);
+  transform: translateX(58vw);
+  animation: sg-tau-chay 80s linear infinite;
+}
+
+@keyframes sg-tau-chay {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
+}
+
+/* Điện thoại chỉ thấy phần giữa của cảnh, nên dời các công trình lại gần nhau */
+@media (max-width: 960px) {
+  .sg-canh { --sg-height: clamp(240px, 36vh, 420px); }
+}
+
+@media (max-width: 600px) {
+  .sg-cho { transform: translate(352px, 430px); }
+  .sg-bitexco { transform: translate(664px, 430px); }
+  .sg-landmark { transform: translate(758px, 0); }
+  .sg-cau { transform: translateX(-262px); }
+  .sg-sun,
+  .sg-glint { transform: translateX(-214px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-tau { animation: none; }
+}

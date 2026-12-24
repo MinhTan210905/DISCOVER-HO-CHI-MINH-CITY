@@ -22,7 +22,7 @@
 ### Chatbot.jsx (15KB)
 - Floating chatbot button + chat window
 - Kết nối Google Gemini AI 
-- Knowledge base từ `constants/chatbotKnowledge.js`
+- Knowledge base từ `server/knowledge/`
 - CSS: `Chatbot.css` (10KB)
 
 ### Ẩn chatbot khi chơi game
