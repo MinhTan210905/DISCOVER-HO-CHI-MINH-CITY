@@ -30,6 +30,26 @@ export async function resetAdmin(db, username) {
   console.log('   Mật khẩu chỉ hiện một lần này. Lần đăng nhập đầu web sẽ bắt đổi.');
 }
 
+/**
+ * Quên mật khẩu quản trị khi web đã lên mạng: đặt biến ADMIN_RESET trên Vercel rồi đưa web lên lại.
+ * Mỗi giá trị chỉ dùng được một lần, nên quên xóa biến thì các lần đưa lên sau cũng không đổi mật khẩu nữa.
+ */
+export async function resetAdminOnce(db, code) {
+  const detail = JSON.stringify({ code });
+  const [used] = await db.execute("SELECT id FROM audit_log WHERE action = 'password.reset' AND detail = ? LIMIT 1", [detail]);
+  if (used.length > 0) {
+    console.log(`👉 ADMIN_RESET = ${code} đã dùng rồi nên mật khẩu giữ nguyên. Muốn đặt lại lần nữa thì đổi sang giá trị khác.`);
+    return;
+  }
+
+  await resetAdmin(db, 'admin');
+  await db.execute(
+    `INSERT INTO audit_log (action, target_type, target_id, detail)
+     SELECT 'password.reset', 'user', id, ? FROM users WHERE username = 'admin'`,
+    [detail]
+  );
+}
+
 /** Trước khi web lên mạng: không tài khoản nào còn mật khẩu mẫu, và phải có người quản trị. */
 export async function secureAccounts(db) {
   const [samples] = await db.execute('SELECT username, role FROM users WHERE password = ?', [PUBLIC_SAMPLE_HASH]);
