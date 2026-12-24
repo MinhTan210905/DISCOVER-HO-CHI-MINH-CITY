@@ -163,6 +163,8 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
   grid-template-columns: repeat(3, auto);
   gap: 28px;
   justify-content: end;
+  /* chừa chỗ cho nút trợ lí ảo ở góc phải */
+  padding-right: clamp(0px, calc(120px - (100vw - 1360px) / 2), 100px);
 }
 
 .vt-hero-duoi dd {
@@ -664,6 +666,7 @@ body.page-vi-tri-active header nav ul li a.active:hover::after {
 
   .vt-hero-duoi dl {
     justify-content: start;
+    padding-right: 0;
   }
 
   .vt-quy-mo,

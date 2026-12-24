@@ -4,10 +4,10 @@ import { notFound } from './errors.js';
 // ─── Ai được đụng vào cái gì ───
 //
 //               Lớp                       Tài khoản học sinh           Điểm bài kiểm tra
-// admin         xem mọi lớp               tạo, sửa, khóa, xóa          chỉ xem
+// admin         xem mọi lớp               sửa, khóa, xóa               chỉ xem
 // school        lớp của trường mình       xếp vào lớp                  chỉ xem, trong trường mình
-// teacher       lớp mình phụ trách        em trong lớp mình, em chưa   nhập và sửa, trong lớp mình
-//                                         xếp lớp do mình tạo
+// teacher       lớp mình phụ trách        tạo cho lớp mình; sửa em     nhập và sửa, trong lớp mình
+//                                         trong lớp và em chưa xếp lớp
 // student       không                     không                        chỉ xem điểm của mình
 //
 // Mọi route đều đi qua các hàm dưới đây, nên muốn đổi quy tắc thì chỉ sửa ở file này.

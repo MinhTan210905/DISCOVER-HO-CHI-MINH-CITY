@@ -302,6 +302,100 @@
   background: var(--nv-highlight);
 }
 
+/* ── Thêm danh sách từ Excel ── */
+.ql-import {
+  margin-bottom: 34px;
+  padding: 24px 0 26px;
+  border-top: 1px solid var(--ql-rule);
+  border-bottom: 1px solid var(--ql-rule);
+}
+
+.ql-import h3 {
+  color: var(--nv-navy);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.ql-import p {
+  max-width: 82ch;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.ql-import .ql-alert {
+  margin-top: 18px;
+}
+
+.ql-import-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px 20px;
+  margin-top: 18px;
+}
+
+.ql-import-tools .ql-field {
+  flex: 0 1 240px;
+}
+
+.ql-import-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ql-import-list {
+  max-height: 420px;
+  margin-top: 18px;
+  overflow: auto;
+}
+
+.ql-import-list th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+}
+
+.ql-import-list th:first-child {
+  width: 64px;
+}
+
+.ql-import-list td small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85rem;
+}
+
+.ql-import-list td i {
+  color: #5a6f82;
+}
+
+.ql-import-list code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 1rem;
+}
+
+.ql-import-skip td {
+  color: #5a6f82;
+}
+
+.ql-import-bad td {
+  background: #fff5f5;
+}
+
+.ql-import-bad small,
+.ql-import-note {
+  color: #a5222a;
+  font-weight: 600;
+}
+
+.ql-import-note {
+  align-self: center;
+}
+
 /* ── Bộ lọc ── */
 .ql-filter-bar {
   display: flex;

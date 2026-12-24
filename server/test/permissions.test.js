@@ -58,15 +58,21 @@ test('danh sách chỉ có người thuộc quyền mình', async () => {
 test('mỗi cấp chỉ tạo được đúng cấp dưới, không tự phong quyền', async () => {
   const make = (name, body) => who[name]('POST', '/api/users', { password: 'mot-mat-khau-moi-1', full_name: 'Thử', ...body });
 
-  await make('co_an', { username: 'thu_leo_quyen', target_role: 'admin', role: 'admin' });
+  await make('co_an', { username: 'thu_leo_quyen', class_id: ids['3a'], target_role: 'admin', role: 'admin' });
   const [[row]] = await pool.execute('SELECT role, parent_id, school_id FROM users WHERE username = ?', ['thu_leo_quyen']);
   assert.deepEqual({ ...row }, { role: 'student', parent_id: ids.co_an, school_id: ids.truong_a });
 
-  assert.equal((await make('admin', { username: 'them_admin', target_role: 'admin' })).status, 400);
+  // Admin gửi gì đi nữa cũng chỉ ra tài khoản trường, trường thì chỉ ra giáo viên
+  await make('admin', { username: 'them_admin', target_role: 'admin', role: 'admin' });
+  await make('admin', { username: 'admin_tao_hs', target_role: 'student', target_school_id: ids.truong_a, target_parent_id: ids.co_an });
+  await make('truong_a', { username: 'truong_tao_hs', target_role: 'student', class_id: ids['3a'] });
+  const [made] = await pool.query("SELECT username, role, school_id = id AS self FROM users WHERE username IN ('them_admin', 'admin_tao_hs', 'truong_tao_hs') ORDER BY username");
+  assert.deepEqual(made.map((r) => [r.username, r.role, r.self]), [['admin_tao_hs', 'school', 1], ['them_admin', 'school', 1], ['truong_tao_hs', 'teacher', 0]]);
+
+  assert.equal((await make('co_an', { username: 'khong_co_lop' })).body.code, 'CLASS_REQUIRED');
   assert.equal((await make('co_an', { username: 'vao_lop_khac', class_id: ids['4a'] })).status, 404);
-  assert.equal((await make('admin', { username: 'lech_truong', target_role: 'student', target_school_id: ids.truong_a, target_parent_id: ids.co_chi })).status, 400);
-  assert.equal((await make('co_an', { username: 'hs_an_1' })).status, 409);
-  assert.equal((await make('co_an', { username: '<script>' })).status, 400);
+  assert.equal((await make('co_an', { username: 'hs_an_1', class_id: ids['3a'] })).status, 409);
+  assert.equal((await make('co_an', { username: '<script>', class_id: ids['3a'] })).status, 400);
 });
 
 test('người lớn phải đổi mật khẩu được cấp, học sinh thì không', async () => {

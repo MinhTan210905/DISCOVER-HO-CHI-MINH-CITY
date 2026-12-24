@@ -27,6 +27,7 @@ async function deploy() {
   const { resetAdminOnce, secureAccounts } = await import('./accounts.js');
 
   runScript(async () => {
+    await waitForDatabase(connectAsAdmin);
     await assertRightDatabase(connectAsAdmin, dbConfig.database);
     await migrate();
 
@@ -36,6 +37,24 @@ async function deploy() {
     if (resetCode) await resetAdminOnce(db, resetCode);
     await db.end();
   });
+}
+
+// Database miễn phí ngủ khi lâu không ai dùng, kết nối đầu tiên có thể bị ngắt giữa chừng.
+// Chỉ chờ với lỗi đường truyền; sai mật khẩu hay sai địa chỉ thì dừng ngay.
+async function waitForDatabase(connectAsAdmin, attempts = 4) {
+  const TEMPORARY = ['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'EAI_AGAIN', 'PROTOCOL_CONNECTION_LOST'];
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const server = await connectAsAdmin({ withDatabase: false });
+      await server.query('SELECT 1');
+      await server.end();
+      return;
+    } catch (err) {
+      if (attempt === attempts || !TEMPORARY.includes(err.code)) throw err;
+      console.log(`Database chưa trả lời (${err.code}), thử lại lần ${attempt + 1}...`);
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  }
 }
 
 // Database được chọn còn trống mà dữ liệu cũ nằm ở database khác trên cùng máy chủ thì hỏi lại,

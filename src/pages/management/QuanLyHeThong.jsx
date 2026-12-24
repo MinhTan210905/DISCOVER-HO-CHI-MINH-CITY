@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { errorText } from '../../services/api';
 import CanhSaiGon from '../../components/auth/CanhSaiGon';
+import NhapExcel from './NhapExcel';
 import SoDiem from './SoDiem';
 import '../../components/auth/NhanVo.css';
 import './QuanLyHeThong.css';
@@ -54,9 +55,6 @@ function createInitialForm() {
     password: '',
     full_name: '',
     class_id: '',
-    target_role: 'school',
-    target_school_id: '',
-    target_parent_id: '',
   };
 }
 
@@ -88,7 +86,6 @@ export default function QuanLyHeThong() {
   const [studentRows, setStudentRows] = useState([]);
 
   const [createForm, setCreateForm] = useState(createInitialForm);
-  const newUserRole = role === 'admin' ? createForm.target_role : childRole;
   const [classForm, setClassForm] = useState({ class_name: '', teacher_id: '' });
   const [openClassId, setOpenClassId] = useState(null); // lớp đang mở sổ điểm
   const [transferDraft, setTransferDraft] = useState({ classId: null, targetTeacherId: '' });
@@ -167,11 +164,11 @@ export default function QuanLyHeThong() {
     });
   }, []);
 
-  // Lớp có thể chọn khi tạo học sinh: đã duyệt và do giáo viên phụ trách em đó dạy
-  const classChoices = useMemo(() => {
-    const teacherId = role === 'admin' ? Number(createForm.target_parent_id) : user?.id;
-    return classRows.filter((row) => row.approval_status === 'approved' && row.teacher_id === teacherId);
-  }, [classRows, createForm.target_parent_id, role, user?.id]);
+  // Lớp giáo viên này được thêm học sinh: chính mình dạy và trường đã duyệt
+  const teachingClasses = useMemo(
+    () => classRows.filter((row) => row.approval_status === 'approved' && row.teacher_id === user?.id),
+    [classRows, user?.id]
+  );
 
   // Các dòng trên nhãn vở ở đầu trang. Dòng nào không có thông tin thì bỏ.
   const labelLines = [
@@ -273,13 +270,7 @@ export default function QuanLyHeThong() {
 
   const handleCreateInput = (event) => {
     const { name, value } = event.target;
-    setCreateForm((prev) => ({
-      ...prev,
-      [name]: value,
-      // Đổi trường hoặc giáo viên thì lựa chọn phía sau không còn đúng nữa
-      ...(name === 'target_school_id' ? { target_parent_id: '', class_id: '' } : {}),
-      ...(name === 'target_parent_id' ? { class_id: '' } : {}),
-    }));
+    setCreateForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleEditInput = (event) => {
@@ -306,7 +297,7 @@ export default function QuanLyHeThong() {
 
   const handleCreateUser = async (event) => {
     event.preventDefault();
-    if (!childRole && role !== 'admin') return;
+    if (!childRole) return;
 
     clearAlerts();
     setSubmitting(true);
@@ -318,12 +309,7 @@ export default function QuanLyHeThong() {
         full_name: createForm.full_name.trim(),
       };
 
-      if (role === 'admin') {
-        payload.target_role = createForm.target_role;
-        payload.target_school_id = createForm.target_school_id ? Number(createForm.target_school_id) : null;
-        payload.target_parent_id = createForm.target_parent_id ? Number(createForm.target_parent_id) : null;
-      }
-      if (createForm.class_id) payload.class_id = Number(createForm.class_id);
+      if (childRole === 'student') payload.class_id = Number(createForm.class_id);
 
       await authRequest('/api/users', {
         method: 'POST',
@@ -592,40 +578,11 @@ export default function QuanLyHeThong() {
         {error ? <div className="ql-alert error" role="alert">{error}</div> : null}
 
         <div className="ql-grid">
-          {canManageUsers || role === 'admin' ? (
+          {canManageUsers ? (
             <article className="ql-card">
-              <h2>{t("management_page.users.create_title", { role: role === 'admin' ? '' : t(`common.roles.${childRole}`).toLowerCase() }).trim()}</h2>
+              <h2>{t("management_page.users.create_title", { role: t(`common.roles.${childRole}`).toLowerCase() })}</h2>
               <form className="ql-create-form" onSubmit={handleCreateUser}>
-                {role === 'admin' && (
-                  <Field label={t("management_page.users.table_head_role")}>
-                    <select name="target_role" value={createForm.target_role} onChange={handleCreateInput} required>
-                      <option value="school">{t("common.roles.school")}</option>
-                      <option value="teacher">{t("common.roles.teacher")}</option>
-                      <option value="student">{t("common.roles.student")}</option>
-                    </select>
-                  </Field>
-                )}
-                {role === 'admin' && (createForm.target_role === 'teacher' || createForm.target_role === 'student') && (
-                  <Field label={t("management_page.users.table_head_school")}>
-                    <select name="target_school_id" value={createForm.target_school_id} onChange={handleCreateInput} required>
-                      <option value="">{t("management_page.users.select_school")}</option>
-                      {users.filter(u => u.role === 'school').map(s => (
-                        <option key={s.id} value={s.id}>{s.full_name}</option>
-                      ))}
-                    </select>
-                  </Field>
-                )}
-                {role === 'admin' && createForm.target_role === 'student' && (
-                  <Field label={t("management_page.classes.table_head_teacher")}>
-                    <select name="target_parent_id" value={createForm.target_parent_id} onChange={handleCreateInput} required>
-                      <option value="">{t("management_page.users.select_teacher")}</option>
-                      {users.filter(u => u.role === 'teacher' && u.school_id === Number(createForm.target_school_id)).map(t => (
-                        <option key={t.id} value={t.id}>{t.full_name}</option>
-                      ))}
-                    </select>
-                  </Field>
-                )}
-                <Field label={newUserRole === 'school' ? t("management_page.users.placeholder_school_name") : t("management_page.users.placeholder_full_name")}>
+                <Field label={childRole === 'school' ? t("management_page.users.placeholder_school_name") : t("management_page.users.placeholder_full_name")}>
                   <input name="full_name" value={createForm.full_name} onChange={handleCreateInput} autoComplete="off" required />
                 </Field>
                 <Field label={t("management_page.users.placeholder_username")}>
@@ -654,11 +611,11 @@ export default function QuanLyHeThong() {
                     </button>
                   </div>
                 </div>
-                {newUserRole === 'student' ? (
+                {childRole === 'student' ? (
                   <Field label={t("management_page.users.table_head_class")}>
-                    <select name="class_id" value={createForm.class_id} onChange={handleCreateInput}>
-                      <option value="">{t("management_page.users.no_class_yet")}</option>
-                      {classChoices.map((row) => (
+                    <select name="class_id" value={createForm.class_id} onChange={handleCreateInput} required>
+                      <option value="">{t("management_page.import.pick_class_empty")}</option>
+                      {teachingClasses.map((row) => (
                         <option key={row.id} value={row.id}>{t("management_page.gradebook.title", { name: row.class_name })}</option>
                       ))}
                     </select>
@@ -669,6 +626,13 @@ export default function QuanLyHeThong() {
                   {submitting ? t("management_page.users.btn_submitting") : t("management_page.users.btn_create")}
                 </button>
               </form>
+
+              <NhapExcel
+                newRole={childRole}
+                classes={teachingClasses}
+                users={users}
+                onCreated={() => { loadUsers(); loadClasses(); }}
+              />
 
               {role === 'admin' && (
                 <div className="ql-filter-bar">

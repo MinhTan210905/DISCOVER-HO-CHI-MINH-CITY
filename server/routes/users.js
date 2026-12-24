@@ -3,106 +3,146 @@ import pool from '../config/db.js';
 import { writeAudit } from '../lib/audit.js';
 import { isDuplicateError, isStillReferencedError, withTransaction } from '../lib/db.js';
 import { badRequest, conflict } from '../lib/errors.js';
-import { assertStrongPassword, hashPassword } from '../lib/password.js';
-import {
-  findAccountToManage,
-  findClassToTeach,
-  findTeacherInSchool,
-  TEACHER_STUDENT_SCOPE,
-} from '../lib/permissions.js';
-import { optionalId, toId, toText, toUsername } from '../lib/validate.js';
+import { assertStrongPassword, generatePassword, hashPassword } from '../lib/password.js';
+import { findAccountToManage, findClassToTeach, TEACHER_STUDENT_SCOPE } from '../lib/permissions.js';
+import { toId, toText, toUsername } from '../lib/validate.js';
+import { easyPassword, pickUsernames } from '../lib/username.js';
 import { verifyToken, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
 router.use(verifyToken, requireRole('admin', 'school', 'teacher'));
 
-// ─── Quy tắc phân cấp ───
-// Admin  -> tạo tài khoản "school", "teacher", "student"
-// School -> tạo tài khoản "teacher"
-// Teacher -> tạo tài khoản "student"
-
-const CREATABLE_ROLES = {
-  admin: ['school', 'teacher', 'student'],
-  school: ['teacher'],
-  teacher: ['student'],
-};
+// ─── Mỗi cấp chỉ tạo tài khoản cho đúng cấp dưới mình ───
+// Admin cấp cho trường, trường tạo cho giáo viên, giáo viên tạo cho học sinh lớp mình dạy.
+const CREATES = { admin: 'school', school: 'teacher', teacher: 'student' };
+const MAX_IMPORT = 60; // một lớp, hoặc giáo viên của một trường
 
 // Người lớn phải tự đặt lại mật khẩu ở lần đăng nhập đầu, để người tạo tài khoản không còn biết mật khẩu đó.
 // Học sinh tiểu học thì giữ mật khẩu cô phát.
 const mustChangeFirstPassword = (role) => (role === 'student' ? 0 : 1);
 
 // Tài khoản mới thuộc trường nào, ai phụ trách, lớp nào
-async function resolvePlacement(creator, role, body) {
+async function resolvePlacement(creator, body) {
+  if (creator.role === 'admin') return { schoolId: null, parentId: creator.id, classId: null };
   if (creator.role === 'school') return { schoolId: creator.id, parentId: creator.id, classId: null };
 
-  if (creator.role === 'teacher') {
-    const classId = optionalId(body.class_id, 'Lớp');
-    if (classId) await findClassToTeach(creator, classId);
-    return { schoolId: creator.school_id, parentId: creator.id, classId };
-  }
-
-  if (role === 'school') return { schoolId: null, parentId: creator.id, classId: null };
-
-  const schoolId = toId(body.target_school_id, 'Trường');
-  const [schools] = await pool.execute("SELECT id FROM users WHERE id = ? AND role = 'school'", [schoolId]);
-  if (!schools[0]) throw badRequest('Trường được chọn không hợp lệ.');
-  if (role === 'teacher') return { schoolId, parentId: schoolId, classId: null };
-
-  const teacherId = toId(body.target_parent_id, 'Giáo viên phụ trách');
-  if (!(await findTeacherInSchool(schoolId, teacherId))) {
-    throw badRequest('Giáo viên được chọn không thuộc trường này.');
-  }
-  const classId = optionalId(body.class_id, 'Lớp');
-  if (classId) {
-    const [classes] = await pool.execute(
-      "SELECT id FROM classes WHERE id = ? AND school_id = ? AND teacher_id = ? AND approval_status = 'approved'",
-      [classId, schoolId, teacherId]
-    );
-    if (!classes[0]) throw badRequest('Lớp được chọn không do giáo viên này phụ trách.');
-  }
-  return { schoolId, parentId: teacherId, classId };
+  if (!body.class_id) throw badRequest('Bạn chọn lớp cho học sinh trước nhé.', 'CLASS_REQUIRED');
+  const row = await findClassToTeach(creator, toId(body.class_id, 'Lớp'));
+  return { schoolId: creator.school_id, parentId: creator.id, classId: row.id };
 }
 
-// POST /api/users - Tạo tài khoản mới (theo phân cấp)
+const ACCOUNT_COLUMNS = 'username, password, full_name, role, parent_id, school_id, class_id, must_change_password';
+
+const toRow = ({ username, hash, fullName }, role, { schoolId, parentId, classId }) => [
+  username, hash, fullName, role, parentId, schoolId, classId, mustChangeFirstPassword(role),
+];
+
+// Tài khoản trường thì school_id là chính nó
+const claimSchools = (conn, creatorId) =>
+  conn.execute("UPDATE users SET school_id = id WHERE role = 'school' AND school_id IS NULL AND parent_id = ?", [creatorId]);
+
+// POST /api/users - Tạo một tài khoản cho cấp dưới
 router.post('/', async (req, res) => {
   const creator = req.user;
   const body = req.body ?? {};
-
-  const allowedRoles = CREATABLE_ROLES[creator.role];
-  const role = creator.role === 'admin' ? body.target_role || 'school' : allowedRoles[0];
-  if (!allowedRoles.includes(role)) throw badRequest('Role không hợp lệ!');
+  const role = CREATES[creator.role];
 
   const username = toUsername(body.username);
   const fullName = toText(body.full_name, 'họ tên', { max: 120 });
   assertStrongPassword(body.password, { role, username });
-  const { schoolId, parentId, classId } = await resolvePlacement(creator, role, body);
-  const hashedPassword = await hashPassword(body.password);
+  const placement = await resolvePlacement(creator, body);
+  const hash = await hashPassword(body.password);
 
   try {
     const id = await withTransaction(async (conn) => {
-      const [result] = await conn.execute(
-        `INSERT INTO users (username, password, full_name, role, parent_id, school_id, class_id, must_change_password)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [username, hashedPassword, fullName, role, parentId, schoolId, classId, mustChangeFirstPassword(role)]
-      );
-      // Nếu tạo school, set school_id = chính ID vừa tạo
-      if (role === 'school') {
-        await conn.execute('UPDATE users SET school_id = ? WHERE id = ?', [result.insertId, result.insertId]);
-      }
-      await writeAudit(creator, 'user.create', 'user', result.insertId, { username, role, class_id: classId }, conn);
+      const [result] = await conn.query(`INSERT INTO users (${ACCOUNT_COLUMNS}) VALUES (?)`, [
+        toRow({ username, hash, fullName }, role, placement),
+      ]);
+      if (role === 'school') await claimSchools(conn, creator.id);
+      await writeAudit(creator, 'user.create', 'user', result.insertId, { username, role, class_id: placement.classId }, conn);
       return result.insertId;
     });
 
     res.status(201).json({
       message: 'Tạo tài khoản thành công!',
-      user: { id, username, full_name: fullName, role, class_id: classId },
+      user: { id, username, full_name: fullName, role, class_id: placement.classId },
     });
   } catch (err) {
     if (isDuplicateError(err)) throw conflict('Tên đăng nhập đã tồn tại!', 'USERNAME_TAKEN');
     throw err;
   }
 });
+
+// Một dòng trong danh sách. Tên đăng nhập và mật khẩu bỏ trống thì để server đặt.
+function readImportRow(row, index, role) {
+  try {
+    const fullName = toText(row?.full_name, 'họ tên', { max: 120 });
+    const username = row.username ? toUsername(row.username) : null;
+    if (row.password) assertStrongPassword(row.password, { role, username: username ?? '' });
+    return { fullName, username, autoName: !username, password: row.password || null };
+  } catch (err) {
+    err.message = `Người thứ ${index + 1}: ${err.message}`;
+    err.code = 'IMPORT_ROW';
+    throw err;
+  }
+}
+
+// POST /api/users/import - Tạo cả danh sách một lần. Trình duyệt đọc file Excel rồi chỉ gửi họ tên lên,
+// nên ngày sinh, địa chỉ hay số điện thoại có trong file không rời khỏi máy của giáo viên.
+router.post('/import', async (req, res) => {
+  const creator = req.user;
+  const body = req.body ?? {};
+  const role = CREATES[creator.role];
+
+  if (!Array.isArray(body.accounts) || body.accounts.length === 0) throw badRequest('Danh sách đang trống.');
+  if (body.accounts.length > MAX_IMPORT) throw badRequest(`Mỗi lần thêm tối đa ${MAX_IMPORT} người.`, 'IMPORT_TOO_MANY');
+
+  const rows = body.accounts.map((row, index) => readImportRow(row, index, role));
+  const given = rows.filter((row) => row.username).map((row) => row.username.toLowerCase());
+  if (new Set(given).size < given.length) throw badRequest('Danh sách có hai tên đăng nhập giống nhau.', 'IMPORT_ROW');
+
+  const placement = await resolvePlacement(creator, body);
+  const accounts = await Promise.all(
+    rows.map(async (row) => {
+      const password = row.password ?? (role === 'student' ? easyPassword() : generatePassword(10));
+      return { ...row, password, hash: await hashPassword(password) };
+    })
+  );
+
+  // Hai cô cùng thêm lớp một lúc có thể được đặt trùng tên: khi đó đặt lại tên khác
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await withTransaction((conn) => insertAccounts(conn, creator, role, accounts, placement));
+      break;
+    } catch (err) {
+      if (!isDuplicateError(err)) throw err;
+      const [taken] = given.length ? await pool.query('SELECT username FROM users WHERE username IN (?)', [given]) : [[]];
+      if (taken.length > 0) {
+        throw conflict(`Tên đăng nhập đã có người dùng: ${taken.map((row) => row.username).join(', ')}.`, 'IMPORT_USERNAME_TAKEN');
+      }
+      if (attempt === 3) throw err;
+    }
+  }
+
+  // Mật khẩu chỉ trả về lần này để in ra phát, trong database chỉ có mã băm
+  res.status(201).json({
+    accounts: accounts.map(({ fullName, username, password }) => ({ full_name: fullName, username, password })),
+  });
+});
+
+async function insertAccounts(conn, creator, role, accounts, placement) {
+  const unnamed = accounts.filter((account) => account.autoName);
+  const reserved = accounts.filter((account) => !account.autoName).map((account) => account.username);
+  const names = await pickUsernames(conn, unnamed.map((account) => account.fullName), { role, reserved });
+  unnamed.forEach((account, i) => { account.username = names[i]; });
+
+  await conn.query(`INSERT INTO users (${ACCOUNT_COLUMNS}) VALUES ?`, [accounts.map((account) => toRow(account, role, placement))]);
+  if (role === 'school') await claimSchools(conn, creator.id);
+  await writeAudit(
+    creator, 'user.import', 'class', placement.classId, { role, usernames: accounts.map((account) => account.username) }, conn
+  );
+}
 
 // GET /api/users - Lấy danh sách tài khoản con (theo phân cấp)
 router.get('/', async (req, res) => {

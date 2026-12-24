@@ -90,6 +90,8 @@ npm run admin:create    # tạo tài khoản quản trị, mật khẩu tạm in
 npm run db:seed-demo    # tùy chọn: thêm trường, giáo viên, học sinh và điểm mẫu
 npm test                # tùy chọn: kiểm tra đăng nhập, phân quyền và điểm
 ```
+Tài khoản tạo theo từng cấp: quản trị viên cấp cho trường, trường tạo cho giáo viên, giáo viên tạo cho học sinh của lớp mình dạy. Mỗi cấp đều có thể thêm cả danh sách bằng file Excel (.xlsx), chỉ cần cột họ và tên.
+
 Khi đưa lên mạng, nên cho web dùng một tài khoản MySQL ít quyền: xem `database/create-app-user.sql`.
 
 **Bước 4: Khởi chạy hệ thống**
@@ -185,6 +187,8 @@ npm run admin:create    # creates the admin account and prints a temporary passw
 npm run db:seed-demo    # optional: sample schools, teachers, students and scores
 npm test                # optional: checks login, permissions and scores
 ```
+Accounts are created level by level: the admin creates schools, schools create teachers, and teachers create students in the classes they teach. Each level can also add a whole list from an Excel (.xlsx) file; only a full name column is needed.
+
 In production, run the web server with a low-privilege MySQL user: see `database/create-app-user.sql`.
 
 **Step 4: Run the application**
