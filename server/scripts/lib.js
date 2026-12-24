@@ -30,11 +30,21 @@ export async function readStatements(file, replacements = {}) {
     .filter(Boolean);
 }
 
+// Lỗi kết nối hay gặp, kèm cách xử lí
+const CONNECTION_HINTS = {
+  ENOTFOUND: 'Không tìm thấy máy chủ database. Kiểm tra DB_HOST, và xem dịch vụ MySQL có đang tắt không.',
+  ETIMEDOUT: 'Máy chủ database không trả lời. Kiểm tra DB_HOST, DB_PORT, và xem dịch vụ MySQL có đang tắt không.',
+  ECONNREFUSED: 'Không kết nối được MySQL. Kiểm tra MySQL đã bật chưa, DB_HOST và DB_PORT có đúng không.',
+  HANDSHAKE_SSL_ERROR: 'Không xác minh được chứng chỉ của database. Kiểm tra DB_SSL_CA (nội dung file ca.pem).',
+  ER_ACCESS_DENIED_ERROR: 'Sai tài khoản hoặc mật khẩu MySQL. Kiểm tra DB_USER và DB_PASS.',
+};
+
 export function runScript(work) {
   work()
     .then(() => process.exit(0))
     .catch((err) => {
-      console.error(`\n❌ ${err.sqlMessage || err.message}`);
+      console.error(`\n❌ ${err.sqlMessage || err.message || err.code}`);
+      if (CONNECTION_HINTS[err.code]) console.error(`👉 ${CONNECTION_HINTS[err.code]}`);
       process.exit(1);
     });
 }

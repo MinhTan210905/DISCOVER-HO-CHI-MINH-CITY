@@ -33,7 +33,7 @@ const { default: app } = await import('../app.js');
 const listener = await new Promise((resolve) => {
   const instance = app.listen(0, '127.0.0.1', () => resolve(instance));
 });
-const BASE = `http://127.0.0.1:${listener.address().port}`;
+export const BASE = `http://127.0.0.1:${listener.address().port}`;
 
 export async function stop() {
   listener.closeAllConnections();

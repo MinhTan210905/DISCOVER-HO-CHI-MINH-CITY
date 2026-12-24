@@ -9,6 +9,7 @@
     "dev": "node --watch index.js",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "db:migrate": "node scripts/migrate.js",
+    "db:deploy": "node scripts/deploy.js",
     "db:seed-demo": "node scripts/seed-demo.js",
     "admin:create": "node scripts/create-admin.js"
   },

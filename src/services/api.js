@@ -2,8 +2,8 @@
 //
 // Phiên đăng nhập nằm trong cookie HttpOnly: trình duyệt tự gửi kèm, JavaScript không đọc được.
 // Vì vậy ở đây không có token nào để lưu hay để lộ.
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+//
+// Web và API luôn chung một địa chỉ: trên Vercel do vercel.json lo, trên máy do proxy trong vite.config.js lo.
 
 export class ApiError extends Error {
   constructor(status, payload) {
@@ -29,7 +29,7 @@ async function readJson(response) {
 export async function apiRequest(path, { method = 'GET', body } = {}) {
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(path, {
       method,
       credentials: 'include',
       headers: body === undefined ? {} : { 'Content-Type': 'application/json' },

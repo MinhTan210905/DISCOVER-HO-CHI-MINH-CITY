@@ -3,7 +3,7 @@
 ## Tech Stack
 - **Frontend**: React 18 + Vite 6
 - **Routing**: React Router DOM v7
-- **Backend**: Express 5 + MySQL trong `server/`, cấu trúc bảng trong `database/`
+- **Backend**: Express 5 + MySQL trong `server/`, cấu trúc bảng trong `database/`. Trên Vercel, server chạy qua `api/index.js`
 - **AI**: Gemini cho chatbot, gọi từ server (`server/routes/chat.js`)
 - **Styling**: Vanilla CSS (mỗi component 1 file CSS riêng)
 - **Effects**: canvas-confetti cho hiệu ứng game
