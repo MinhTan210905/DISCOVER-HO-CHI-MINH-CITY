@@ -11,10 +11,11 @@ if (process.env.VERCEL_ENV === 'preview') {
 
 async function deploy() {
   process.env.NODE_ENV = 'production';
-  if (process.env.VERCEL && !process.env.DATABASE_URL?.trim() && !process.env.DB_HOST) {
-    console.error('\n❌ Chưa có DATABASE_URL.');
-    console.error('👉 Chép Service URI của MySQL trên Aiven vào Settings > Environment Variables, môi trường Production.');
-    process.exit(1);
+  const { isHostedDatabase } = await import('../config/database-url.js');
+  if (process.env.VERCEL && !isHostedDatabase && !process.env.DB_HOST) {
+    throw new Error(
+      'Chưa có thông tin database.\n👉 Nối TiDB Cloud với dự án trong trang quản trị Vercel, hoặc thêm DATABASE_URL ở Settings > Environment Variables.'
+    );
   }
 
   // Nạp sau khi đặt NODE_ENV, vì các file này đọc cấu hình ngay lúc được nạp

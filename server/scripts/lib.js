@@ -32,11 +32,11 @@ export async function readStatements(file, replacements = {}) {
 
 // Lỗi kết nối hay gặp, kèm cách xử lí
 const CONNECTION_HINTS = {
-  ENOTFOUND: 'Không tìm thấy máy chủ database. Kiểm tra địa chỉ trong DATABASE_URL hoặc DB_HOST, và xem dịch vụ MySQL có đang tắt không.',
-  ETIMEDOUT: 'Máy chủ database không trả lời. Kiểm tra DATABASE_URL hoặc DB_HOST, DB_PORT, và xem dịch vụ MySQL có đang tắt không.',
+  ENOTFOUND: 'Không tìm thấy máy chủ database. Kiểm tra địa chỉ database, và xem dịch vụ có đang tắt không.',
+  ETIMEDOUT: 'Máy chủ database không trả lời. Kiểm tra địa chỉ và cổng, và xem dịch vụ có đang tắt không.',
   ECONNREFUSED: 'Không kết nối được MySQL. Kiểm tra MySQL đã bật chưa, DB_HOST và DB_PORT có đúng không.',
-  HANDSHAKE_SSL_ERROR: 'Không xác minh được chứng chỉ của database. Kiểm tra DB_SSL_CA (nội dung file ca.pem).',
-  ER_ACCESS_DENIED_ERROR: 'Sai tài khoản hoặc mật khẩu MySQL. Chép lại DATABASE_URL, hoặc kiểm tra DB_USER và DB_PASS.',
+  HANDSHAKE_SSL_ERROR: 'Không xác minh được chứng chỉ của database. Nếu nhà cung cấp dùng CA riêng thì thêm DB_SSL_CA, là nội dung file ca.pem.',
+  ER_ACCESS_DENIED_ERROR: 'Sai tài khoản hoặc mật khẩu MySQL. Tạo lại mật khẩu trong trang quản trị database rồi cập nhật biến môi trường.',
 };
 
 export function runScript(work) {
@@ -44,7 +44,10 @@ export function runScript(work) {
     .then(() => process.exit(0))
     .catch((err) => {
       console.error(`\n❌ ${err.sqlMessage || err.message || err.code}`);
-      if (CONNECTION_HINTS[err.code]) console.error(`👉 ${CONNECTION_HINTS[err.code]}`);
+      const hint = /altnames/.test(err.message)
+        ? 'Chứng chỉ không phải của máy chủ này nên dừng lại cho an toàn. Kiểm tra địa chỉ database.'
+        : CONNECTION_HINTS[err.code];
+      if (hint) console.error(`👉 ${hint}`);
       process.exit(1);
     });
 }

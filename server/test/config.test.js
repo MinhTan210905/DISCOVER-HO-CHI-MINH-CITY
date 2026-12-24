@@ -1,9 +1,9 @@
 // Cấu hình khi đưa lên mạng: chuỗi kết nối, chứng chỉ và khóa phiên đăng nhập
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deriveJwtSecret, normalizePem, parseDatabaseUrl } from '../config/database-url.js';
+import { deriveJwtSecret, normalizePem, parseDatabaseUrl, readTidbVariables } from '../config/database-url.js';
 
-test('đọc đúng chuỗi kết nối của Aiven, kể cả mật khẩu có kí tự đặc biệt', () => {
+test('đọc đúng chuỗi kết nối, kể cả mật khẩu có kí tự đặc biệt', () => {
   assert.deepEqual(parseDatabaseUrl(' "mysql://quan%40tri:a%2Fb%3Ac%25d@may-chu.example.com:12345/defaultdb?ssl-mode=REQUIRED" '), {
     DB_HOST: 'may-chu.example.com',
     DB_PORT: '12345',
@@ -13,9 +13,18 @@ test('đọc đúng chuỗi kết nối của Aiven, kể cả mật khẩu có 
   });
 });
 
+test('không dùng nhầm database của hệ thống', () => {
+  const pass = 'mat-khau-dai-ngau-nhien';
+  assert.equal(parseDatabaseUrl(`mysql://abc.root:${pass}@h:4000/sys?sslaccept=strict`).DB_NAME, 'khampha_tphcm');
+  assert.equal(parseDatabaseUrl(`mysql://abc.root:${pass}@h:4000`).DB_NAME, 'khampha_tphcm');
+  assert.deepEqual(readTidbVariables({ TIDB_HOST: 'h', TIDB_USER: 'abc.root', TIDB_PASSWORD: pass, TIDB_DATABASE: 'test' }), {
+    DB_HOST: 'h', DB_PORT: '4000', DB_USER: 'abc.root', DB_PASS: pass, DB_NAME: 'test',
+  });
+});
+
 test('chuỗi kết nối sai thì báo lỗi mà không in lại mật khẩu', () => {
   const secret = 'mat-khau-bi-mat';
-  for (const text of [`postgres://u:${secret}@h/db`, `u:${secret}@h`, 'mysql://avnadmin:CLICK_TO:REVEAL_PASSWORD@h:1/db', 'mysql://u@h/db', 'mysql://u:****@h/db']) {
+  for (const text of [`postgres://u:${secret}@h/db`, `u:${secret}@h`, 'mysql://avnadmin:CLICK_TO:REVEAL_PASSWORD@h:1/db', 'mysql://u@h/db', 'mysql://u:<PASSWORD>@h/db', 'mysql://u:****@h/db']) {
     assert.throws(
       () => parseDatabaseUrl(text),
       (err) => err.message.includes('DATABASE_URL') && !err.message.includes(secret)
