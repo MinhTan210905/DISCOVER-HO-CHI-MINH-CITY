@@ -24,11 +24,12 @@
     "search": "Search..."
   },
   "search_page": {
-    "ask": "What are you looking for?",
+    "ask": "Search the city",
     "try": "Try",
     "suggestions": ["Vo Thi Sau", "Giong Ca Vo", "Nghinh Co", "Hoa", "word search"],
     "all": "All",
-    "count_label": "results",
+    "count_label_one": "result",
+    "count_label_other": "results",
     "none": "Nothing on this site matches “{{query}}”",
     "none_desc": "Try fewer words, or pick a topic below.",
     "kinds": {
@@ -1821,7 +1822,6 @@
     "error_msg": "The AI assistant is temporarily overloaded, please try again in a few minutes!",
     "from_site": "The AI is resting, but this site already covers:",
     "from_site_none": "The AI is resting, and I could not find that on this site. Try the name of a person, a relic or a festival!",
-    "questions": ["Who is Vo Thi Sau?", "How many wards and communes are there?", "Tell me about the Nghinh Co festival"],
     "open": "Open the assistant",
     "remove_file": "Remove file",
     "error_config": "The assistant is not set up on the server yet.",

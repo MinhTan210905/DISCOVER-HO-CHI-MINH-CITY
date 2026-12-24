@@ -177,8 +177,8 @@ export default function Chatbot() {
     }
   }
 
-  async function handleSendMessage(cauSan) {
-    const text = (cauSan ?? userInput).trim();
+  async function handleSendMessage() {
+    const text = userInput.trim();
     if (!text && !fileData) return;
 
     let userDisplayContent = text;
@@ -187,7 +187,7 @@ export default function Chatbot() {
       if (fileData.isImage) {
         userDisplayContent = (
           <>
-            <img src={`data:${fileData.mimeType};base64,${fileData.base64}`} alt={fileData.name} />
+            <img className="chat-anh-gui" src={`data:${fileData.mimeType};base64,${fileData.base64}`} alt={fileData.name} />
             {text}
           </>
         );
@@ -256,61 +256,54 @@ export default function Chatbot() {
   }
 
   const dongLai = () => document.body.classList.remove("show-chatbot");
-  const cauMau = t("chatbot.questions", { returnObjects: true }) || [];
 
   return (
     <>
-      <div className="chatbot-toggler-wrapper">
-        <button
-          type="button"
-          className="chatbot-toggler"
-          aria-label={t("chatbot.open")}
-          onClick={() => document.body.classList.toggle("show-chatbot")}
-        >
-          <img src="/images/tro_li_nut.webp" alt="" />
+      <div
+        className="chatbot-toggler-wrapper"
+        onClick={() => document.body.classList.toggle("show-chatbot")}
+      >
+        <button type="button" className="chatbot-toggler" aria-label={t("chatbot.open")}>
+          <img src="/images/chat_bot.webp" alt="" />
         </button>
       </div>
 
       <div className="chatbot-window">
         <div className="chat-header">
-          <img src="/images/tro_li.webp" alt="" loading="lazy" />
+          <div className="bot-avatar">
+            <img src="/images/chat_bot.webp" alt="" />
+          </div>
           <div>
             <h3>{t("chatbot.name")}</h3>
-            <p>{t("chatbot.status_online")}</p>
+            <p className="chat-status">
+              <span className="status-dot"></span>
+              <span className="status-text">{t("chatbot.status_online")}</span>
+            </p>
           </div>
-          <button type="button" className="close-chat" onClick={dongLai} aria-label={t("chatbot.close_tooltip")}>
-            <i className="fas fa-xmark" aria-hidden="true"></i>
-          </button>
+          <div className="close-chat" onClick={dongLai} title={t("chatbot.close_tooltip")}>
+            <i className="fas fa-times"></i>
+          </div>
         </div>
 
-        <div className="chat-box" ref={chatBoxRef} aria-live="polite">
+        <div className="chat-box" ref={chatBoxRef}>
           {messages.map((msg, index) => (
             <div key={index} className={`message-wrapper ${msg.type}-wrapper`}>
               <div className={`message ${msg.type}-msg`}>
                 {typeof msg.content === "string" ? <MessageText text={msg.content} /> : msg.content}
-              </div>
-              {msg.muc ? (
-                <ul className="chat-muc">
-                  {msg.muc.map(({ ma, to, ten, moTa }) => (
-                    <li key={ma}>
-                      <Link to={to} onClick={() => window.matchMedia?.("(max-width: 640px)").matches && dongLai()}>
-                        <strong>{ten}</strong>
+                {msg.muc ? (
+                  <ul className="chat-muc">
+                    {msg.muc.map(({ ma, to, ten, moTa }) => (
+                      <li key={ma}>
+                        <Link to={to} onClick={() => window.matchMedia?.("(max-width: 490px)").matches && dongLai()}>{ten}</Link>
                         {moTa}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
               <div className="msg-time">{msg.time}</div>
             </div>
           ))}
-          {messages.length === 1 && !isLoading ? (
-            <div className="chat-hoi-nhanh">
-              {cauMau.map((cau) => (
-                <button key={cau} type="button" onClick={() => handleSendMessage(cau)}>{cau}</button>
-              ))}
-            </div>
-          ) : null}
           {isLoading && (
             <div className="message-wrapper bot-wrapper">
               <div className="message bot-msg typing-dots">
@@ -324,11 +317,13 @@ export default function Chatbot() {
 
         {fileData && (
           <div className="chat-dinh-kem">
-            <i className={fileData.isImage ? "fas fa-image" : "fas fa-file-lines"} aria-hidden="true"></i>
-            <span>{fileData.name}</span>
-            <button type="button" onClick={removeFile} aria-label={t("chatbot.remove_file")}>
-              <i className="fas fa-xmark" aria-hidden="true"></i>
-            </button>
+            <div>
+              <span>{fileData.isImage ? "🖼️" : "📄"}</span>
+              <span className="chat-ten-tep">{fileData.name}</span>
+              <button type="button" onClick={removeFile} aria-label={t("chatbot.remove_file")}>
+                ×
+              </button>
+            </div>
           </div>
         )}
 
@@ -340,8 +335,13 @@ export default function Chatbot() {
             accept="image/*, application/pdf, text/plain, .docx, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={handleFileSelect}
           />
-          <button type="button" className="attach-btn" onClick={() => fileInputRef.current?.click()} aria-label={t("chatbot.attach_tooltip")}>
-            <i className="fas fa-paperclip" aria-hidden="true"></i>
+          <button
+            type="button"
+            className="attach-btn"
+            onClick={() => fileInputRef.current?.click()}
+            title={t("chatbot.attach_tooltip")}
+          >
+            <i className="fas fa-paperclip"></i>
           </button>
           <input
             type="text"
@@ -351,8 +351,8 @@ export default function Chatbot() {
             placeholder={t("chatbot.input_placeholder")}
             disabled={isLoading}
           />
-          <button type="button" className="chat-gui" onClick={() => handleSendMessage()} disabled={isLoading} aria-label={t("chatbot.send_tooltip")}>
-            <i className="fas fa-arrow-up" aria-hidden="true"></i>
+          <button type="button" onClick={handleSendMessage} disabled={isLoading} title={t("chatbot.send_tooltip")}>
+            <i className="fas fa-paper-plane"></i>
           </button>
         </div>
       </div>

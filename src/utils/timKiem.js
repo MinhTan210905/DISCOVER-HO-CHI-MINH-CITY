@@ -57,7 +57,7 @@ const ANH_LE_HOI = {
   8: 'Lễ hội Lái Thiêu mùa trái chín.jpg',
 };
 
-/** Mọi thứ tìm được trên web: { ma, nhom, loai, to, ten, moTa, anh | tro | trong, them } */
+/** Mọi thứ tìm được trên web: { ma, nhom, loai, to, ten, moTa, anh | tro | trong | nguoi, them } */
 export function taoChiMuc(t) {
   const cac = [];
   const them = (loai, nhom, to, ten, moTa, phan = {}) => cac.push({ ma: `${loai}-${cac.length}`, loai, nhom, to, ten, moTa, ...phan });
@@ -79,7 +79,7 @@ export function taoChiMuc(t) {
   [1, 2, 3, 4].forEach((so) => them('place', 'dia-li', `/vi-tri?den=hl${so}`, viTri(`hl${so}_title`), viTri(`hl${so}_desc`), { anh: '/images/dia_ly_1.webp' }));
   [1, 2, 3].forEach((so) => them('economy', 'dia-li', '/kinh-te', t(`geography_page.economy.sec${so}_title`), t(`geography_page.economy.sec${so}_desc`), { anh: '/images/dia_ly_3.webp' }));
   [1, 2, 3, 4, 5, 6, 7].forEach((so) => them('nature', 'dia-li', `/tu-nhien?den=mo${so}`, t(`geography_page.nature.mo${so}_title`), t(`geography_page.nature.mo${so}_desc`), { anh: '/images/dia_ly_2.jpg' }));
-  [1, 2, 3, 4, 5].forEach((so) => them('people', 'dia-li', `/dan-cu?den=eth${so}`, dan(`eth${so}_title`), dan(`eth${so}_desc`), { anh: '/images/dia_ly_4.webp' }));
+  [1, 2, 3, 4, 5].forEach((so) => them('people', 'dia-li', `/dan-cu?den=eth${so}`, dan(`eth${so}_title`), dan(`eth${so}_desc`), { nguoi: true }));
 
   NGUOI.forEach((ma) =>
     them('person', 'lich-su', `/nhan-vat?den=${ma}`, t(`history_page.figures.people.${ma}.name`), t(`history_page.figures.people.${ma}.desc`), { trong: true })
